@@ -24,30 +24,32 @@
       </div>
 
       <el-table :data="tenantList" v-loading="loading" stripe style="width: 100%">
-        <el-table-column label="ID" width="160">
+        <el-table-column label="ID" header-align="center" align="center"  width="160">
           <template #default="{ row }">{{ String(row.id).slice(-8) }}</template>
         </el-table-column>
-        <el-table-column prop="tenantCode" label="租户编码" width="100" />
-        <el-table-column prop="tenantName" label="租户名称" width="150" />
-        <el-table-column prop="contactName" label="联系人" width="120" />
-        <el-table-column prop="contactPhone" label="联系电话" width="140" />
-        <el-table-column prop="packageId" label="套餐" width="100">
+        <el-table-column prop="tenantCode" header-align="center" align="center"  label="租户编码" width="80" />
+        <el-table-column prop="tenantName" header-align="center" align="center"  label="租户名称" width="250" />
+        <el-table-column prop="contactName" header-align="center" align="center"  label="联系人" width="120" />
+        <el-table-column prop="contactPhone" header-align="center" align="center"  label="联系电话" width="140" />
+        <el-table-column prop="packageId" header-align="center" align="center"  label="套餐" width="100">
           <template #default="{ row }">
-            <el-tag :type="Number(row.packageId) === 5 ? 'danger' : Number(row.packageId) >= 3 ? 'warning' : 'info'">
-              {{ { 1: '免费版', 2: '基础版', 3: '标准版', 4: '商务版', 5: '企业版' }[Number(row.packageId)] || '未设置' }}
+            <el-tag :type="Number(row.packageId) === 4 ? 'danger' : Number(row.packageId) >= 2 ? 'warning' : 'info'">
+              {{ { 0: '免费版', 1: '基础版', 2: '标准版', 3: '商务版', 4: '企业版' }[Number(row.packageId)] || '未设置' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="packageExpireTime" label="到期时间" width="170" />
+        <el-table-column header-align="center" align="center"  label="到期时间" width="250">
+          <template #default="{ row }">{{ formatTime(row.packageExpireTime) }}</template>
+        </el-table-column>
         <el-table-column label="状态" width="80">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">{{ row.status === 1 ? '启用' : '禁用' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="创建时间" min-width="160">
+        <el-table-column label="创建时间" header-align="center" align="center"  min-width="250">
           <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="220" fixed="right">
+        <el-table-column label="操作" header-align="center" align="center"  width="220" fixed="right">
           <template #default="{ row }">
             <el-button v-permission="'system:tenant:edit'" type="primary" link size="small" @click="openEdit(row)">编辑</el-button>
             <el-button v-permission="'system:tenant:edit'" type="success" link size="small" @click="openPackageEdit(row)">套餐</el-button>
@@ -158,18 +160,8 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { getTenantList, createTenant, updateTenant, deleteTenant } from '@/api/tenants'
+import { formatTime } from '@/utils/format'
 import { ElMessage, ElMessageBox } from 'element-plus'
-
-function formatTime(val) {
-  if (!val) return ''
-  const d = new Date(val)
-  const y = d.getFullYear()
-  const M = d.getMonth() + 1
-  const day = d.getDate()
-  const h = String(d.getHours()).padStart(2, '0')
-  const m = String(d.getMinutes()).padStart(2, '0')
-  return `${y}年${M}月${day}日 ${h}:${m}`
-}
 
 const loading = ref(false)
 const tenantList = ref([])

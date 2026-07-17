@@ -48,7 +48,9 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="170" sortable="custom" />
+        <el-table-column label="创建时间" width="170" sortable="custom" prop="createTime">
+          <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+        </el-table-column>
         <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
             <el-button v-permission="'system:user:edit'" type="primary" link size="small" @click="openEdit(row)">编辑</el-button>
@@ -118,6 +120,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserList, createUser, updateUser, deleteUser, resetPassword, setUserStatus } from '../../../api/users'
 import { getAllRoles } from '../../../api/roles'
+import { formatTime } from '../../../utils/format'
 
 const loading = ref(false)
 const submitLoading = ref(false)

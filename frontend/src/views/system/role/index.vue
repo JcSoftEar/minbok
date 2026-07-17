@@ -27,7 +27,9 @@
         <el-table-column prop="name" label="角色名称" width="150" />
         <el-table-column prop="code" label="角色标识" width="150" />
         <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="createTime" label="创建时间" width="170" />
+        <el-table-column label="创建时间" width="170">
+          <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+        </el-table-column>
         <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
             <el-button v-permission="'system:role:edit'" type="primary" link size="small" @click="openEdit(row)">编辑</el-button>
@@ -90,6 +92,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getRoleList, createRole, updateRole, deleteRole, assignPermissions, getRolePermissionIds } from '../../../api/roles'
 import { getPermissionTree } from '../../../api/permissions'
+import { formatTime } from '../../../utils/format'
 
 const loading = ref(false)
 const submitLoading = ref(false)

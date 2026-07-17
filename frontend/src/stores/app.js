@@ -6,6 +6,7 @@ export const useAppStore = defineStore('app', {
     sidebarCollapsed: false,
     config: {
       site_title: 'MinBok',
+      site_description: '管理后台',
       site_keywords: 'MinBok,MinBok,后台管理,RBAC',
       site_icp: '',
       site_copyright: 'Copyright © 2026 MinBok. All rights reserved.'
@@ -26,6 +27,7 @@ export const useAppStore = defineStore('app', {
           this.config = {
             site_title: res.data.site_title || this.config.site_title,
             site_keywords: res.data.site_keywords || this.config.site_keywords,
+            site_description: res.data.site_description || this.config.site_description,
             site_icp: res.data.site_icp || '',
             site_copyright: res.data.site_copyright || this.config.site_copyright
           }

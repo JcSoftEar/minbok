@@ -1,9 +1,15 @@
 <template>
   <div class="login-page">
     <div class="login-card">
-      <div class="login-header">
-        <h2>MinBok</h2>
-        <p>{{ appStore.config.site_title || '商家管理平台' }}</p>
+      <div class="login-brand">
+        <div class="brand-icon">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <rect width="40" height="40" rx="10" fill="#6366F1"/>
+            <path d="M12 26V14L20 20L28 14V26" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="brand-title">{{ appStore.config.site_title || 'MinBok' }}</h2>
+        <p class="brand-desc">{{ appStore.config.site_description || '商家管理平台' }}</p>
       </div>
       <el-form ref="formRef" :model="form" :rules="rules" class="login-form">
         <el-form-item prop="username">
@@ -18,9 +24,9 @@
           </el-button>
         </el-form-item>
       </el-form>
-      <div class="login-footer" v-if="appStore.config.site_copyright || appStore.config.site_icp">
-        <span class="copyright">{{ appStore.config.site_copyright }}</span>
-<a v-if="appStore.config.site_icp" class="icp" href="https://beian.miit.gov.cn/" target="_blank">
+      <div class="login-footer">
+        <span v-if="appStore.config.site_copyright" class="copyright">{{ appStore.config.site_copyright }}</span>
+        <a v-if="appStore.config.site_icp" class="icp" href="https://beian.miit.gov.cn/" target="_blank">
           {{ appStore.config.site_icp }}
         </a>
       </div>
@@ -41,10 +47,6 @@ const appStore = useAppStore()
 const formRef = ref(null)
 const loading = ref(false)
 
-onMounted(() => {
-  appStore.fetchConfig()
-})
-
 const form = reactive({
   username: '',
   password: ''
@@ -54,6 +56,10 @@ const rules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 }
+
+onMounted(() => {
+  appStore.fetchConfig()
+})
 
 async function handleLogin() {
   const valid = await formRef.value.validate().catch(() => false)
@@ -76,47 +82,90 @@ async function handleLogin() {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
-  background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+  min-height: 100vh;
+  background: #FAFBFC;
 }
 
 .login-card {
-  width: 420px;
-  padding: 40px;
+  width: 400px;
+  padding: 48px 40px 32px;
   background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(99, 102, 241, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04);
 }
 
-.login-header {
+.login-brand {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 36px;
 }
 
-.login-header h2 {
+.brand-icon {
+  display: inline-flex;
+  margin-bottom: 16px;
+}
+
+.brand-title {
   font-size: 24px;
+  font-weight: 700;
   color: #1E293B;
-  margin-bottom: 8px;
+  margin: 0 0 8px;
 }
 
-.login-header p {
+.brand-desc {
   font-size: 14px;
-  color: #64748B;
+  color: #94A3B8;
+  margin: 0;
 }
 
 .login-form {
-  margin-top: 10px;
+  margin-bottom: 8px;
+}
+
+.login-form :deep(.el-form-item) {
+  margin-bottom: 20px;
+}
+
+.login-form :deep(.el-input__wrapper) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 4px 12px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-form :deep(.el-input__wrapper:hover) {
+  border-color: #A5B4FC;
+}
+
+.login-form :deep(.el-input__wrapper.is-focus) {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.login-form :deep(.el-input__inner) {
+  height: 44px;
+  background: transparent;
+}
+
+.login-form :deep(.el-input__prefix) {
+  color: #94A3B8;
 }
 
 .login-btn {
   width: 100%;
+  height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 10px;
+  margin-top: 4px;
 }
 
 .login-footer {
   text-align: center;
-  margin-top: 24px;
+  margin-top: 36px;
   font-size: 12px;
-  color: #94A3B8;
+  color: #CBD5E1;
   line-height: 1.8;
 }
 
@@ -125,11 +174,11 @@ async function handleLogin() {
 }
 
 .login-footer .icp {
-  color: #94A3B8;
+  color: #CBD5E1;
   text-decoration: none;
 }
 
 .login-footer .icp:hover {
-  color: #6366F1;
+  color: var(--brand-primary);
 }
 </style>

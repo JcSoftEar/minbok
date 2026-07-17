@@ -26,25 +26,27 @@
       </div>
 
       <el-table :data="userList" stripe v-loading="loading" style="width: 100%">
-        <el-table-column label="ID" width="160">
+        <el-table-column label="ID" header-align="center" align="center"  width="160">
           <template #default="{ row }">{{ String(row.id).slice(-8) }}</template>
         </el-table-column>
-        <el-table-column prop="username" label="用户名" width="120" />
-        <el-table-column prop="realName" label="姓名" width="120" />
-        <el-table-column label="所属租户" width="150">
+        <el-table-column prop="username" header-align="center" align="center"  label="用户名" width="200" />
+        <el-table-column prop="realName" header-align="center" align="center" label="姓名" width="200" />
+        <el-table-column label="所属租户" header-align="center" align="center" width="150">
           <template #default="{ row }">{{ getTenantName(row.tenantId) }}</template>
         </el-table-column>
-        <el-table-column prop="phone" label="手机号" width="130" />
-        <el-table-column prop="email" label="邮箱" min-width="180" />
-        <el-table-column label="状态" width="80">
+        <el-table-column prop="phone" header-align="center" align="center" label="手机号" width="200" />
+        <el-table-column prop="email" header-align="center" align="center"  label="邮箱" min-width="200" />
+        <el-table-column label="状态" header-align="center" align="center" width="80">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small">
               {{ row.status === 1 ? '正常' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="170" />
-        <el-table-column label="操作" width="250" fixed="right">
+        <el-table-column header-align="center" align="center" label="创建时间" width="170">
+          <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+        </el-table-column>
+        <el-table-column label="操作" header-align="center" align="center" width="250" fixed="right">
           <template #default="{ row }">
             <el-button v-permission="'system:tenant-user:edit'" type="primary" link size="small" @click="openEdit(row)">编辑</el-button>
             <el-button v-permission="'system:tenant-user:edit'" type="warning" link size="small" @click="handleResetPwd(row)">重置密码</el-button>
@@ -107,6 +109,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getTenantUserList, createTenantUser, updateTenantUser, deleteTenantUser, resetTenantUserPassword } from '@/api/tenant-users'
 import { getTenantList } from '@/api/tenants'
+import { formatTime } from '@/utils/format'
 
 const loading = ref(false)
 const submitLoading = ref(false)

@@ -41,7 +41,9 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="170" />
+        <el-table-column label="创建时间" width="170">
+          <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+        </el-table-column>
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <el-button v-permission="'system:store:edit'" type="primary" link size="small" @click="openEdit(row)">编辑</el-button>
@@ -104,6 +106,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getStoreList, createStore, updateStore, deleteStore } from '@/api/stores'
 import { getTenantList } from '@/api/tenants'
+import { formatTime } from '@/utils/format'
 
 const loading = ref(false)
 const submitLoading = ref(false)
