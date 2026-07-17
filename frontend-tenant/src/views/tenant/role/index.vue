@@ -137,7 +137,11 @@ const allPermissions = [
       { name: '查看员工', code: 'staff:view' },
       { name: '新增员工', code: 'staff:create' },
       { name: '编辑员工', code: 'staff:edit' },
-      { name: '删除员工', code: 'staff:delete' }
+      { name: '删除员工', code: 'staff:delete' },
+      { name: '查看排班', code: 'schedule:view' },
+      { name: '新增排班', code: 'schedule:create' },
+      { name: '编辑排班', code: 'schedule:edit' },
+      { name: '删除排班', code: 'schedule:delete' }
     ]
   },
   {

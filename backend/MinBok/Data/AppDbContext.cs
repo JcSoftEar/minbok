@@ -43,6 +43,7 @@ public class AppDbContext : DbContext
     public DbSet<StoreServiceItem> StoreServiceItems => Set<StoreServiceItem>();
     public DbSet<TenantRole> TenantRoles => Set<TenantRole>();
     public DbSet<TenantRolePermission> TenantRolePermissions => Set<TenantRolePermission>();
+    public DbSet<StaffSchedule> StaffSchedules => Set<StaffSchedule>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -95,6 +96,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<StoreServiceItem>().HasIndex(s => new { s.StoreId, s.ServiceItemId }).IsUnique();
         modelBuilder.Entity<TenantRole>().HasIndex(r => new { r.TenantId, r.Name }).IsUnique();
         modelBuilder.Entity<TenantRolePermission>().HasIndex(rp => new { rp.RoleId, rp.PermissionCode }).IsUnique();
+        modelBuilder.Entity<StaffSchedule>().HasIndex(s => new { s.TenantId, s.StaffId, s.DateType, s.DayOfWeek });
 
         // Seed data
         SeedData(modelBuilder);

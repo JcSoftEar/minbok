@@ -1396,6 +1396,58 @@ namespace MinBok.Migrations
                     b.ToTable("sys_staff");
                 });
 
+            modelBuilder.Entity("MinBok.Models.StaffSchedule", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<byte>("DateType")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<int?>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EndTime")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<DateTime?>("SpecificDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("StaffId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StartTime")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("StoreId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "StaffId", "DateType", "DayOfWeek");
+
+                    b.ToTable("sys_staff_schedule");
+                });
+
             modelBuilder.Entity("MinBok.Models.Store", b =>
                 {
                     b.Property<long>("Id")
@@ -1754,7 +1806,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$lqfG.HbZ/9mg5CVVBT91buCZ3m2qZ7a5B9QdJ0hB8cdtWDWYc37Xu",
+                            Password = "$2a$11$VtgY5U.zl87Ldbo1c4dwOuFL3FCsPdYmUWDPcPSRALpxWCre3SGLi",
                             Status = (byte)1,
                             Username = "admin"
                         });

@@ -452,3 +452,31 @@ public class TenantRolePermissionRequest
 {
     public List<string> PermissionCodes { get; set; } = new();
 }
+
+// Staff Schedule
+public class ScheduleQuery : PagedRequest
+{
+    public long? StoreId { get; set; }
+    public long? StaffId { get; set; }
+}
+
+public class CreateScheduleRequest
+{
+    public long StoreId { get; set; }
+    public long StaffId { get; set; }
+    /// <summary>排班类型 0=每周重复 1=指定日期</summary>
+    public byte DateType { get; set; }
+    /// <summary>周几：0=周日 1=周一 … 6=周六</summary>
+    public int? DayOfWeek { get; set; }
+    /// <summary>指定日期</summary>
+    public DateTime? SpecificDate { get; set; }
+    public string StartTime { get; set; } = "09:00";
+    public string EndTime { get; set; } = "18:00";
+}
+
+public class UpdateScheduleRequest
+{
+    public string? StartTime { get; set; }
+    public string? EndTime { get; set; }
+    public byte Status { get; set; } = 1;
+}

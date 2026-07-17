@@ -132,6 +132,7 @@ builder.Services.AddScoped<ServiceItemService>();
 builder.Services.AddScoped<StaffService>();
 builder.Services.AddScoped<StoreResourceService>();
 builder.Services.AddScoped<TenantRoleService>();
+builder.Services.AddScoped<ScheduleService>();
 
 // Infrastructure
 builder.Services.AddSingleton(new SnowflakeIdGenerator(workerId: 1));

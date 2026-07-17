@@ -60,6 +60,12 @@ const routes = [
         meta: { title: '员工管理', icon: 'User' }
       },
       {
+        path: 'tenant/services/schedule',
+        name: 'Schedule',
+        component: () => import('../views/tenant/service/schedule.vue'),
+        meta: { title: '排班管理', icon: 'Calendar' }
+      },
+      {
         path: 'tenant/users',
         name: 'TenantStaff',
         component: () => import('../views/tenant/user/index.vue'),

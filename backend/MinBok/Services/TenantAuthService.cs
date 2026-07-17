@@ -89,6 +89,8 @@ public class TenantAuthService
                 serviceChildren.Add(new { name = "服务项目", path = "/tenant/services/items", icon = "ShoppingCart" });
             if (HasPerm("staff:view"))
                 serviceChildren.Add(new { name = "员工管理", path = "/tenant/services/staff", icon = "User" });
+            if (HasPerm("schedule:view"))
+                serviceChildren.Add(new { name = "排班管理", path = "/tenant/services/schedule", icon = "Calendar" });
 
             if (serviceChildren.Count > 0)
                 menus.Add(new { name = "服务管理", icon = "List", children = serviceChildren });
