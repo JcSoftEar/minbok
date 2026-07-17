@@ -60,6 +60,18 @@ const routes = [
         meta: { title: '系统设置', icon: 'Tools', permission: 'system:config:query' }
       },
       {
+        path: 'system/tenants',
+        name: 'Tenants',
+        component: () => import('../views/system/tenant/index.vue'),
+        meta: { title: '租户管理', icon: 'Avatar', permission: 'system:tenant:query' }
+      },
+      {
+        path: 'system/packages',
+        name: 'Packages',
+        component: () => import('../views/system/package/index.vue'),
+        meta: { title: '套餐管理', icon: 'ShoppingCart', permission: 'system:package:query' }
+      },
+      {
         path: 'logs/operation',
         name: 'OperationLogs',
         component: () => import('../views/logs/operation/index.vue'),

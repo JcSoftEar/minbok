@@ -1,0 +1,266 @@
+<template>
+  <div>
+    <div class="search-form">
+      <el-form :model="query" :inline="true">
+        <el-form-item label="租户名称">
+          <el-input v-model="query.name" placeholder="租户名称" clearable />
+        </el-form-item>
+        <el-form-item label="联系人">
+          <el-input v-model="query.contactName" placeholder="联系人" clearable />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="search">查询</el-button>
+          <el-button @click="resetSearch">重置</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+
+    <div class="page-container">
+      <div class="table-actions">
+        <el-button v-permission="'system:tenant:add'" type="primary" @click="openCreate">新增租户</el-button>
+      </div>
+
+      <el-table :data="tenantList" v-loading="loading" stripe>
+        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column prop="name" label="租户名称" width="150" />
+        <el-table-column prop="contactName" label="联系人" width="120" />
+        <el-table-column prop="contactPhone" label="联系电话" width="140" />
+        <el-table-column prop="packageLevel" label="套餐" width="100">
+          <template #default="{ row }">
+            <el-tag :type="row.packageLevel === 4 ? 'danger' : row.packageLevel >= 2 ? 'warning' : 'info'">
+              {{ { 0: '免费', 1: '基础', 2: '标准', 3: '商务', 4: '企业' }[row.packageLevel] || '未知' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="expireTime" label="到期时间" width="170" />
+        <el-table-column prop="status" label="状态" width="80">
+          <template #default="{ row }">
+            <el-tag :type="row.status === 1 ? 'success' : 'danger'">{{ row.status === 1 ? '启用' : '禁用' }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="创建时间" width="170" />
+        <el-table-column label="操作" width="220" fixed="right">
+          <template #default="{ row }">
+            <el-button v-permission="'system:tenant:edit'" type="primary" link size="small" @click="openEdit(row)">编辑</el-button>
+            <el-button v-permission="'system:tenant:edit'" type="success" link size="small" @click="openPackageEdit(row)">套餐</el-button>
+            <el-button v-permission="'system:tenant:delete'" type="danger" link size="small" @click="handleDelete(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <el-pagination
+        v-model:current-page="query.page"
+        v-model:page-size="query.pageSize"
+        :total="total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next, jumper"
+        @change="fetchData"
+        style="margin-top: 16px; justify-content: flex-end"
+      />
+    </div>
+
+    <!-- Tenant Form Dialog -->
+    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑租户' : '新增租户'" width="550px" :close-on-click-modal="false">
+      <el-form ref="formRef" :model="form" :rules="formRules" label-width="100px">
+        <el-form-item label="租户名称" prop="name">
+          <el-input v-model="form.name" placeholder="租户名称" />
+        </el-form-item>
+        <el-form-item label="联系人" prop="contactName">
+          <el-input v-model="form.contactName" placeholder="联系人" />
+        </el-form-item>
+        <el-form-item label="联系电话" prop="contactPhone">
+          <el-input v-model="form.contactPhone" placeholder="联系电话" />
+        </el-form-item>
+        <el-form-item label="邮箱" prop="email">
+          <el-input v-model="form.email" placeholder="邮箱" />
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-radio-group v-model="form.status">
+            <el-radio :value="1">启用</el-radio>
+            <el-radio :value="0">禁用</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确认</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- Package Assignment Dialog -->
+    <el-dialog v-model="pkgDialogVisible" title="设置套餐" width="450px" :close-on-click-modal="false">
+      <el-form :model="pkgForm" label-width="100px">
+        <el-form-item label="租户">
+          <span>{{ pkgForm.tenantName }}</span>
+        </el-form-item>
+        <el-form-item label="套餐等级" prop="packageLevel">
+          <el-select v-model="pkgForm.packageLevel" style="width: 100%">
+            <el-option :value="0" label="免费版" />
+            <el-option :value="1" label="基础版 - 99元/年" />
+            <el-option :value="2" label="标准版 - 199元/年" />
+            <el-option :value="3" label="商务版 - 399元/年" />
+            <el-option :value="4" label="企业版 - 599元/年" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="到期时间" prop="expireTime">
+          <el-date-picker v-model="pkgForm.expireTime" type="date" placeholder="选择到期时间" style="width: 100%" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="pkgDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="pkgLoading" @click="handlePackageSubmit">确认</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import { getTenantList, createTenant, updateTenant, deleteTenant } from '@/api/tenants'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+const loading = ref(false)
+const tenantList = ref([])
+const total = ref(0)
+const query = reactive({
+  page: 1,
+  pageSize: 10,
+  name: '',
+  contactName: ''
+})
+
+const dialogVisible = ref(false)
+const isEdit = ref(false)
+const submitLoading = ref(false)
+const formRef = ref(null)
+const form = reactive({
+  name: '',
+  contactName: '',
+  contactPhone: '',
+  email: '',
+  status: 1
+})
+const editId = ref(null)
+
+const formRules = {
+  name: [{ required: true, message: '请输入租户名称', trigger: 'blur' }],
+  contactName: [{ required: true, message: '请输入联系人', trigger: 'blur' }]
+}
+
+const pkgDialogVisible = ref(false)
+const pkgLoading = ref(false)
+const pkgForm = reactive({
+  tenantId: null,
+  tenantName: '',
+  packageLevel: 0,
+  expireTime: null
+})
+
+function search() {
+  query.page = 1
+  fetchData()
+}
+
+function resetSearch() {
+  query.name = ''
+  query.contactName = ''
+  query.page = 1
+  fetchData()
+}
+
+async function fetchData() {
+  loading.value = true
+  try {
+    const { data } = await getTenantList(query)
+    tenantList.value = data.data || data.rows || []
+    total.value = data.total || data.count || 0
+  } catch (e) {
+    tenantList.value = []
+    total.value = 0
+  } finally {
+    loading.value = false
+  }
+}
+
+function openCreate() {
+  isEdit.value = false
+  editId.value = null
+  form.name = ''
+  form.contactName = ''
+  form.contactPhone = ''
+  form.email = ''
+  form.status = 1
+  dialogVisible.value = true
+}
+
+function openEdit(row) {
+  isEdit.value = true
+  editId.value = row.id
+  form.name = row.name
+  form.contactName = row.contactName || ''
+  form.contactPhone = row.contactPhone || ''
+  form.email = row.email || ''
+  form.status = row.status
+  dialogVisible.value = true
+}
+
+async function handleSubmit() {
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+  submitLoading.value = true
+  try {
+    if (isEdit.value) {
+      await updateTenant(editId.value, { ...form })
+      ElMessage.success('编辑成功')
+    } else {
+      await createTenant({ ...form })
+      ElMessage.success('新增成功')
+    }
+    dialogVisible.value = false
+    fetchData()
+  } catch (e) {
+    // error handled by interceptor
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+function handleDelete(row) {
+  ElMessageBox.confirm(`确认删除租户「${row.name}」？`, '警告', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    await deleteTenant(row.id)
+    ElMessage.success('删除成功')
+    fetchData()
+  }).catch(() => {})
+}
+
+function openPackageEdit(row) {
+  pkgForm.tenantId = row.id
+  pkgForm.tenantName = row.name
+  pkgForm.packageLevel = row.packageLevel ?? 0
+  pkgForm.expireTime = row.expireTime ? new Date(row.expireTime) : null
+  pkgDialogVisible.value = true
+}
+
+async function handlePackageSubmit() {
+  pkgLoading.value = true
+  try {
+    await updateTenant(pkgForm.tenantId, {
+      packageLevel: pkgForm.packageLevel,
+      expireTime: pkgForm.expireTime
+    })
+    ElMessage.success('套餐设置成功')
+    pkgDialogVisible.value = false
+    fetchData()
+  } catch (e) {
+    // error handled by interceptor
+  } finally {
+    pkgLoading.value = false
+  }
+}
+
+onMounted(fetchData)
+</script>

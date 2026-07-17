@@ -22,6 +22,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
+using MinBok.Common;
 using MinBok.Data;
 using MinBok.Middleware;
 using MinBok.Services;
@@ -121,14 +122,26 @@ builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<PermissionService>();
 builder.Services.AddScoped<LogService>();
 builder.Services.AddScoped<ConfigService>();
+builder.Services.AddScoped<PackageService>();
+
+// Infrastructure
+builder.Services.AddSingleton(new SnowflakeIdGenerator(workerId: 1));
+builder.Services.AddScoped<TenantContext>();
+builder.Services.AddSingleton(sp =>
+{
+    var config = sp.GetRequiredService<IConfiguration>();
+    return new RedisService(config.GetValue<string>("Redis:Configuration") ?? "127.0.0.1:6379");
+});
 
 // Permission filter as scoped (since it depends on AuthService)
 builder.Services.AddScoped<PermissionAuthorizationFilter>();
+builder.Services.AddScoped<PackagePermissionFilter>();
 
 // Controllers
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<PermissionAuthorizationFilter>();
+    options.Filters.Add<PackagePermissionFilter>();
 });
 builder.Services.AddEndpointsApiExplorer();
 
@@ -177,14 +190,12 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    if (IsMySql(dbProvider))
-        db.Database.EnsureCreated();
-    else
-        db.Database.Migrate();
+    db.Database.Migrate();
 }
 
 app.UseSerilogRequestLogging();
 app.UseCors();
+app.UseMiddleware<TenantMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<ExceptionMiddleware>();

@@ -1,11 +1,29 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using System.Linq.Expressions;
+using MinBok.Common;
 using MinBok.Models;
 
 namespace MinBok.Data;
 
 public class AppDbContext : DbContext
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    private readonly SnowflakeIdGenerator _idGenerator;
+    private readonly TenantContext _tenantContext;
+
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
+
+    public AppDbContext(
+        DbContextOptions<AppDbContext> options,
+        SnowflakeIdGenerator idGenerator,
+        TenantContext tenantContext) : base(options)
+    {
+        _idGenerator = idGenerator;
+        _tenantContext = tenantContext;
+    }
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
@@ -15,6 +33,39 @@ public class AppDbContext : DbContext
     public DbSet<OperationLog> OperationLogs => Set<OperationLog>();
     public DbSet<ExceptionLog> ExceptionLogs => Set<ExceptionLog>();
     public DbSet<Config> Configs => Set<Config>();
+    public DbSet<Package> Packages => Set<Package>();
+
+    // Snowflake ID auto-assign for new ISnowflakeEntity entities
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        foreach (var entry in ChangeTracker.Entries<ISnowflakeEntity>())
+        {
+            if (entry.State == EntityState.Added && entry.Entity.Id == 0)
+            {
+                entry.Entity.Id = _idGenerator.NextId();
+            }
+        }
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    // Apply multi-tenant query filter for IMultiTenantEntity entities
+    private void ApplyMultiTenantFilters(ModelBuilder modelBuilder)
+    {
+        var entityTypes = modelBuilder.Model.GetEntityTypes()
+            .Where(t => typeof(IMultiTenantEntity).IsAssignableFrom(t.ClrType));
+
+        foreach (var entityType in entityTypes)
+        {
+            var param = Expression.Parameter(entityType.ClrType, "e");
+            var prop = Expression.Property(param, nameof(IMultiTenantEntity.TenantId));
+            var tenantValue = Expression.Constant(_tenantContext?.TenantId ?? 0L);
+            var condition = _tenantContext != null && _tenantContext.HasTenant
+                ? (Expression)Expression.Equal(prop, Expression.Constant(_tenantContext.TenantId!.Value))
+                : Expression.Constant(true); // No filter for platform-level
+            var lambda = Expression.Lambda(condition, param);
+            modelBuilder.Entity(entityType.ClrType).HasQueryFilter(lambda);
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -70,7 +121,17 @@ public class AppDbContext : DbContext
             // System settings
             new Permission { Id = 25, ParentId = 1, Name = "系统设置", Code = "system:config", Type = 0, Path = "/system/settings", Component = "system/settings/index", Icon = "Tools", Sort = 4, Visible = 1, CreateTime = now },
             new Permission { Id = 26, ParentId = 25, Name = "查询系统设置", Code = "system:config:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
-            new Permission { Id = 27, ParentId = 25, Name = "编辑系统设置", Code = "system:config:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = now }
+            new Permission { Id = 27, ParentId = 25, Name = "编辑系统设置", Code = "system:config:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = now },
+            // Tenant management
+            new Permission { Id = 28, ParentId = 1, Name = "租户管理", Code = "system:tenant", Type = 0, Path = "/system/tenants", Component = "system/tenant/index", Icon = "Avatar", Sort = 5, Visible = 1, CreateTime = now },
+            new Permission { Id = 29, ParentId = 28, Name = "查询租户", Code = "system:tenant:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
+            new Permission { Id = 30, ParentId = 28, Name = "新增租户", Code = "system:tenant:add", Type = 1, Sort = 1, Visible = 0, CreateTime = now },
+            new Permission { Id = 31, ParentId = 28, Name = "编辑租户", Code = "system:tenant:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = now },
+            new Permission { Id = 32, ParentId = 28, Name = "删除租户", Code = "system:tenant:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = now },
+            // Package management
+            new Permission { Id = 33, ParentId = 1, Name = "套餐管理", Code = "system:package", Type = 0, Path = "/system/packages", Component = "system/package/index", Icon = "ShoppingCart", Sort = 6, Visible = 1, CreateTime = now },
+            new Permission { Id = 34, ParentId = 33, Name = "查询套餐", Code = "system:package:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
+            new Permission { Id = 35, ParentId = 33, Name = "编辑套餐", Code = "system:package:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = now }
         );
 
         // Roles
@@ -89,8 +150,8 @@ public class AppDbContext : DbContext
             new UserRole { Id = 1, UserId = 1, RoleId = 1 }
         );
 
-        // Role-Permission assignment (super_admin gets all permissions 1-27)
-        for (long i = 1; i <= 27; i++)
+        // Role-Permission assignment (super_admin gets all permissions 1-35)
+        for (long i = 1; i <= 35; i++)
         {
             modelBuilder.Entity<RolePermission>().HasData(
                 new RolePermission { Id = i, RoleId = 1, PermissionId = i }
@@ -103,6 +164,15 @@ public class AppDbContext : DbContext
             new Config { Id = 2, ConfigKey = "site_keywords", ConfigValue = "MinBok,RBAC后台管理", Description = "网站关键词", CreateTime = now },
             new Config { Id = 3, ConfigKey = "site_icp", ConfigValue = "", Description = "备案信息", CreateTime = now },
             new Config { Id = 4, ConfigKey = "site_copyright", ConfigValue = "Copyright © 2026 MinBok. All rights reserved.", Description = "版权信息", CreateTime = now }
+        );
+
+        // Package seed data
+        modelBuilder.Entity<Package>().HasData(
+            new Package { Id = 1, Level = PackageLevel.Free, Name = "免费版", Price = 0, MaxStaff = 5, MaxStores = 1, MaxServices = 10, Features = "基础预约服务,单门店管理", Description = "适合个人试用", CreateTime = now },
+            new Package { Id = 2, Level = PackageLevel.Basic, Name = "基础版", Price = 99, MaxStaff = 20, MaxStores = 3, MaxServices = 50, Features = "预约管理,员工管理,多门店支持(3个),基础数据统计", Description = "适合小型店铺", CreateTime = now },
+            new Package { Id = 3, Level = PackageLevel.Standard, Name = "标准版", Price = 199, MaxStaff = 50, MaxStores = 10, MaxServices = 200, Features = "预约管理,员工管理,多门店支持(10个),营销活动,数据统计,会员管理", Description = "适合中型连锁", CreateTime = now },
+            new Package { Id = 4, Level = PackageLevel.Business, Name = "商务版", Price = 399, MaxStaff = 200, MaxStores = 50, MaxServices = 1000, Features = "全功能开放,多门店支持(50个),批量操作,自定义品牌,API接口", Description = "适合大型连锁", CreateTime = now },
+            new Package { Id = 5, Level = PackageLevel.Enterprise, Name = "企业版", Price = 599, MaxStaff = 99999, MaxStores = 999, MaxServices = 99999, Features = "全功能开放,门店不限,专属客服,定制开发,私有部署可选", Description = "适合集团客户", CreateTime = now }
         );
     }
 }
