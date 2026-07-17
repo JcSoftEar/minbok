@@ -1,0 +1,6 @@
+@MinBok.Api_HostAddress = http://localhost:5104
+
+GET {{MinBok.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

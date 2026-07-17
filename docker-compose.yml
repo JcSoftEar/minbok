@@ -1,0 +1,25 @@
+services:
+  minbok:
+    image: minbok:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: minbok
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      # Persistent SQLite database
+      - minbok-db:/app/Data
+      # Persistent logs
+      - minbok-logs:/app/logs
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:5000
+      - DatabaseProvider=${DATABASE_PROVIDER:-Sqlite}
+      - ConnectionStrings__DefaultConnection=Data Source=Data/MinBok.db
+      - ConnectionStrings__MySqlConnection=${MYSQL_CONNECTION_STRING:-}
+
+volumes:
+  minbok-db:
+  minbok-logs:
