@@ -51,11 +51,13 @@ onMounted(async () => {
 
 .sidebar {
   width: 240px;
-  background: #304156;
+  background: #fff;
   transition: width 0.3s;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border-right: 1px solid #E2E8F0;
+  z-index: 10;
 }
 
 .sidebar.collapsed {
@@ -67,19 +69,19 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid #E2E8F0;
 }
 
 .logo-text {
   font-size: 20px;
   font-weight: bold;
-  color: #fff;
+  color: #6366F1;
 }
 
 .logo-text-small {
   font-size: 16px;
   font-weight: bold;
-  color: #fff;
+  color: #6366F1;
 }
 
 .main-container {
@@ -87,33 +89,33 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #f5f7fa;
+  background: #F8FAFC;
 }
 
 .main-content {
   flex: 1;
-  padding: 20px;
+  padding: 24px;
   overflow-y: auto;
 }
 
 .footer {
   text-align: center;
-  padding: 12px 20px;
+  padding: 12px 24px;
   font-size: 12px;
-  color: #909399;
+  color: #94A3B8;
   background: #fff;
-  border-top: 1px solid #e4e7ed;
+  border-top: 1px solid #E2E8F0;
   display: flex;
   justify-content: center;
   gap: 16px;
 }
 
 .footer a {
-  color: #909399;
+  color: #94A3B8;
   text-decoration: none;
 }
 
 .footer a:hover {
-  color: #409eff;
+  color: #6366F1;
 }
 </style>

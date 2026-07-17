@@ -96,15 +96,15 @@ async function handleLogin() {
   justify-content: center;
   align-items: center;
   height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
 }
 
 .login-card {
   width: 420px;
   padding: 40px;
   background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(99, 102, 241, 0.2);
 }
 
 .login-header {
@@ -114,13 +114,13 @@ async function handleLogin() {
 
 .login-header h2 {
   font-size: 24px;
-  color: #303133;
+  color: #1E293B;
   margin-bottom: 8px;
 }
 
 .login-header p {
   font-size: 14px;
-  color: #909399;
+  color: #64748B;
 }
 
 .login-form {
@@ -135,7 +135,7 @@ async function handleLogin() {
   text-align: center;
   margin-top: 24px;
   font-size: 12px;
-  color: #909399;
+  color: #94A3B8;
   line-height: 1.8;
 }
 
@@ -144,21 +144,21 @@ async function handleLogin() {
 }
 
 .login-footer .icp {
-  color: #909399;
+  color: #94A3B8;
   text-decoration: none;
 }
 
 .login-footer .icp:hover {
-  color: #409eff;
+  color: #6366F1;
 }
 
 .login-footer .github {
   display: block;
-  color: #909399;
+  color: #94A3B8;
   text-decoration: none;
 }
 
 .login-footer .github:hover {
-  color: #409eff;
+  color: #6366F1;
 }
 </style>

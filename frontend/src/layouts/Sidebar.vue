@@ -1,29 +1,9 @@
-/**
- * ____________/\\\____        ______/\\\_        __/\\\\\\\\\\\\\\\_
- * __________/\\\\\____        __/\\\\\\\_        _\/////////////\\\_
- *  ________/\\\/\\\____        _\/////\\\_        ____________/\\\/__
- *   ______/\\\/\/\\\____        _____\/\\\_        __________/\\\/____
- *    ____/\\\/__\/\\\____        _____\/\\\_        ________/\\\/______
- *     __/\\\\\\\\\\\\\\\\_        _____\/\\\_        ______/\\\/________
- *      _\///////////\\\//__        _____\/\\\_        ____/\\\/__________
- *       ___________\/\\\____        _____\/\\\_        __/\\\/____________
- *        ___________\///_____        _____\///_         _\///______________
- *
- * @Author  : James YinG
- * @Email   : james@taogame.com
- * 业务：软件开发 | 功能定制 | Bug修复 | 项目部署
- * 专业接单，品质保障，欢迎合作！
- */
-
 <template>
   <el-menu
     :default-active="route.path"
     :collapse="appStore.sidebarCollapsed"
     :router="true"
     class="sidebar-menu"
-    background-color="#304156"
-    text-color="#bfcbd9"
-    active-text-color="#409EFF"
   >
     <!-- 首页 - 始终显示 -->
     <el-menu-item index="/dashboard">
@@ -64,5 +44,36 @@ const authStore = useAuthStore()
   border-right: none;
   overflow-y: auto;
   overflow-x: hidden;
+}
+
+/* Override Element Plus menu for brand color active state */
+.sidebar-menu :deep(.el-menu-item) {
+  margin: 2px 8px;
+  border-radius: 8px;
+  width: auto;
+}
+
+.sidebar-menu :deep(.el-menu-item:hover) {
+  background-color: #F1F5F9 !important;
+}
+
+.sidebar-menu :deep(.el-menu-item.is-active) {
+  background-color: #6366F1 !important;
+  color: #fff !important;
+}
+
+.sidebar-menu :deep(.el-menu-item.is-active .el-icon) {
+  color: #fff !important;
+}
+
+/* Sub-menu header */
+.sidebar-menu :deep(.el-sub-menu__title) {
+  margin: 2px 8px;
+  border-radius: 8px;
+  width: auto;
+}
+
+.sidebar-menu :deep(.el-sub-menu__title:hover) {
+  background-color: #F1F5F9 !important;
 }
 </style>

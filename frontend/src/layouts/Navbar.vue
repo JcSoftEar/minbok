@@ -48,11 +48,11 @@ async function handleLogout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
-  padding: 0 20px;
+  height: 64px;
+  padding: 0 24px;
   background: #fff;
-  border-bottom: 1px solid #e4e7ed;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid #E2E8F0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
 .navbar-left {
@@ -64,13 +64,13 @@ async function handleLogout() {
 .collapse-btn {
   font-size: 20px;
   cursor: pointer;
-  color: #606266;
+  color: #64748B;
 }
 
 .system-name {
   font-size: 16px;
   font-weight: 600;
-  color: #303133;
+  color: #1E293B;
 }
 
 .navbar-right {
@@ -87,6 +87,6 @@ async function handleLogout() {
 
 .username {
   font-size: 14px;
-  color: #303133;
+  color: #1E293B;
 }
 </style>
