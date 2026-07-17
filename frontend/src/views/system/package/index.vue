@@ -90,8 +90,8 @@ const formRules = {
 async function fetchData() {
   loading.value = true
   try {
-    const { data } = await getPackageList()
-    packageList.value = data.data || data.rows || []
+    const res = await getPackageList()
+    packageList.value = res.data || []
   } catch (e) {
     packageList.value = []
   } finally {

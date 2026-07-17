@@ -171,9 +171,9 @@ function resetSearch() {
 async function fetchData() {
   loading.value = true
   try {
-    const { data } = await getTenantList(query)
-    tenantList.value = data.data || data.rows || []
-    total.value = data.total || data.count || 0
+    const res = await getTenantList(query)
+    tenantList.value = res.data || []
+    total.value = res.total || 0
   } catch (e) {
     tenantList.value = []
     total.value = 0
