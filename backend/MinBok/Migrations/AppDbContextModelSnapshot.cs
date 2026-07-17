@@ -774,6 +774,136 @@ namespace MinBok.Migrations
                             Sort = 1,
                             Type = (byte)1,
                             Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 36L,
+                            Code = "system:tenant-user",
+                            Component = "system/tenant-user/index",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Icon = "User",
+                            Name = "租户用户管理",
+                            ParentId = 46L,
+                            Path = "/system/tenant-users",
+                            Sort = 8,
+                            Type = (byte)0,
+                            Visible = (byte)1
+                        },
+                        new
+                        {
+                            Id = 37L,
+                            Code = "system:tenant-user:query",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "查询租户用户",
+                            ParentId = 36L,
+                            Sort = 0,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 38L,
+                            Code = "system:tenant-user:add",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "新增租户用户",
+                            ParentId = 36L,
+                            Sort = 1,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 39L,
+                            Code = "system:tenant-user:edit",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "编辑租户用户",
+                            ParentId = 36L,
+                            Sort = 2,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 40L,
+                            Code = "system:tenant-user:delete",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "删除租户用户",
+                            ParentId = 36L,
+                            Sort = 3,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 41L,
+                            Code = "system:store",
+                            Component = "system/store/index",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Icon = "Shop",
+                            Name = "门店管理",
+                            ParentId = 46L,
+                            Path = "/system/stores",
+                            Sort = 9,
+                            Type = (byte)0,
+                            Visible = (byte)1
+                        },
+                        new
+                        {
+                            Id = 42L,
+                            Code = "system:store:query",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "查询门店",
+                            ParentId = 41L,
+                            Sort = 0,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 43L,
+                            Code = "system:store:add",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "新增门店",
+                            ParentId = 41L,
+                            Sort = 1,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 44L,
+                            Code = "system:store:edit",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "编辑门店",
+                            ParentId = 41L,
+                            Sort = 2,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 45L,
+                            Code = "system:store:delete",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "删除门店",
+                            ParentId = 41L,
+                            Sort = 3,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 46L,
+                            Code = "tenant",
+                            Component = "Layout",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Icon = "Avatar",
+                            Name = "租户系统",
+                            ParentId = 0L,
+                            Path = "/tenant",
+                            Sort = 7,
+                            Type = (byte)0,
+                            Visible = (byte)1
                         });
                 });
 
@@ -1056,7 +1186,124 @@ namespace MinBok.Migrations
                             Id = 35L,
                             PermissionId = 35L,
                             RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 36L,
+                            PermissionId = 36L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 37L,
+                            PermissionId = 37L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 38L,
+                            PermissionId = 38L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 39L,
+                            PermissionId = 39L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 40L,
+                            PermissionId = 40L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 41L,
+                            PermissionId = 41L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 42L,
+                            PermissionId = 42L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 43L,
+                            PermissionId = 43L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 44L,
+                            PermissionId = 44L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 45L,
+                            PermissionId = 45L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 46L,
+                            PermissionId = 46L,
+                            RoleId = 1L
                         });
+                });
+
+            modelBuilder.Entity("MinBok.Models.Store", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("BusinessHours")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ContactName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<string>("StoreName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "StoreName")
+                        .IsUnique();
+
+                    b.ToTable("sys_store");
                 });
 
             modelBuilder.Entity("MinBok.Models.Tenant", b =>
@@ -1125,6 +1372,11 @@ namespace MinBok.Migrations
                     b.Property<int>("StoreLimit")
                         .HasColumnType("int");
 
+                    b.Property<string>("TenantCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
                     b.Property<long>("TenantId")
                         .HasColumnType("bigint");
 
@@ -1139,6 +1391,57 @@ namespace MinBok.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("sys_tenant_info");
+                });
+
+            modelBuilder.Entity("MinBok.Models.TenantUser", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("RealName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "Username")
+                        .IsUnique();
+
+                    b.ToTable("sys_tenant_user");
                 });
 
             modelBuilder.Entity("MinBok.Models.User", b =>
@@ -1206,7 +1509,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$mBwlJbMqU5g6ybSVLfX9h.WVrvakpMBYLrLsjzgewmQnG/O2ENnd.",
+                            Password = "$2a$11$36JqobPqGmWA0XlUHGVyE.yN5yT6BJ8A.l90dJYyit2NRr2AInSR.",
                             Status = (byte)1,
                             Username = "admin"
                         });

@@ -13,6 +13,9 @@ public class Tenant : ISnowflakeEntity, IMultiTenantEntity
     [Required, MaxLength(100)]
     public string TenantName { get; set; } = string.Empty;
 
+    [Required, MaxLength(10)]
+    public string TenantCode { get; set; } = "00001";
+
     [Required, MaxLength(50)]
     public string ContactName { get; set; } = string.Empty;
 

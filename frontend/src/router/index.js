@@ -66,6 +66,18 @@ const routes = [
         meta: { title: '租户管理', icon: 'Avatar', permission: 'system:tenant:query' }
       },
       {
+        path: 'system/tenant-users',
+        name: 'TenantUsers',
+        component: () => import('../views/system/tenant-user/index.vue'),
+        meta: { title: '租户用户管理', icon: 'User', permission: 'system:tenant-user:query' }
+      },
+      {
+        path: 'system/stores',
+        name: 'Stores',
+        component: () => import('../views/system/store/index.vue'),
+        meta: { title: '门店管理', icon: 'Shop', permission: 'system:store:query' }
+      },
+      {
         path: 'system/packages',
         name: 'Packages',
         component: () => import('../views/system/package/index.vue'),

@@ -196,24 +196,85 @@ public class RoleQuery : PagedRequest
 public class TenantQuery : PagedRequest
 {
     public string? Name { get; set; }
+    public string? TenantCode { get; set; }
     public string? ContactName { get; set; }
 }
 
 public class CreateTenantRequest
 {
     public string TenantName { get; set; } = string.Empty;
+    public string? TenantCode { get; set; }
     public string ContactName { get; set; } = string.Empty;
     public string ContactPhone { get; set; } = string.Empty;
+    public string? Email { get; set; }
     public byte IndustryType { get; set; } = 1;
+    public long? PackageId { get; set; }
+    public DateTime? PackageExpireTime { get; set; }
+    public string? AdminUsername { get; set; }
+    public string? AdminPassword { get; set; }
 }
 
 public class UpdateTenantRequest
 {
     public long? Id { get; set; }
     public string? TenantName { get; set; }
+    public string? TenantCode { get; set; }
     public string? ContactName { get; set; }
     public string? ContactPhone { get; set; }
     public byte Status { get; set; } = 1;
     public long? PackageId { get; set; }
     public DateTime? PackageExpireTime { get; set; }
+}
+
+public class TenantUserQuery : PagedRequest
+{
+    public long? TenantId { get; set; }
+    public string? Username { get; set; }
+    public string? RealName { get; set; }
+}
+
+public class CreateTenantUserRequest
+{
+    public long TenantId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+    public string RealName { get; set; } = string.Empty;
+    public string? Phone { get; set; }
+    public string? Email { get; set; }
+}
+
+public class UpdateTenantUserRequest
+{
+    public long? Id { get; set; }
+    public string? RealName { get; set; }
+    public string? Phone { get; set; }
+    public string? Email { get; set; }
+    public byte Status { get; set; } = 1;
+}
+
+public class StoreQuery : PagedRequest
+{
+    public long? TenantId { get; set; }
+    public string? StoreName { get; set; }
+}
+
+public class CreateStoreRequest
+{
+    public long TenantId { get; set; }
+    public string StoreName { get; set; } = string.Empty;
+    public string ContactName { get; set; } = string.Empty;
+    public string ContactPhone { get; set; } = string.Empty;
+    public string? Address { get; set; }
+    public string? BusinessHours { get; set; }
+}
+
+public class UpdateStoreRequest
+{
+    public long? Id { get; set; }
+    public string? StoreName { get; set; }
+    public string? ContactName { get; set; }
+    public string? ContactPhone { get; set; }
+    public string? Address { get; set; }
+    public string? BusinessHours { get; set; }
+    public byte Status { get; set; } = 1;
 }

@@ -20,6 +20,8 @@ public class TenantService
 
         if (!string.IsNullOrWhiteSpace(query.Name))
             q = q.Where(t => t.TenantName.Contains(query.Name));
+        if (!string.IsNullOrWhiteSpace(query.TenantCode))
+            q = q.Where(t => t.TenantCode.Contains(query.TenantCode));
         if (!string.IsNullOrWhiteSpace(query.ContactName))
             q = q.Where(t => t.ContactName.Contains(query.ContactName));
 
@@ -35,9 +37,23 @@ public class TenantService
 
     public async Task<ApiResponse> Create(CreateTenantRequest request)
     {
+        // Auto-generate tenant code if not provided
+        var tenantCode = request.TenantCode;
+        if (string.IsNullOrWhiteSpace(tenantCode))
+        {
+            tenantCode = await GenerateNextTenantCode();
+        }
+        else
+        {
+            // Check uniqueness against all records (including potential soft-deleted)
+            if (await _db.Tenants.AnyAsync(t => t.TenantCode == tenantCode))
+                return ApiResponse.Error($"租户编码「{tenantCode}」已存在", 400);
+        }
+
         var tenant = new Tenant
         {
             TenantName = request.TenantName,
+            TenantCode = tenantCode,
             ContactName = request.ContactName,
             ContactPhone = request.ContactPhone,
             IndustryType = request.IndustryType,
@@ -45,10 +61,37 @@ public class TenantService
             CreateTime = DateTime.UtcNow
         };
 
+        if (request.PackageId.HasValue)
+        {
+            tenant.PackageId = request.PackageId.Value;
+            tenant.PackageExpireTime = request.PackageExpireTime;
+        }
+
         _db.Tenants.Add(tenant);
         await _db.SaveChangesAsync();
 
-        return ApiResponse.Success(tenant, "新增成功");
+        // Auto-create tenant admin user
+        var adminUsername = !string.IsNullOrWhiteSpace(request.AdminUsername)
+            ? request.AdminUsername
+            : "admin";
+        var adminPassword = !string.IsNullOrWhiteSpace(request.AdminPassword)
+            ? request.AdminPassword
+            : "123456";
+
+        var adminUser = new TenantUser
+        {
+            TenantId = tenant.Id,
+            Username = adminUsername,
+            Password = BCrypt.Net.BCrypt.HashPassword(adminPassword),
+            RealName = "管理员",
+            Status = 1,
+            CreateTime = DateTime.UtcNow
+        };
+
+        _db.TenantUsers.Add(adminUser);
+        await _db.SaveChangesAsync();
+
+        return ApiResponse.Success(new { tenant.Id, tenant.TenantCode, AdminUsername = adminUsername }, "新增成功");
     }
 
     public async Task<ApiResponse> Update(long id, UpdateTenantRequest request)
@@ -58,6 +101,7 @@ public class TenantService
             return ApiResponse.Error("租户不存在", 404);
 
         tenant.TenantName = request.TenantName ?? tenant.TenantName;
+        tenant.TenantCode = request.TenantCode ?? tenant.TenantCode;
         tenant.ContactName = request.ContactName ?? tenant.ContactName;
         tenant.ContactPhone = request.ContactPhone ?? tenant.ContactPhone;
         tenant.Status = request.Status;
@@ -80,5 +124,18 @@ public class TenantService
         _db.Tenants.Remove(tenant);
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "删除成功");
+    }
+
+    private async Task<string> GenerateNextTenantCode()
+    {
+        var maxCode = await _db.Tenants
+            .OrderByDescending(t => t.TenantCode)
+            .Select(t => t.TenantCode)
+            .FirstOrDefaultAsync();
+
+        if (string.IsNullOrEmpty(maxCode) || maxCode.Length != 5 || !int.TryParse(maxCode, out var num))
+            return "00001";
+
+        return (num + 1).ToString("D5");
     }
 }

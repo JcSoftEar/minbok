@@ -124,9 +124,12 @@ builder.Services.AddScoped<LogService>();
 builder.Services.AddScoped<ConfigService>();
 builder.Services.AddScoped<PackageService>();
 builder.Services.AddScoped<TenantService>();
+builder.Services.AddScoped<TenantUserService>();
+builder.Services.AddScoped<StoreService>();
 
 // Infrastructure
 builder.Services.AddSingleton(new SnowflakeIdGenerator(workerId: 1));
+builder.Services.AddScoped<DataSeeder>();
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddSingleton(sp =>
 {
@@ -196,6 +199,10 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+
+    // Seed data for existing databases (upsert, won't duplicate)
+    var seeder = scope.ServiceProvider.GetRequiredService<DataSeeder>();
+    await seeder.SeedAsync();
 }
 
 app.UseSerilogRequestLogging();

@@ -5,6 +5,9 @@
         <el-form-item label="租户名称">
           <el-input v-model="query.name" placeholder="租户名称" clearable />
         </el-form-item>
+        <el-form-item label="租户编码">
+          <el-input v-model="query.tenantCode" placeholder="租户编码" clearable style="width: 130px" />
+        </el-form-item>
         <el-form-item label="联系人">
           <el-input v-model="query.contactName" placeholder="联系人" clearable />
         </el-form-item>
@@ -24,6 +27,7 @@
         <el-table-column label="ID" width="160">
           <template #default="{ row }">{{ String(row.id).slice(-8) }}</template>
         </el-table-column>
+        <el-table-column prop="tenantCode" label="租户编码" width="100" />
         <el-table-column prop="tenantName" label="租户名称" width="150" />
         <el-table-column prop="contactName" label="联系人" width="120" />
         <el-table-column prop="contactPhone" label="联系电话" width="140" />
@@ -35,12 +39,14 @@
           </template>
         </el-table-column>
         <el-table-column prop="packageExpireTime" label="到期时间" width="170" />
-        <el-table-column prop="status" label="状态" width="80">
+        <el-table-column label="状态" width="80">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">{{ row.status === 1 ? '启用' : '禁用' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="170" />
+        <el-table-column label="创建时间" min-width="160">
+          <template #default="{ row }">{{ formatTime(row.createTime) }}</template>
+        </el-table-column>
         <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
             <el-button v-permission="'system:tenant:edit'" type="primary" link size="small" @click="openEdit(row)">编辑</el-button>
@@ -67,6 +73,10 @@
         <el-form-item label="租户名称" prop="tenantName">
           <el-input v-model="form.tenantName" placeholder="租户名称" />
         </el-form-item>
+        <el-form-item label="租户编码" prop="tenantCode">
+          <el-input v-model="form.tenantCode" placeholder="留空自动生成（5位数字）" maxlength="10" />
+          <template #tip><span style="color: #999; font-size: 12px;">留空自动生成 00001、00002…</span></template>
+        </el-form-item>
         <el-form-item label="联系人" prop="contactName">
           <el-input v-model="form.contactName" placeholder="联系人" />
         </el-form-item>
@@ -75,6 +85,18 @@
         </el-form-item>
         <el-form-item label="邮箱" prop="email">
           <el-input v-model="form.email" placeholder="邮箱" />
+        </el-form-item>
+        <el-form-item label="套餐">
+          <el-select v-model="form.packageId" placeholder="请选择套餐" style="width: 100%">
+            <el-option :value="0" label="免费版" />
+            <el-option :value="1" label="基础版 - 99元/年" />
+            <el-option :value="2" label="标准版 - 199元/年" />
+            <el-option :value="3" label="商务版 - 399元/年" />
+            <el-option :value="4" label="企业版 - 599元/年" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="到期时间">
+          <el-date-picker v-model="form.packageExpireTime" type="date" placeholder="选择到期时间" style="width: 100%" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
@@ -121,6 +143,17 @@ import { ref, reactive, onMounted } from 'vue'
 import { getTenantList, createTenant, updateTenant, deleteTenant } from '@/api/tenants'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
+function formatTime(val) {
+  if (!val) return ''
+  const d = new Date(val)
+  const y = d.getFullYear()
+  const M = d.getMonth() + 1
+  const day = d.getDate()
+  const h = String(d.getHours()).padStart(2, '0')
+  const m = String(d.getMinutes()).padStart(2, '0')
+  return `${y}年${M}月${day}日 ${h}:${m}`
+}
+
 const loading = ref(false)
 const tenantList = ref([])
 const total = ref(0)
@@ -128,6 +161,7 @@ const query = reactive({
   page: 1,
   pageSize: 10,
   name: '',
+  tenantCode: '',
   contactName: ''
 })
 
@@ -137,9 +171,12 @@ const submitLoading = ref(false)
 const formRef = ref(null)
 const form = reactive({
   tenantName: '',
+  tenantCode: '',
   contactName: '',
   contactPhone: '',
   email: '',
+  packageId: 0,
+  packageExpireTime: null,
   status: 1
 })
 const editId = ref(null)
@@ -165,6 +202,7 @@ function search() {
 
 function resetSearch() {
   query.name = ''
+  query.tenantCode = ''
   query.contactName = ''
   query.page = 1
   fetchData()
@@ -188,9 +226,12 @@ function openCreate() {
   isEdit.value = false
   editId.value = null
   form.tenantName = ''
+  form.tenantCode = ''
   form.contactName = ''
   form.contactPhone = ''
   form.email = ''
+  form.packageId = 0
+  form.packageExpireTime = null
   form.status = 1
   dialogVisible.value = true
 }
@@ -199,9 +240,12 @@ function openEdit(row) {
   isEdit.value = true
   editId.value = row.id
   form.tenantName = row.tenantName || ''
+  form.tenantCode = row.tenantCode || ''
   form.contactName = row.contactName || ''
   form.contactPhone = row.contactPhone || ''
   form.email = row.email || ''
+  form.packageId = Number(row.packageId ?? 0)
+  form.packageExpireTime = row.packageExpireTime ? new Date(row.packageExpireTime) : null
   form.status = row.status
   dialogVisible.value = true
 }
@@ -212,10 +256,21 @@ async function handleSubmit() {
   submitLoading.value = true
   try {
     if (isEdit.value) {
-      await updateTenant(editId.value, { ...form, id: editId.value })
+      const body = { ...form, id: editId.value }
+      if (!body.tenantCode) delete body.tenantCode
+      await updateTenant(editId.value, body)
       ElMessage.success('编辑成功')
     } else {
-      await createTenant({ ...form })
+      const body = {
+        tenantName: form.tenantName,
+        tenantCode: form.tenantCode || undefined,
+        contactName: form.contactName,
+        contactPhone: form.contactPhone,
+        email: form.email,
+        packageId: form.packageId || undefined,
+        packageExpireTime: form.packageExpireTime || undefined
+      }
+      await createTenant(body)
       ElMessage.success('新增成功')
     }
     dialogVisible.value = false

@@ -35,6 +35,8 @@ public class AppDbContext : DbContext
     public DbSet<Config> Configs => Set<Config>();
     public DbSet<Package> Packages => Set<Package>();
     public DbSet<Tenant> Tenants => Set<Tenant>();
+    public DbSet<TenantUser> TenantUsers => Set<TenantUser>();
+    public DbSet<Store> Stores => Set<Store>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -79,6 +81,8 @@ public class AppDbContext : DbContext
         // Composite indexes
         modelBuilder.Entity<UserRole>().HasIndex(ur => new { ur.UserId, ur.RoleId }).IsUnique();
         modelBuilder.Entity<RolePermission>().HasIndex(rp => new { rp.RoleId, rp.PermissionId }).IsUnique();
+        modelBuilder.Entity<TenantUser>().HasIndex(tu => new { tu.TenantId, tu.Username }).IsUnique();
+        modelBuilder.Entity<Store>().HasIndex(s => new { s.TenantId, s.StoreName }).IsUnique();
 
         // Seed data
         SeedData(modelBuilder);
@@ -124,15 +128,29 @@ public class AppDbContext : DbContext
             new Permission { Id = 26, ParentId = 25, Name = "查询系统设置", Code = "system:config:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
             new Permission { Id = 27, ParentId = 25, Name = "编辑系统设置", Code = "system:config:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = now },
             // Tenant management
-            new Permission { Id = 28, ParentId = 1, Name = "租户管理", Code = "system:tenant", Type = 0, Path = "/system/tenants", Component = "system/tenant/index", Icon = "Avatar", Sort = 5, Visible = 1, CreateTime = now },
+            new Permission { Id = 28, ParentId = 46, Name = "租户管理", Code = "system:tenant", Type = 0, Path = "/system/tenants", Component = "system/tenant/index", Icon = "Avatar", Sort = 5, Visible = 1, CreateTime = now },
             new Permission { Id = 29, ParentId = 28, Name = "查询租户", Code = "system:tenant:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
             new Permission { Id = 30, ParentId = 28, Name = "新增租户", Code = "system:tenant:add", Type = 1, Sort = 1, Visible = 0, CreateTime = now },
             new Permission { Id = 31, ParentId = 28, Name = "编辑租户", Code = "system:tenant:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = now },
             new Permission { Id = 32, ParentId = 28, Name = "删除租户", Code = "system:tenant:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = now },
             // Package management
-            new Permission { Id = 33, ParentId = 1, Name = "套餐管理", Code = "system:package", Type = 0, Path = "/system/packages", Component = "system/package/index", Icon = "ShoppingCart", Sort = 6, Visible = 1, CreateTime = now },
+            new Permission { Id = 33, ParentId = 46, Name = "套餐管理", Code = "system:package", Type = 0, Path = "/system/packages", Component = "system/package/index", Icon = "ShoppingCart", Sort = 6, Visible = 1, CreateTime = now },
             new Permission { Id = 34, ParentId = 33, Name = "查询套餐", Code = "system:package:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
-            new Permission { Id = 35, ParentId = 33, Name = "编辑套餐", Code = "system:package:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = now }
+            new Permission { Id = 35, ParentId = 33, Name = "编辑套餐", Code = "system:package:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = now },
+            // Tenant user management
+            new Permission { Id = 36, ParentId = 46, Name = "租户用户管理", Code = "system:tenant-user", Type = 0, Path = "/system/tenant-users", Component = "system/tenant-user/index", Icon = "User", Sort = 8, Visible = 1, CreateTime = now },
+            new Permission { Id = 37, ParentId = 36, Name = "查询租户用户", Code = "system:tenant-user:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
+            new Permission { Id = 38, ParentId = 36, Name = "新增租户用户", Code = "system:tenant-user:add", Type = 1, Sort = 1, Visible = 0, CreateTime = now },
+            new Permission { Id = 39, ParentId = 36, Name = "编辑租户用户", Code = "system:tenant-user:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = now },
+            new Permission { Id = 40, ParentId = 36, Name = "删除租户用户", Code = "system:tenant-user:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = now },
+            // Store management
+            new Permission { Id = 41, ParentId = 46, Name = "门店管理", Code = "system:store", Type = 0, Path = "/system/stores", Component = "system/store/index", Icon = "Shop", Sort = 9, Visible = 1, CreateTime = now },
+            new Permission { Id = 42, ParentId = 41, Name = "查询门店", Code = "system:store:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
+            new Permission { Id = 43, ParentId = 41, Name = "新增门店", Code = "system:store:add", Type = 1, Sort = 1, Visible = 0, CreateTime = now },
+            new Permission { Id = 44, ParentId = 41, Name = "编辑门店", Code = "system:store:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = now },
+            new Permission { Id = 45, ParentId = 41, Name = "删除门店", Code = "system:store:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = now },
+            // Tenant system
+            new Permission { Id = 46, ParentId = 0, Name = "租户系统", Code = "tenant", Type = 0, Path = "/tenant", Component = "Layout", Icon = "Avatar", Sort = 7, Visible = 1, CreateTime = now }
         );
 
         // Roles
@@ -151,8 +169,8 @@ public class AppDbContext : DbContext
             new UserRole { Id = 1, UserId = 1, RoleId = 1 }
         );
 
-        // Role-Permission assignment (super_admin gets all permissions 1-35)
-        for (long i = 1; i <= 35; i++)
+        // Role-Permission assignment (super_admin gets all permissions 1-46)
+        for (long i = 1; i <= 46; i++)
         {
             modelBuilder.Entity<RolePermission>().HasData(
                 new RolePermission { Id = i, RoleId = 1, PermissionId = i }
