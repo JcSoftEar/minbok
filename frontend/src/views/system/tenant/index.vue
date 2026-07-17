@@ -20,15 +20,17 @@
         <el-button v-permission="'system:tenant:add'" type="primary" @click="openCreate">新增租户</el-button>
       </div>
 
-      <el-table :data="tenantList" v-loading="loading" stripe>
-        <el-table-column prop="id" label="ID" width="80" />
+      <el-table :data="tenantList" v-loading="loading" stripe style="width: 100%">
+        <el-table-column label="ID" width="160">
+          <template #default="{ row }">{{ String(row.id).slice(-8) }}</template>
+        </el-table-column>
         <el-table-column prop="tenantName" label="租户名称" width="150" />
         <el-table-column prop="contactName" label="联系人" width="120" />
         <el-table-column prop="contactPhone" label="联系电话" width="140" />
         <el-table-column prop="packageId" label="套餐" width="100">
           <template #default="{ row }">
-            <el-tag :type="row.packageId === 5 ? 'danger' : row.packageId >= 3 ? 'warning' : 'info'">
-              {{ { 1: '免费版', 2: '基础版', 3: '标准版', 4: '商务版', 5: '企业版' }[row.packageId] || '未设置' }}
+            <el-tag :type="Number(row.packageId) === 5 ? 'danger' : Number(row.packageId) >= 3 ? 'warning' : 'info'">
+              {{ { 1: '免费版', 2: '基础版', 3: '标准版', 4: '商务版', 5: '企业版' }[Number(row.packageId)] || '未设置' }}
             </el-tag>
           </template>
         </el-table-column>
@@ -210,7 +212,7 @@ async function handleSubmit() {
   submitLoading.value = true
   try {
     if (isEdit.value) {
-      await updateTenant(editId.value, { ...form })
+      await updateTenant(editId.value, { ...form, id: editId.value })
       ElMessage.success('编辑成功')
     } else {
       await createTenant({ ...form })
@@ -240,7 +242,7 @@ function handleDelete(row) {
 function openPackageEdit(row) {
   pkgForm.tenantId = row.id
   pkgForm.tenantName = row.tenantName
-  pkgForm.packageLevel = row.packageId ?? 0
+  pkgForm.packageLevel = Number(row.packageId ?? 0)
   pkgForm.expireTime = row.packageExpireTime ? new Date(row.packageExpireTime) : null
   pkgDialogVisible.value = true
 }

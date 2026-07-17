@@ -143,6 +143,10 @@ builder.Services.AddControllers(options =>
 {
     options.Filters.Add<PermissionAuthorizationFilter>();
     options.Filters.Add<PackagePermissionFilter>();
+}).AddJsonOptions(options =>
+{
+    // Serialize long as string to preserve Snowflake ID precision in JS
+    options.JsonSerializerOptions.Converters.Add(new LongToStringJsonConverter());
 });
 builder.Services.AddEndpointsApiExplorer();
 

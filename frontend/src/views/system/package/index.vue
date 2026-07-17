@@ -110,7 +110,7 @@ async function handleSubmit() {
   if (!valid) return
   submitLoading.value = true
   try {
-    await updatePackage(editId.value, { ...form.value })
+    await updatePackage(editId.value, { ...form.value, id: editId.value })
     ElMessage.success('编辑成功')
     dialogVisible.value = false
     fetchData()

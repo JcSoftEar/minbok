@@ -81,6 +81,7 @@ public class CreateUserRequest
 
 public class UpdateUserRequest
 {
+    public long? Id { get; set; }
     public string Nickname { get; set; } = string.Empty;
     public string? Email { get; set; }
     public string? Phone { get; set; }
@@ -97,6 +98,7 @@ public class CreateRoleRequest
 
 public class UpdateRoleRequest
 {
+    public long? Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
 }
@@ -116,6 +118,7 @@ public class CreatePermissionRequest
 
 public class UpdatePermissionRequest
 {
+    public long? Id { get; set; }
     public long ParentId { get; set; } = 0;
     public string Name { get; set; } = string.Empty;
     public byte Type { get; set; }
@@ -206,6 +209,7 @@ public class CreateTenantRequest
 
 public class UpdateTenantRequest
 {
+    public long? Id { get; set; }
     public string? TenantName { get; set; }
     public string? ContactName { get; set; }
     public string? ContactPhone { get; set; }

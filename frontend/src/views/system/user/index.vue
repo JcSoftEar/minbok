@@ -26,8 +26,10 @@
         <el-button v-permission="'system:user:add'" type="primary" @click="openCreate">新增用户</el-button>
       </div>
 
-      <el-table :data="userList" stripe v-loading="loading" @sort-change="handleSortChange">
-        <el-table-column prop="id" label="ID" width="80" sortable="custom" />
+      <el-table :data="userList" stripe v-loading="loading" @sort-change="handleSortChange" style="width: 100%">
+        <el-table-column label="ID" width="160" sortable="custom" prop="id">
+          <template #default="{ row }">{{ String(row.id).slice(-8) }}</template>
+        </el-table-column>
         <el-table-column prop="username" label="用户名" width="120" />
         <el-table-column prop="nickname" label="昵称" width="120" />
         <el-table-column prop="email" label="邮箱" min-width="180" />
@@ -221,6 +223,7 @@ async function handleSubmit() {
   try {
     if (isEdit.value) {
       await updateUser(editId.value, {
+        id: editId.value,
         nickname: form.nickname,
         email: form.email,
         phone: form.phone,

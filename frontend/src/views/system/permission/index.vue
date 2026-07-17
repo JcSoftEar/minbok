@@ -203,6 +203,7 @@ async function handleSubmit() {
   try {
     if (isEdit.value) {
       await updatePermission(editId.value, {
+        id: editId.value,
         parentId: form.parentId || 0,
         name: form.name,
         type: form.type,

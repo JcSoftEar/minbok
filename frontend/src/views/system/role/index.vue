@@ -20,8 +20,10 @@
         <el-button v-permission="'system:role:add'" type="primary" @click="openCreate">新增角色</el-button>
       </div>
 
-      <el-table :data="roleList" v-loading="loading" stripe>
-        <el-table-column prop="id" label="ID" width="80" />
+      <el-table :data="roleList" v-loading="loading" stripe style="width: 100%">
+        <el-table-column label="ID" width="160">
+          <template #default="{ row }">{{ String(row.id).slice(-8) }}</template>
+        </el-table-column>
         <el-table-column prop="name" label="角色名称" width="150" />
         <el-table-column prop="code" label="角色标识" width="150" />
         <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip />
@@ -176,7 +178,7 @@ async function handleSubmit() {
   submitLoading.value = true
   try {
     if (isEdit.value) {
-      await updateRole(editId.value, { name: form.name, description: form.description })
+      await updateRole(editId.value, { id: editId.value, name: form.name, description: form.description })
       ElMessage.success('更新成功')
     } else {
       await createRole({ name: form.name, code: form.code, description: form.description })
