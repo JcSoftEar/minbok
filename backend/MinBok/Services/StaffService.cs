@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MinBok.Common;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
@@ -8,15 +9,20 @@ namespace MinBok.Services;
 public class StaffService
 {
     private readonly AppDbContext _db;
+    private readonly TenantContext _tenantContext;
 
-    public StaffService(AppDbContext db)
+    public StaffService(AppDbContext db, TenantContext tenantContext)
     {
         _db = db;
+        _tenantContext = tenantContext;
     }
+
+    private long TenantId => _tenantContext.GetRequiredTenantId();
 
     public async Task<ApiResponse> GetList(StaffQuery query)
     {
-        var q = _db.Staff.AsQueryable();
+        var tenantId = TenantId;
+        var q = _db.Staff.Where(s => s.TenantId == tenantId);
 
         if (query.StoreId.HasValue)
             q = q.Where(s => s.StoreId == query.StoreId.Value);
@@ -35,8 +41,9 @@ public class StaffService
 
     public async Task<ApiResponse> GetAll()
     {
+        var tenantId = TenantId;
         var list = await _db.Staff
-            .Where(s => s.Status == 1)
+            .Where(s => s.TenantId == tenantId && s.Status == 1)
             .OrderBy(s => s.Name)
             .ToListAsync();
         return ApiResponse.Success(list);
@@ -44,12 +51,24 @@ public class StaffService
 
     public async Task<ApiResponse> Create(CreateStaffRequest request)
     {
+        var tenantId = TenantId;
+
         // Check package limit
-        var currentCount = await _db.Staff.CountAsync();
-        // We can't easily get the tenant's package from here without TenantContext,
-        // but the EF query filter already scopes to the current tenant
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        if (tenant != null)
+        {
+            var package = await _db.Packages.FindAsync(tenant.PackageId);
+            if (package != null)
+            {
+                var currentCount = await _db.Staff.CountAsync(s => s.TenantId == tenantId);
+                if (currentCount >= package.MaxStaff)
+                    return ApiResponse.Error($"员工数量已达上限（{package.MaxStaff}个）", 400);
+            }
+        }
+
         var staff = new Staff
         {
+            TenantId = tenantId,
             StoreId = request.StoreId,
             Name = request.Name,
             Phone = request.Phone,
@@ -68,7 +87,8 @@ public class StaffService
 
     public async Task<ApiResponse> Update(long id, UpdateStaffRequest request)
     {
-        var staff = await _db.Staff.FindAsync(id);
+        var tenantId = TenantId;
+        var staff = await _db.Staff.FirstOrDefaultAsync(s => s.Id == id && s.TenantId == tenantId);
         if (staff == null)
             return ApiResponse.Error("员工不存在", 404);
 
@@ -88,7 +108,8 @@ public class StaffService
 
     public async Task<ApiResponse> Delete(long id)
     {
-        var staff = await _db.Staff.FindAsync(id);
+        var tenantId = TenantId;
+        var staff = await _db.Staff.FirstOrDefaultAsync(s => s.Id == id && s.TenantId == tenantId);
         if (staff == null)
             return ApiResponse.Error("员工不存在", 404);
 

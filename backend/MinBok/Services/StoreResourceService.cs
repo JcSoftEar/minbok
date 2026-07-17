@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MinBok.Common;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
@@ -8,15 +9,20 @@ namespace MinBok.Services;
 public class StoreResourceService
 {
     private readonly AppDbContext _db;
+    private readonly TenantContext _tenantContext;
 
-    public StoreResourceService(AppDbContext db)
+    public StoreResourceService(AppDbContext db, TenantContext tenantContext)
     {
         _db = db;
+        _tenantContext = tenantContext;
     }
+
+    private long TenantId => _tenantContext.GetRequiredTenantId();
 
     public async Task<ApiResponse> GetList(StoreServiceItemQuery query)
     {
-        var q = _db.StoreServiceItems.AsQueryable();
+        var tenantId = TenantId;
+        var q = _db.StoreServiceItems.Where(s => s.TenantId == tenantId);
 
         if (query.StoreId.HasValue)
             q = q.Where(s => s.StoreId == query.StoreId.Value);
@@ -35,6 +41,8 @@ public class StoreResourceService
 
     public async Task<ApiResponse> Create(CreateStoreServiceItemRequest request)
     {
+        var tenantId = TenantId;
+
         // Check duplicate
         var exists = await _db.StoreServiceItems
             .AnyAsync(s => s.StoreId == request.StoreId && s.ServiceItemId == request.ServiceItemId);
@@ -43,6 +51,7 @@ public class StoreResourceService
 
         var item = new StoreServiceItem
         {
+            TenantId = tenantId,
             StoreId = request.StoreId,
             ServiceItemId = request.ServiceItemId,
             Price = request.Price,
@@ -59,7 +68,8 @@ public class StoreResourceService
 
     public async Task<ApiResponse> Update(long id, UpdateStoreServiceItemRequest request)
     {
-        var item = await _db.StoreServiceItems.FindAsync(id);
+        var tenantId = TenantId;
+        var item = await _db.StoreServiceItems.FirstOrDefaultAsync(s => s.Id == id && s.TenantId == tenantId);
         if (item == null)
             return ApiResponse.Error("门店服务关联不存在", 404);
 
@@ -74,7 +84,8 @@ public class StoreResourceService
 
     public async Task<ApiResponse> Delete(long id)
     {
-        var item = await _db.StoreServiceItems.FindAsync(id);
+        var tenantId = TenantId;
+        var item = await _db.StoreServiceItems.FirstOrDefaultAsync(s => s.Id == id && s.TenantId == tenantId);
         if (item == null)
             return ApiResponse.Error("门店服务关联不存在", 404);
 

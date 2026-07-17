@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MinBok.DTOs;
 using MinBok.Services;
@@ -6,6 +7,7 @@ namespace MinBok.Controllers;
 
 [ApiController]
 [Route("api/v1/service-items")]
+[Authorize]
 public class ServiceItemController : ControllerBase
 {
     private readonly ServiceItemService _service;

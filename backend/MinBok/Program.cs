@@ -213,9 +213,9 @@ using (var scope = app.Services.CreateScope())
 
 app.UseSerilogRequestLogging();
 app.UseCors();
-app.UseMiddleware<TenantMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<TenantMiddleware>();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseMiddleware<OperationLogMiddleware>();
 

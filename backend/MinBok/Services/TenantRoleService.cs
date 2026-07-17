@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MinBok.Common;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
@@ -8,15 +9,20 @@ namespace MinBok.Services;
 public class TenantRoleService
 {
     private readonly AppDbContext _db;
+    private readonly TenantContext _tenantContext;
 
-    public TenantRoleService(AppDbContext db)
+    public TenantRoleService(AppDbContext db, TenantContext tenantContext)
     {
         _db = db;
+        _tenantContext = tenantContext;
     }
+
+    private long TenantId => _tenantContext.GetRequiredTenantId();
 
     public async Task<ApiResponse> GetList(TenantRoleQuery query)
     {
-        var q = _db.TenantRoles.AsQueryable();
+        var tenantId = TenantId;
+        var q = _db.TenantRoles.Where(r => r.TenantId == tenantId);
 
         if (!string.IsNullOrWhiteSpace(query.Name))
             q = q.Where(r => r.Name.Contains(query.Name));
@@ -33,8 +39,9 @@ public class TenantRoleService
 
     public async Task<ApiResponse> GetAll()
     {
+        var tenantId = TenantId;
         var list = await _db.TenantRoles
-            .Where(r => r.Status == 1)
+            .Where(r => r.TenantId == tenantId && r.Status == 1)
             .ToListAsync();
         return ApiResponse.Success(list);
     }
@@ -43,6 +50,7 @@ public class TenantRoleService
     {
         var role = new TenantRole
         {
+            TenantId = TenantId,
             Name = request.Name,
             Description = request.Description,
             Status = 1,
@@ -57,7 +65,8 @@ public class TenantRoleService
 
     public async Task<ApiResponse> Update(long id, UpdateTenantRoleRequest request)
     {
-        var role = await _db.TenantRoles.FindAsync(id);
+        var tenantId = TenantId;
+        var role = await _db.TenantRoles.FirstOrDefaultAsync(r => r.Id == id && r.TenantId == tenantId);
         if (role == null)
             return ApiResponse.Error("角色不存在", 404);
 
@@ -73,12 +82,13 @@ public class TenantRoleService
 
     public async Task<ApiResponse> Delete(long id)
     {
-        var role = await _db.TenantRoles.FindAsync(id);
+        var tenantId = TenantId;
+        var role = await _db.TenantRoles.FirstOrDefaultAsync(r => r.Id == id && r.TenantId == tenantId);
         if (role == null)
             return ApiResponse.Error("角色不存在", 404);
 
         // Check if any users are using this role
-        var userCount = await _db.TenantUsers.CountAsync(u => u.RoleId == id);
+        var userCount = await _db.TenantUsers.CountAsync(u => u.TenantId == tenantId && u.RoleId == id);
         if (userCount > 0)
             return ApiResponse.Error($"该角色下有 {userCount} 个用户，无法删除", 400);
 
@@ -92,6 +102,11 @@ public class TenantRoleService
 
     public async Task<ApiResponse> GetPermissions(long roleId)
     {
+        var tenantId = TenantId;
+        var role = await _db.TenantRoles.FirstOrDefaultAsync(r => r.Id == roleId && r.TenantId == tenantId);
+        if (role == null)
+            return ApiResponse.Error("角色不存在", 404);
+
         var codes = await _db.TenantRolePermissions
             .Where(rp => rp.RoleId == roleId)
             .Select(rp => rp.PermissionCode)
@@ -102,7 +117,8 @@ public class TenantRoleService
 
     public async Task<ApiResponse> SetPermissions(long roleId, TenantRolePermissionRequest request)
     {
-        var role = await _db.TenantRoles.FindAsync(roleId);
+        var tenantId = TenantId;
+        var role = await _db.TenantRoles.FirstOrDefaultAsync(r => r.Id == roleId && r.TenantId == tenantId);
         if (role == null)
             return ApiResponse.Error("角色不存在", 404);
 

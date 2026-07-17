@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MinBok.Data;
@@ -8,6 +10,7 @@ namespace MinBok.Controllers;
 
 [ApiController]
 [Route("api/v1/tenant/users")]
+[Authorize]
 public class TenantUserTenantController : ControllerBase
 {
     private readonly AppDbContext _db;
@@ -17,10 +20,14 @@ public class TenantUserTenantController : ControllerBase
         _db = db;
     }
 
+    private long GetTenantId() =>
+        long.Parse(User.FindFirstValue("tenant_id")!);
+
     [HttpGet]
     public async Task<ApiResponse> GetList([FromQuery] TenantUserQuery query)
     {
-        var q = _db.TenantUsers.AsQueryable();
+        var tenantId = GetTenantId();
+        var q = _db.TenantUsers.Where(u => u.TenantId == tenantId);
 
         if (!string.IsNullOrWhiteSpace(query.Username))
             q = q.Where(u => u.Username.Contains(query.Username));
@@ -52,12 +59,15 @@ public class TenantUserTenantController : ControllerBase
     [HttpPost]
     public async Task<ApiResponse> Create([FromBody] CreateTenantUserRequest request)
     {
-        var exists = await _db.TenantUsers.AnyAsync(u => u.Username == request.Username);
+        var tenantId = GetTenantId();
+
+        var exists = await _db.TenantUsers.AnyAsync(u => u.TenantId == tenantId && u.Username == request.Username);
         if (exists)
             return ApiResponse.Error($"用户名「{request.Username}」已存在", 400);
 
         var user = new TenantUser
         {
+            TenantId = tenantId,
             Username = request.Username,
             Password = BCrypt.Net.BCrypt.HashPassword(request.Password),
             RealName = request.RealName,
@@ -77,7 +87,8 @@ public class TenantUserTenantController : ControllerBase
     [HttpPut("{id}")]
     public async Task<ApiResponse> Update(long id, [FromBody] UpdateTenantUserTenantRequest request)
     {
-        var user = await _db.TenantUsers.FindAsync(id);
+        var tenantId = GetTenantId();
+        var user = await _db.TenantUsers.FirstOrDefaultAsync(u => u.Id == id && u.TenantId == tenantId);
         if (user == null)
             return ApiResponse.Error("用户不存在", 404);
         if (user.RoleId == null)
@@ -101,7 +112,8 @@ public class TenantUserTenantController : ControllerBase
     [HttpPut("{id}/reset-password")]
     public async Task<ApiResponse> ResetPassword(long id, [FromBody] ResetTenantUserPasswordRequest request)
     {
-        var user = await _db.TenantUsers.FindAsync(id);
+        var tenantId = GetTenantId();
+        var user = await _db.TenantUsers.FirstOrDefaultAsync(u => u.Id == id && u.TenantId == tenantId);
         if (user == null)
             return ApiResponse.Error("用户不存在", 404);
         if (user.RoleId == null)
@@ -117,7 +129,8 @@ public class TenantUserTenantController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<ApiResponse> Delete(long id)
     {
-        var user = await _db.TenantUsers.FindAsync(id);
+        var tenantId = GetTenantId();
+        var user = await _db.TenantUsers.FirstOrDefaultAsync(u => u.Id == id && u.TenantId == tenantId);
         if (user == null)
             return ApiResponse.Error("用户不存在", 404);
         if (user.RoleId == null)

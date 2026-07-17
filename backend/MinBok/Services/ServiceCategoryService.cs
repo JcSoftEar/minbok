@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MinBok.Common;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
@@ -8,15 +9,20 @@ namespace MinBok.Services;
 public class ServiceCategoryService
 {
     private readonly AppDbContext _db;
+    private readonly TenantContext _tenantContext;
 
-    public ServiceCategoryService(AppDbContext db)
+    public ServiceCategoryService(AppDbContext db, TenantContext tenantContext)
     {
         _db = db;
+        _tenantContext = tenantContext;
     }
+
+    private long TenantId => _tenantContext.GetRequiredTenantId();
 
     public async Task<ApiResponse> GetList(ServiceCategoryQuery query)
     {
-        var q = _db.ServiceCategories.AsQueryable();
+        var tenantId = TenantId;
+        var q = _db.ServiceCategories.Where(c => c.TenantId == tenantId);
 
         if (!string.IsNullOrWhiteSpace(query.Name))
             q = q.Where(c => c.Name.Contains(query.Name));
@@ -34,8 +40,9 @@ public class ServiceCategoryService
 
     public async Task<ApiResponse> GetAll()
     {
+        var tenantId = TenantId;
         var list = await _db.ServiceCategories
-            .Where(c => c.Status == 1)
+            .Where(c => c.TenantId == tenantId && c.Status == 1)
             .OrderBy(c => c.Sort)
             .ToListAsync();
         return ApiResponse.Success(list);
@@ -45,6 +52,7 @@ public class ServiceCategoryService
     {
         var category = new ServiceCategory
         {
+            TenantId = TenantId,
             Name = request.Name,
             Sort = request.Sort,
             Status = 1,
@@ -59,7 +67,8 @@ public class ServiceCategoryService
 
     public async Task<ApiResponse> Update(long id, UpdateServiceCategoryRequest request)
     {
-        var category = await _db.ServiceCategories.FindAsync(id);
+        var tenantId = TenantId;
+        var category = await _db.ServiceCategories.FirstOrDefaultAsync(c => c.Id == id && c.TenantId == tenantId);
         if (category == null)
             return ApiResponse.Error("服务分类不存在", 404);
 
@@ -75,12 +84,13 @@ public class ServiceCategoryService
 
     public async Task<ApiResponse> Delete(long id)
     {
-        var category = await _db.ServiceCategories.FindAsync(id);
+        var tenantId = TenantId;
+        var category = await _db.ServiceCategories.FirstOrDefaultAsync(c => c.Id == id && c.TenantId == tenantId);
         if (category == null)
             return ApiResponse.Error("服务分类不存在", 404);
 
         // Check if any service items use this category
-        if (await _db.ServiceItems.AnyAsync(si => si.CategoryId == id))
+        if (await _db.ServiceItems.AnyAsync(si => si.CategoryId == id && si.TenantId == tenantId))
             return ApiResponse.Error("该分类下存在服务项目，无法删除", 400);
 
         _db.ServiceCategories.Remove(category);
