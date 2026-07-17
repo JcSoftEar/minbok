@@ -22,7 +22,7 @@
 
       <el-table :data="tenantList" v-loading="loading" stripe>
         <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="name" label="租户名称" width="150" />
+        <el-table-column prop="tenantName" label="租户名称" width="150" />
         <el-table-column prop="contactName" label="联系人" width="120" />
         <el-table-column prop="contactPhone" label="联系电话" width="140" />
         <el-table-column prop="packageId" label="套餐" width="100">
@@ -62,8 +62,8 @@
     <!-- Tenant Form Dialog -->
     <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑租户' : '新增租户'" width="550px" :close-on-click-modal="false">
       <el-form ref="formRef" :model="form" :rules="formRules" label-width="100px">
-        <el-form-item label="租户名称" prop="name">
-          <el-input v-model="form.name" placeholder="租户名称" />
+        <el-form-item label="租户名称" prop="tenantName">
+          <el-input v-model="form.tenantName" placeholder="租户名称" />
         </el-form-item>
         <el-form-item label="联系人" prop="contactName">
           <el-input v-model="form.contactName" placeholder="联系人" />
@@ -134,7 +134,7 @@ const isEdit = ref(false)
 const submitLoading = ref(false)
 const formRef = ref(null)
 const form = reactive({
-  name: '',
+  tenantName: '',
   contactName: '',
   contactPhone: '',
   email: '',
@@ -143,7 +143,7 @@ const form = reactive({
 const editId = ref(null)
 
 const formRules = {
-  name: [{ required: true, message: '请输入租户名称', trigger: 'blur' }],
+  tenantName: [{ required: true, message: '请输入租户名称', trigger: 'blur' }],
   contactName: [{ required: true, message: '请输入联系人', trigger: 'blur' }]
 }
 
@@ -185,7 +185,7 @@ async function fetchData() {
 function openCreate() {
   isEdit.value = false
   editId.value = null
-  form.name = ''
+  form.tenantName = ''
   form.contactName = ''
   form.contactPhone = ''
   form.email = ''
@@ -196,7 +196,7 @@ function openCreate() {
 function openEdit(row) {
   isEdit.value = true
   editId.value = row.id
-  form.name = row.name
+  form.tenantName = row.tenantName || ''
   form.contactName = row.contactName || ''
   form.contactPhone = row.contactPhone || ''
   form.email = row.email || ''
@@ -226,7 +226,7 @@ async function handleSubmit() {
 }
 
 function handleDelete(row) {
-  ElMessageBox.confirm(`确认删除租户「${row.name}」？`, '警告', {
+  ElMessageBox.confirm(`确认删除租户「${row.tenantName}」？`, '警告', {
     confirmButtonText: '确认',
     cancelButtonText: '取消',
     type: 'warning'
