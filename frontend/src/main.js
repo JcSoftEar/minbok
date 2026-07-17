@@ -7,6 +7,7 @@ import router from './router'
 import { createPinia } from 'pinia'
 import './assets/styles/design-tokens.css'
 import './assets/styles/global.scss'
+import permission from './directives/permission'
 
 const app = createApp(App)
 
@@ -17,4 +18,5 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 app.use(ElementPlus)
 app.use(createPinia())
 app.use(router)
+app.directive('permission', permission)
 app.mount('#app')

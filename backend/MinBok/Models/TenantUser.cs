@@ -27,6 +27,8 @@ public class TenantUser : ISnowflakeEntity, IMultiTenantEntity
     [MaxLength(100)]
     public string? Email { get; set; }
 
+    public long? RoleId { get; set; }
+
     public byte Status { get; set; } = 1;
 
     public DateTime CreateTime { get; set; } = DateTime.UtcNow;

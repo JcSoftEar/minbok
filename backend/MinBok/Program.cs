@@ -126,6 +126,12 @@ builder.Services.AddScoped<PackageService>();
 builder.Services.AddScoped<TenantService>();
 builder.Services.AddScoped<TenantUserService>();
 builder.Services.AddScoped<StoreService>();
+builder.Services.AddScoped<TenantAuthService>();
+builder.Services.AddScoped<ServiceCategoryService>();
+builder.Services.AddScoped<ServiceItemService>();
+builder.Services.AddScoped<StaffService>();
+builder.Services.AddScoped<StoreResourceService>();
+builder.Services.AddScoped<TenantRoleService>();
 
 // Infrastructure
 builder.Services.AddSingleton(new SnowflakeIdGenerator(workerId: 1));

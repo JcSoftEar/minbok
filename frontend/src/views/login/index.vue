@@ -109,7 +109,7 @@ async function handleLogin() {
 
 .login-header {
   text-align: center;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 
 .login-header h2 {
@@ -124,7 +124,7 @@ async function handleLogin() {
 }
 
 .login-form {
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 .login-btn {

@@ -70,13 +70,9 @@ public class TenantService
         _db.Tenants.Add(tenant);
         await _db.SaveChangesAsync();
 
-        // Auto-create tenant admin user
-        var adminUsername = !string.IsNullOrWhiteSpace(request.AdminUsername)
-            ? request.AdminUsername
-            : "admin";
-        var adminPassword = !string.IsNullOrWhiteSpace(request.AdminPassword)
-            ? request.AdminPassword
-            : "123456";
+        // Auto-create tenant admin user with tenantCode@minbok + random 12-char password
+        var adminUsername = $"{tenantCode}@minbok";
+        var adminPassword = GenerateRandomPassword(12);
 
         var adminUser = new TenantUser
         {
@@ -91,7 +87,7 @@ public class TenantService
         _db.TenantUsers.Add(adminUser);
         await _db.SaveChangesAsync();
 
-        return ApiResponse.Success(new { tenant.Id, tenant.TenantCode, AdminUsername = adminUsername }, "新增成功");
+        return ApiResponse.Success(new { tenant.Id, tenant.TenantCode, AdminUsername = adminUsername, AdminPassword = adminPassword }, "新增成功");
     }
 
     public async Task<ApiResponse> Update(long id, UpdateTenantRequest request)
@@ -137,5 +133,32 @@ public class TenantService
             return "00001";
 
         return (num + 1).ToString("D5");
+    }
+
+    private static string GenerateRandomPassword(int length)
+    {
+        const string upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const string lower = "abcdefghijklmnopqrstuvwxyz";
+        const string digits = "0123456789";
+        const string all = upper + lower + digits;
+
+        var random = new Random();
+        var password = new char[length];
+
+        password[0] = upper[random.Next(upper.Length)];
+        password[1] = lower[random.Next(lower.Length)];
+        password[2] = digits[random.Next(digits.Length)];
+
+        for (int i = 3; i < length; i++)
+            password[i] = all[random.Next(all.Length)];
+
+        // Shuffle
+        for (int i = password.Length - 1; i > 0; i--)
+        {
+            int j = random.Next(i + 1);
+            (password[i], password[j]) = (password[j], password[i]);
+        }
+
+        return new string(password);
     }
 }

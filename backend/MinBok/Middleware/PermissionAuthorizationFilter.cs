@@ -19,6 +19,10 @@ public class PermissionAuthorizationFilter : IAsyncAuthorizationFilter
 
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
+        // Tenant users skip RBAC permission checks
+        if (context.HttpContext.User.FindFirst("user_type")?.Value == "tenant")
+            return;
+
         if (context.ActionDescriptor is not ControllerActionDescriptor actionDescriptor)
             return;
 

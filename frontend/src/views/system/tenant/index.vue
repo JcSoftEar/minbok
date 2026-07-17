@@ -135,6 +135,23 @@
         <el-button type="primary" :loading="pkgLoading" @click="handlePackageSubmit">确认</el-button>
       </template>
     </el-dialog>
+
+    <!-- Credentials Dialog -->
+    <el-dialog v-model="credentialDialogVisible" title="租户创建成功" width="480px" :close-on-click-modal="false">
+      <div style="padding: 10px 0">
+        <el-alert title="请妥善保管以下账号信息，关闭后不再显示" type="warning" :closable="false" show-icon style="margin-bottom: 16px" />
+        <el-descriptions :column="1" border>
+          <el-descriptions-item label="租户编码">{{ credentials.tenantCode }}</el-descriptions-item>
+          <el-descriptions-item label="管理员账号">{{ credentials.username }}</el-descriptions-item>
+          <el-descriptions-item label="管理员密码">
+            <span style="font-family: monospace; font-size: 14px; color: #e6a23c; font-weight: bold">{{ credentials.password }}</span>
+          </el-descriptions-item>
+        </el-descriptions>
+      </div>
+      <template #footer>
+        <el-button type="primary" @click="credentialDialogVisible = false">我已保存，关闭</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -193,6 +210,12 @@ const pkgForm = reactive({
   tenantName: '',
   packageLevel: 0,
   expireTime: null
+})
+
+const credentialDialogVisible = ref(false)
+const credentials = reactive({
+  username: '',
+  password: ''
 })
 
 function search() {
@@ -260,6 +283,7 @@ async function handleSubmit() {
       if (!body.tenantCode) delete body.tenantCode
       await updateTenant(editId.value, body)
       ElMessage.success('编辑成功')
+      dialogVisible.value = false
     } else {
       const body = {
         tenantName: form.tenantName,
@@ -270,10 +294,16 @@ async function handleSubmit() {
         packageId: form.packageId || undefined,
         packageExpireTime: form.packageExpireTime || undefined
       }
-      await createTenant(body)
-      ElMessage.success('新增成功')
+      const res = await createTenant(body)
+      dialogVisible.value = false
+      if (res.data?.adminPassword) {
+        credentials.username = res.data.adminUsername
+        credentials.password = res.data.adminPassword
+        credentialDialogVisible.value = true
+      } else {
+        ElMessage.success('新增成功')
+      }
     }
-    dialogVisible.value = false
     fetchData()
   } catch (e) {
     // error handled by interceptor

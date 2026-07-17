@@ -232,6 +232,7 @@ public class AuthService
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.Username),
+            new("user_type", "admin"),
         };
 
         var token = new JwtSecurityToken(

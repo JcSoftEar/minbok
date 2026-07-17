@@ -11,7 +11,8 @@ export const useAuthStore = defineStore('auth', {
   getters: {
     isLoggedIn: (state) => !!state.token,
     permissions: (state) => state.userInfo?.permissions || [],
-    roles: (state) => state.userInfo?.roles || []
+    roles: (state) => state.userInfo?.roles || [],
+    realName: (state) => state.userInfo?.realName || state.userInfo?.nickname || ''
   },
 
   actions: {
@@ -52,6 +53,7 @@ export const useAuthStore = defineStore('auth', {
       }
       this.token = ''
       this.userInfo = null
+      this.menus = []
       localStorage.removeItem('token')
       localStorage.removeItem('userInfo')
     },

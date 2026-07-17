@@ -241,6 +241,21 @@ public class CreateTenantUserRequest
     public string RealName { get; set; } = string.Empty;
     public string? Phone { get; set; }
     public string? Email { get; set; }
+    public long? RoleId { get; set; }
+}
+
+public class UpdateTenantUserTenantRequest
+{
+    public string? RealName { get; set; }
+    public string? Phone { get; set; }
+    public string? Email { get; set; }
+    public long? RoleId { get; set; }
+    public byte Status { get; set; } = 1;
+}
+
+public class ResetTenantUserPasswordRequest
+{
+    public string Password { get; set; } = string.Empty;
 }
 
 public class UpdateTenantUserRequest
@@ -250,6 +265,38 @@ public class UpdateTenantUserRequest
     public string? Phone { get; set; }
     public string? Email { get; set; }
     public byte Status { get; set; } = 1;
+}
+
+public class TenantLoginRequest
+{
+    public string Username { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+}
+
+public class TenantLoginResponse
+{
+    public string Token { get; set; } = string.Empty;
+    public TenantUserInfo User { get; set; } = null!;
+}
+
+public class TenantUserInfo
+{
+    public long Id { get; set; }
+    public long TenantId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string RealName { get; set; } = string.Empty;
+    public string? Phone { get; set; }
+    public string? Email { get; set; }
+    public string TenantName { get; set; } = string.Empty;
+    public long? RoleId { get; set; }
+    public List<string> Permissions { get; set; } = new();
+}
+
+public class UpdateTenantProfileRequest
+{
+    public string RealName { get; set; } = string.Empty;
+    public string? Phone { get; set; }
+    public string? Email { get; set; }
 }
 
 public class StoreQuery : PagedRequest
@@ -277,4 +324,131 @@ public class UpdateStoreRequest
     public string? Address { get; set; }
     public string? BusinessHours { get; set; }
     public byte Status { get; set; } = 1;
+}
+
+// Service Category
+public class ServiceCategoryQuery : PagedRequest
+{
+    public string? Name { get; set; }
+}
+
+public class CreateServiceCategoryRequest
+{
+    public string Name { get; set; } = string.Empty;
+    public int Sort { get; set; } = 0;
+}
+
+public class UpdateServiceCategoryRequest
+{
+    public long? Id { get; set; }
+    public string? Name { get; set; }
+    public int Sort { get; set; }
+    public byte Status { get; set; } = 1;
+}
+
+// Service Item
+public class ServiceItemQuery : PagedRequest
+{
+    public long? CategoryId { get; set; }
+    public string? Name { get; set; }
+}
+
+public class CreateServiceItemRequest
+{
+    public long CategoryId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public int Duration { get; set; } = 30;
+    public decimal Price { get; set; }
+    public decimal? OriginalPrice { get; set; }
+    public string? Description { get; set; }
+    public string? ImageUrl { get; set; }
+}
+
+public class UpdateServiceItemRequest
+{
+    public long? Id { get; set; }
+    public long CategoryId { get; set; }
+    public string? Name { get; set; }
+    public int Duration { get; set; } = 30;
+    public decimal Price { get; set; }
+    public decimal? OriginalPrice { get; set; }
+    public string? Description { get; set; }
+    public string? ImageUrl { get; set; }
+    public byte Status { get; set; } = 1;
+}
+
+// Staff
+public class StaffQuery : PagedRequest
+{
+    public long? StoreId { get; set; }
+    public string? Name { get; set; }
+}
+
+public class CreateStaffRequest
+{
+    public long StoreId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Phone { get; set; }
+    public string? Avatar { get; set; }
+    public string? Title { get; set; }
+    public string? Description { get; set; }
+}
+
+public class UpdateStaffRequest
+{
+    public long? Id { get; set; }
+    public long StoreId { get; set; }
+    public string? Name { get; set; }
+    public string? Phone { get; set; }
+    public string? Avatar { get; set; }
+    public string? Title { get; set; }
+    public string? Description { get; set; }
+    public byte Status { get; set; } = 1;
+}
+
+// Store Service Item binding
+public class StoreServiceItemQuery : PagedRequest
+{
+    public long? StoreId { get; set; }
+    public long? ServiceItemId { get; set; }
+}
+
+public class CreateStoreServiceItemRequest
+{
+    public long StoreId { get; set; }
+    public long ServiceItemId { get; set; }
+    public decimal? Price { get; set; }
+    public int? Duration { get; set; }
+}
+
+public class UpdateStoreServiceItemRequest
+{
+    public long? Id { get; set; }
+    public decimal? Price { get; set; }
+    public int? Duration { get; set; }
+    public byte Status { get; set; } = 1;
+}
+
+public class TenantRoleQuery : PagedRequest
+{
+    public string? Name { get; set; }
+}
+
+public class CreateTenantRoleRequest
+{
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+}
+
+public class UpdateTenantRoleRequest
+{
+    public long? Id { get; set; }
+    public string? Name { get; set; }
+    public string? Description { get; set; }
+    public byte Status { get; set; } = 1;
+}
+
+public class TenantRolePermissionRequest
+{
+    public List<string> PermissionCodes { get; set; } = new();
 }

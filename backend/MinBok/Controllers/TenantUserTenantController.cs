@@ -1,0 +1,124 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MinBok.Data;
+using MinBok.DTOs;
+using MinBok.Models;
+
+namespace MinBok.Controllers;
+
+[ApiController]
+[Route("api/v1/tenant/users")]
+public class TenantUserTenantController : ControllerBase
+{
+    private readonly AppDbContext _db;
+
+    public TenantUserTenantController(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    [HttpGet]
+    public async Task<ApiResponse> GetList([FromQuery] TenantUserQuery query)
+    {
+        var q = _db.TenantUsers.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.Username))
+            q = q.Where(u => u.Username.Contains(query.Username));
+        if (!string.IsNullOrWhiteSpace(query.RealName))
+            q = q.Where(u => u.RealName.Contains(query.RealName));
+
+        var total = await q.CountAsync();
+        var list = await q
+            .OrderByDescending(u => u.CreateTime)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .Select(u => new
+            {
+                u.Id,
+                u.Username,
+                u.RealName,
+                u.Phone,
+                u.Email,
+                u.RoleId,
+                RoleName = _db.TenantRoles.Where(r => r.Id == u.RoleId).Select(r => r.Name).FirstOrDefault(),
+                u.Status,
+                u.CreateTime
+            })
+            .ToListAsync();
+
+        return ApiResponse.SuccessWithTotal(list, total);
+    }
+
+    [HttpPost]
+    public async Task<ApiResponse> Create([FromBody] CreateTenantUserRequest request)
+    {
+        var exists = await _db.TenantUsers.AnyAsync(u => u.Username == request.Username);
+        if (exists)
+            return ApiResponse.Error($"用户名「{request.Username}」已存在", 400);
+
+        var user = new TenantUser
+        {
+            Username = request.Username,
+            Password = BCrypt.Net.BCrypt.HashPassword(request.Password),
+            RealName = request.RealName,
+            Phone = request.Phone,
+            Email = request.Email,
+            RoleId = request.RoleId,
+            Status = 1,
+            CreateTime = DateTime.UtcNow
+        };
+
+        _db.TenantUsers.Add(user);
+        await _db.SaveChangesAsync();
+
+        return ApiResponse.Success(new { user.Id, user.Username }, "新增成功");
+    }
+
+    [HttpPut("{id}")]
+    public async Task<ApiResponse> Update(long id, [FromBody] UpdateTenantUserTenantRequest request)
+    {
+        var user = await _db.TenantUsers.FindAsync(id);
+        if (user == null)
+            return ApiResponse.Error("用户不存在", 404);
+
+        if (request.RealName != null)
+            user.RealName = request.RealName;
+        if (request.Phone != null)
+            user.Phone = request.Phone;
+        if (request.Email != null)
+            user.Email = request.Email;
+        if (request.RoleId.HasValue)
+            user.RoleId = request.RoleId;
+        user.Status = request.Status;
+        user.UpdateTime = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+        return ApiResponse.Success(null, "编辑成功");
+    }
+
+    [HttpPut("{id}/reset-password")]
+    public async Task<ApiResponse> ResetPassword(long id, [FromBody] ResetTenantUserPasswordRequest request)
+    {
+        var user = await _db.TenantUsers.FindAsync(id);
+        if (user == null)
+            return ApiResponse.Error("用户不存在", 404);
+
+        user.Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
+        user.UpdateTime = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+        return ApiResponse.Success(null, "密码重置成功");
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<ApiResponse> Delete(long id)
+    {
+        var user = await _db.TenantUsers.FindAsync(id);
+        if (user == null)
+            return ApiResponse.Error("用户不存在", 404);
+
+        _db.TenantUsers.Remove(user);
+        await _db.SaveChangesAsync();
+        return ApiResponse.Success(null, "删除成功");
+    }
+}

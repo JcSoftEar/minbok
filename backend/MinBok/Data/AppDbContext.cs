@@ -37,6 +37,12 @@ public class AppDbContext : DbContext
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<TenantUser> TenantUsers => Set<TenantUser>();
     public DbSet<Store> Stores => Set<Store>();
+    public DbSet<ServiceCategory> ServiceCategories => Set<ServiceCategory>();
+    public DbSet<ServiceItem> ServiceItems => Set<ServiceItem>();
+    public DbSet<Staff> Staff => Set<Staff>();
+    public DbSet<StoreServiceItem> StoreServiceItems => Set<StoreServiceItem>();
+    public DbSet<TenantRole> TenantRoles => Set<TenantRole>();
+    public DbSet<TenantRolePermission> TenantRolePermissions => Set<TenantRolePermission>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -83,6 +89,12 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<RolePermission>().HasIndex(rp => new { rp.RoleId, rp.PermissionId }).IsUnique();
         modelBuilder.Entity<TenantUser>().HasIndex(tu => new { tu.TenantId, tu.Username }).IsUnique();
         modelBuilder.Entity<Store>().HasIndex(s => new { s.TenantId, s.StoreName }).IsUnique();
+        modelBuilder.Entity<ServiceCategory>().HasIndex(s => new { s.TenantId, s.Name }).IsUnique();
+        modelBuilder.Entity<ServiceItem>().HasIndex(s => new { s.TenantId, s.Name }).IsUnique();
+        modelBuilder.Entity<Staff>().HasIndex(s => new { s.TenantId, s.Name }).IsUnique();
+        modelBuilder.Entity<StoreServiceItem>().HasIndex(s => new { s.StoreId, s.ServiceItemId }).IsUnique();
+        modelBuilder.Entity<TenantRole>().HasIndex(r => new { r.TenantId, r.Name }).IsUnique();
+        modelBuilder.Entity<TenantRolePermission>().HasIndex(rp => new { rp.RoleId, rp.PermissionCode }).IsUnique();
 
         // Seed data
         SeedData(modelBuilder);

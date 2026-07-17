@@ -1,0 +1,82 @@
+// Colors
+$primary-color: #6366F1;
+$primary-light: #E0E7FF;
+$primary-dark: #4F46E5;
+$success-color: #34D399;
+$warning-color: #FBBF24;
+$danger-color: #FB7185;
+$bg-color: #F8FAFC;
+$text-primary: #1E293B;
+$text-regular: #64748B;
+$text-secondary: #94A3B8;
+$border-color: #E2E8F0;
+
+// Layout
+$navbar-height: 64px;
+$sidebar-width: 240px;
+$sidebar-collapsed-width: 64px;
+$content-padding: 24px;
+
+// Mixin: card
+@mixin card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+// Common page styles
+.page-container {
+  @include card;
+  margin-bottom: 0;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+
+  .page-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+}
+
+.search-form {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.table-actions {
+  margin-bottom: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+// Card
+.card {
+  @include card;
+  margin-bottom: 20px;
+}
+
+// Dashboard stat card background variants
+.stat-bg-pink {
+  background: linear-gradient(135deg, #FECDD3 0%, #FDA4AF 100%);
+}
+
+.stat-bg-orange {
+  background: linear-gradient(135deg, #FDE68A 0%, #FCD34D 100%);
+}
+
+.stat-bg-green {
+  background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
+}
+
+.stat-bg-purple {
+  background: linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%);
+}
