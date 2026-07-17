@@ -61,6 +61,10 @@ public class TenantService
         tenant.ContactName = request.ContactName ?? tenant.ContactName;
         tenant.ContactPhone = request.ContactPhone ?? tenant.ContactPhone;
         tenant.Status = request.Status;
+        if (request.PackageId.HasValue)
+            tenant.PackageId = request.PackageId.Value;
+        if (request.PackageExpireTime.HasValue)
+            tenant.PackageExpireTime = request.PackageExpireTime;
         tenant.UpdateTime = DateTime.UtcNow;
 
         await _db.SaveChangesAsync();

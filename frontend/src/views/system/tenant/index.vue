@@ -25,14 +25,14 @@
         <el-table-column prop="name" label="租户名称" width="150" />
         <el-table-column prop="contactName" label="联系人" width="120" />
         <el-table-column prop="contactPhone" label="联系电话" width="140" />
-        <el-table-column prop="packageLevel" label="套餐" width="100">
+        <el-table-column prop="packageId" label="套餐" width="100">
           <template #default="{ row }">
-            <el-tag :type="row.packageLevel === 4 ? 'danger' : row.packageLevel >= 2 ? 'warning' : 'info'">
-              {{ { 0: '免费', 1: '基础', 2: '标准', 3: '商务', 4: '企业' }[row.packageLevel] || '未知' }}
+            <el-tag :type="row.packageId === 5 ? 'danger' : row.packageId >= 3 ? 'warning' : 'info'">
+              {{ { 1: '免费版', 2: '基础版', 3: '标准版', 4: '商务版', 5: '企业版' }[row.packageId] || '未设置' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="expireTime" label="到期时间" width="170" />
+        <el-table-column prop="packageExpireTime" label="到期时间" width="170" />
         <el-table-column prop="status" label="状态" width="80">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">{{ row.status === 1 ? '启用' : '禁用' }}</el-tag>
@@ -239,9 +239,9 @@ function handleDelete(row) {
 
 function openPackageEdit(row) {
   pkgForm.tenantId = row.id
-  pkgForm.tenantName = row.name
-  pkgForm.packageLevel = row.packageLevel ?? 0
-  pkgForm.expireTime = row.expireTime ? new Date(row.expireTime) : null
+  pkgForm.tenantName = row.tenantName
+  pkgForm.packageLevel = row.packageId ?? 0
+  pkgForm.expireTime = row.packageExpireTime ? new Date(row.packageExpireTime) : null
   pkgDialogVisible.value = true
 }
 
@@ -249,8 +249,8 @@ async function handlePackageSubmit() {
   pkgLoading.value = true
   try {
     await updateTenant(pkgForm.tenantId, {
-      packageLevel: pkgForm.packageLevel,
-      expireTime: pkgForm.expireTime
+      packageId: pkgForm.packageLevel,
+      packageExpireTime: pkgForm.expireTime
     })
     ElMessage.success('套餐设置成功')
     pkgDialogVisible.value = false

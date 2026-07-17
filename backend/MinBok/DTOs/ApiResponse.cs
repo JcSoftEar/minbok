@@ -210,4 +210,6 @@ public class UpdateTenantRequest
     public string? ContactName { get; set; }
     public string? ContactPhone { get; set; }
     public byte Status { get; set; } = 1;
+    public long? PackageId { get; set; }
+    public DateTime? PackageExpireTime { get; set; }
 }
