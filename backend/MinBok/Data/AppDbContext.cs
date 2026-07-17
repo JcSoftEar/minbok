@@ -34,6 +34,7 @@ public class AppDbContext : DbContext
     public DbSet<ExceptionLog> ExceptionLogs => Set<ExceptionLog>();
     public DbSet<Config> Configs => Set<Config>();
     public DbSet<Package> Packages => Set<Package>();
+    public DbSet<Tenant> Tenants => Set<Tenant>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

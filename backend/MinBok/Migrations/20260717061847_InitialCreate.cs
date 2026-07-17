@@ -177,6 +177,43 @@ namespace MinBok.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
+                name: "sys_tenant_info",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantName = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    ContactName = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    ContactPhone = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    PackageId = table.Column<long>(type: "bigint", nullable: false),
+                    PackageExpireTime = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    IndustryType = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    IsCustomConfig = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    MonthOrderLimit = table.Column<int>(type: "int", nullable: false),
+                    StaffLimit = table.Column<int>(type: "int", nullable: false),
+                    StoreLimit = table.Column<int>(type: "int", nullable: false),
+                    SmsBalance = table.Column<int>(type: "int", nullable: false),
+                    HasSchedule = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    HasMember = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    HasCard = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    HasMarketing = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    HasReport = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    HasMultiStore = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    UpdateTime = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_sys_tenant_info", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
                 name: "sys_user",
                 columns: table => new
                 {
@@ -332,7 +369,7 @@ namespace MinBok.Migrations
             migrationBuilder.InsertData(
                 table: "sys_user",
                 columns: new[] { "Id", "CreateTime", "Email", "IsDeleted", "LockoutEndTime", "LoginFailCount", "Nickname", "Password", "Phone", "Status", "UpdateTime", "Username" },
-                values: new object[] { 1L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "admin@minbok.com", (byte)0, null, 0, "超级管理员", "$2a$11$/0czP1ohbpbyt7tSWf6O1O.wzDQrP7OzAn4bdypYvEJk8vzu7oV6G", null, (byte)1, null, "admin" });
+                values: new object[] { 1L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "admin@minbok.com", (byte)0, null, 0, "超级管理员", "$2a$11$mBwlJbMqU5g6ybSVLfX9h.WVrvakpMBYLrLsjzgewmQnG/O2ENnd.", null, (byte)1, null, "admin" });
 
             migrationBuilder.InsertData(
                 table: "sys_role_permission",
@@ -445,6 +482,9 @@ namespace MinBok.Migrations
 
             migrationBuilder.DropTable(
                 name: "sys_role_permission");
+
+            migrationBuilder.DropTable(
+                name: "sys_tenant_info");
 
             migrationBuilder.DropTable(
                 name: "sys_user_role");

@@ -123,6 +123,7 @@ builder.Services.AddScoped<PermissionService>();
 builder.Services.AddScoped<LogService>();
 builder.Services.AddScoped<ConfigService>();
 builder.Services.AddScoped<PackageService>();
+builder.Services.AddScoped<TenantService>();
 
 // Infrastructure
 builder.Services.AddSingleton(new SnowflakeIdGenerator(workerId: 1));

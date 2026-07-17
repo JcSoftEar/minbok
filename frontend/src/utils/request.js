@@ -33,16 +33,20 @@ request.interceptors.response.use(
   },
   (error) => {
     if (error.response) {
-      const { status } = error.response
+      const { status, data } = error.response
       if (status === 401) {
         localStorage.removeItem('token')
         localStorage.removeItem('userInfo')
         router.push('/login')
         ElMessage.error('登录已过期，请重新登录')
       } else if (status === 403) {
-        ElMessage.error('无权限访问')
+        ElMessage.error(data?.message || '无权限访问')
+      } else if (status === 404) {
+        ElMessage.error(data?.message || '请求的资源不存在')
       } else if (status === 500) {
         ElMessage.error('服务器错误')
+      } else {
+        ElMessage.error(data?.message || `请求失败(${status})`)
       }
     } else {
       ElMessage.error('网络错误')

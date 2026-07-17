@@ -189,3 +189,25 @@ public class RoleQuery : PagedRequest
     public string? Name { get; set; }
     public string? Code { get; set; }
 }
+
+public class TenantQuery : PagedRequest
+{
+    public string? Name { get; set; }
+    public string? ContactName { get; set; }
+}
+
+public class CreateTenantRequest
+{
+    public string TenantName { get; set; } = string.Empty;
+    public string ContactName { get; set; } = string.Empty;
+    public string ContactPhone { get; set; } = string.Empty;
+    public byte IndustryType { get; set; } = 1;
+}
+
+public class UpdateTenantRequest
+{
+    public string? TenantName { get; set; }
+    public string? ContactName { get; set; }
+    public string? ContactPhone { get; set; }
+    public byte Status { get; set; } = 1;
+}

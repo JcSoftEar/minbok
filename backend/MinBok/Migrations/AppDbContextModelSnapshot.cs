@@ -1059,6 +1059,88 @@ namespace MinBok.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MinBok.Models.Tenant", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ContactName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("HasCard")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("HasMarketing")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("HasMember")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("HasMultiStore")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("HasReport")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("HasSchedule")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<byte>("IndustryType")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<bool>("IsCustomConfig")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("MonthOrderLimit")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PackageExpireTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("PackageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("SmsBalance")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StaffLimit")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<int>("StoreLimit")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TenantName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("sys_tenant_info");
+                });
+
             modelBuilder.Entity("MinBok.Models.User", b =>
                 {
                     b.Property<long>("Id")
@@ -1124,7 +1206,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$/0czP1ohbpbyt7tSWf6O1O.wzDQrP7OzAn4bdypYvEJk8vzu7oV6G",
+                            Password = "$2a$11$mBwlJbMqU5g6ybSVLfX9h.WVrvakpMBYLrLsjzgewmQnG/O2ENnd.",
                             Status = (byte)1,
                             Username = "admin"
                         });
