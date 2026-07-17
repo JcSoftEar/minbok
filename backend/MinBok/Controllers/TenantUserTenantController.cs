@@ -80,6 +80,8 @@ public class TenantUserTenantController : ControllerBase
         var user = await _db.TenantUsers.FindAsync(id);
         if (user == null)
             return ApiResponse.Error("用户不存在", 404);
+        if (user.RoleId == null)
+            return ApiResponse.Error("不能编辑管理员账户", 400);
 
         if (request.RealName != null)
             user.RealName = request.RealName;
@@ -102,6 +104,8 @@ public class TenantUserTenantController : ControllerBase
         var user = await _db.TenantUsers.FindAsync(id);
         if (user == null)
             return ApiResponse.Error("用户不存在", 404);
+        if (user.RoleId == null)
+            return ApiResponse.Error("不能重置管理员密码", 400);
 
         user.Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
         user.UpdateTime = DateTime.UtcNow;
@@ -116,6 +120,8 @@ public class TenantUserTenantController : ControllerBase
         var user = await _db.TenantUsers.FindAsync(id);
         if (user == null)
             return ApiResponse.Error("用户不存在", 404);
+        if (user.RoleId == null)
+            return ApiResponse.Error("不能删除管理员账户", 400);
 
         _db.TenantUsers.Remove(user);
         await _db.SaveChangesAsync();
