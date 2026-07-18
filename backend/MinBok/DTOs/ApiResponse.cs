@@ -564,3 +564,53 @@ public class CancelReservationRequest
     /// <summary>customer=客户取消 merchant=商家取消</summary>
     public string CancelBy { get; set; } = "merchant";
 }
+
+// ===== Client (C-side mini-program) DTOs =====
+
+public class SendSmsCodeRequest
+{
+    public string Phone { get; set; } = string.Empty;
+}
+
+public class ClientLoginRequest
+{
+    public string Phone { get; set; } = string.Empty;
+    public string Code { get; set; } = string.Empty;
+}
+
+public class ClientLoginResponse
+{
+    public string Token { get; set; } = string.Empty;
+    public CustomerInfo Customer { get; set; } = null!;
+}
+
+public class CustomerInfo
+{
+    public long Id { get; set; }
+    public long TenantId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string? Avatar { get; set; }
+    public byte? Gender { get; set; }
+    public DateTime? LastLoginTime { get; set; }
+}
+
+public class UpdateClientProfileRequest
+{
+    [MaxLength(50)]
+    public string? Name { get; set; }
+
+    [MaxLength(500)]
+    public string? Avatar { get; set; }
+
+    public byte? Gender { get; set; }
+}
+
+public class ClientTenantInfo
+{
+    public long Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Logo { get; set; }
+    public string? ContactPhone { get; set; }
+    public string? ContactWechat { get; set; }
+}

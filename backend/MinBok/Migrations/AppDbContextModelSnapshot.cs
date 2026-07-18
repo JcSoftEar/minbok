@@ -98,13 +98,27 @@ namespace MinBok.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("Avatar")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
                     b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<byte?>("Gender")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<DateTime?>("LastLoginTime")
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
+
+                    b.Property<string>("OpenId")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
 
                     b.Property<string>("Phone")
                         .IsRequired()
@@ -1977,7 +1991,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$z9eCbYnGwRekIocNpzCF2uBOfBcjgzJ6u5OvP6SbFOflejocmYKAe",
+                            Password = "$2a$11$m4BKgyWkUoTcOKGuLBzSTegRJ.yzOBOPHy/owiar.pOy.DPPZ7HtS",
                             Status = (byte)1,
                             Username = "admin"
                         });

@@ -29,6 +29,7 @@ using MinBok.Services;
 using MinBok.Services.System;
 using MinBok.Services.Biz;
 using MinBok.Services.Tenant;
+using MinBok.Services.Client;
 
 // DatabaseProvider extension
 static string GetDatabaseProvider(WebApplicationBuilder builder)
@@ -138,6 +139,9 @@ builder.Services.AddScoped<TenantRoleService>();
 builder.Services.AddScoped<ScheduleService>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<ReservationService>();
+builder.Services.AddScoped<ClientAuthService>();
+builder.Services.AddScoped<ClientBizService>();
+builder.Services.AddScoped<ClientReservationService>();
 
 // Infrastructure
 builder.Services.AddSingleton(new SnowflakeIdGenerator(workerId: 1));
