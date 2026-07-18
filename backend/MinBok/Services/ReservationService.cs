@@ -88,17 +88,29 @@ public class ReservationService
         if (request.Items.Count == 0)
             return ApiResponse.Error("请至少选择一个服务项目", 400);
 
-        // Calculate totals
+        // Validate each item
         decimal totalPrice = 0;
         int totalDuration = 0;
         var validatedItems = new List<(CreateReservationItemRequest req, ServiceItem serviceItem)>();
 
         foreach (var item in request.Items)
         {
+            if (item.ServiceItemId <= 0)
+                return ApiResponse.Error("请选择有效的服务项目", 400);
+
             var serviceItem = await _db.ServiceItems
                 .FirstOrDefaultAsync(si => si.Id == item.ServiceItemId && si.TenantId == tenantId);
             if (serviceItem == null || serviceItem.Status == 0)
                 return ApiResponse.Error($"服务项目不存在或已禁用", 400);
+
+            // Validate staff if specified
+            if (item.StaffId.HasValue)
+            {
+                var staffExists = await _db.Staff
+                    .AnyAsync(s => s.Id == item.StaffId.Value && s.TenantId == tenantId && s.Status == 1);
+                if (!staffExists)
+                    return ApiResponse.Error("员工不存在或已禁用", 400);
+            }
 
             totalPrice += serviceItem.Price;
             totalDuration += serviceItem.Duration;
@@ -174,13 +186,24 @@ public class ReservationService
         if (reservation.Status != 0)
             return ApiResponse.Error("当前状态不允许确认", 400);
 
-        // Update each item with confirmed staff/time
+        // Validate and prepare each item
+        var confirmDetails = new List<(ConfirmItemRequest req, ReservationItem item, ServiceItem serviceItem, string endTime)>();
+
         foreach (var confirmItem in request.Items)
         {
             var item = await _db.ReservationItems
                 .FirstOrDefaultAsync(i => i.Id == confirmItem.ItemId && i.ReservationId == id);
             if (item == null)
                 return ApiResponse.Error("预约项目不存在", 404);
+
+            // Validate staff
+            if (!confirmItem.StaffId.HasValue)
+                return ApiResponse.Error("请为所有项目选择员工", 400);
+
+            var staffExists = await _db.Staff
+                .AnyAsync(s => s.Id == confirmItem.StaffId.Value && s.TenantId == tenantId && s.Status == 1);
+            if (!staffExists)
+                return ApiResponse.Error("员工不存在或已禁用", 400);
 
             // Validate time
             if (!TimeOnly.TryParse(confirmItem.StartTime, out var start))
@@ -192,9 +215,44 @@ public class ReservationService
                 return ApiResponse.Error("服务项目不存在", 400);
 
             var end = start.AddMinutes(serviceItem.Duration);
+            var endStr = end.ToString("HH:mm");
+
+            confirmDetails.Add((confirmItem, item, serviceItem, endStr));
+        }
+
+        // Conflict detection
+        foreach (var (confirmItem, item, serviceItem, endStr) in confirmDetails)
+        {
+            var overlapping = await _db.ReservationItems
+                .Where(i => i.TenantId == tenantId
+                    && i.Id != confirmItem.ItemId
+                    && i.StaffId == confirmItem.StaffId
+                    && i.Status >= 0 && i.Status <= 1 // Pending/Confirmed
+                    && i.StartTime.CompareTo(endStr) < 0
+                    && endStr.CompareTo(i.StartTime) > 0)
+                .Join(_db.Reservations,
+                    ri => ri.ReservationId,
+                    r => r.Id,
+                    (ri, r) => new { ri, r })
+                .Where(j => j.r.AppointmentDate.Date == reservation.AppointmentDate.Date)
+                .AnyAsync();
+
+            if (overlapping)
+            {
+                var staffName = await _db.Staff
+                    .Where(s => s.Id == confirmItem.StaffId)
+                    .Select(s => s.Name)
+                    .FirstOrDefaultAsync();
+                return ApiResponse.Error($"员工「{staffName}」在该时间段已有预约", 400);
+            }
+        }
+
+        // Apply confirmed values
+        foreach (var (confirmItem, item, serviceItem, endStr) in confirmDetails)
+        {
             item.StaffId = confirmItem.StaffId;
             item.StartTime = confirmItem.StartTime;
-            item.EndTime = end.ToString("HH:mm");
+            item.EndTime = endStr;
             item.Status = 1; // Confirmed
         }
 

@@ -102,7 +102,7 @@
         <el-form-item label="服务项目" prop="items">
           <div style="width: 100%">
             <div v-for="(item, idx) in createForm.items" :key="idx" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center">
-              <el-select v-model="item.serviceItemId" placeholder="选择项目" filterable style="width: 200px" @change="val => onItemChange(idx, val)">
+              <el-select v-model="item.serviceItemId" placeholder="选择项目" filterable style="width: 200px">
                 <el-option v-for="si in serviceItemList" :key="si.id" :label="si.name" :value="si.id" />
               </el-select>
               <el-time-picker v-model="item.startTime" format="HH:mm" placeholder="开始时间" style="width: 130px" />
@@ -296,13 +296,6 @@ function removeItem(idx) {
   createForm.items.splice(idx, 1)
 }
 
-function onItemChange(idx, val) {
-  const item = serviceItemList.value.find(s => s.id === val)
-  if (item) {
-    // Auto-calculate end time if start time is set
-  }
-}
-
 function openCreate() {
   createForm.storeId = storeList.value.length === 1 ? storeList.value[0].id : null
   createForm.customerName = ''
@@ -320,8 +313,8 @@ async function handleCreate() {
     ElMessage.error('请填写客户信息')
     return
   }
-  if (createForm.items.length === 0 || !createForm.items[0].serviceItemId) {
-    ElMessage.error('请至少添加一个服务项目')
+  if (createForm.items.length === 0 || createForm.items.some(item => !item.serviceItemId)) {
+    ElMessage.error('请为每个项目选择服务项目')
     return
   }
   submitLoading.value = true
