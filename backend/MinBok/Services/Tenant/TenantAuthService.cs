@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
+using MinBok.Services.System;
 
 namespace MinBok.Services.Tenant;
 
@@ -14,12 +15,14 @@ public class TenantAuthService
     private readonly AppDbContext _db;
     private readonly IConfiguration _config;
     private readonly TenantRoleService _roleService;
+    private readonly ConfigService _configService;
 
-    public TenantAuthService(AppDbContext db, IConfiguration config, TenantRoleService roleService)
+    public TenantAuthService(AppDbContext db, IConfiguration config, TenantRoleService roleService, ConfigService configService)
     {
         _db = db;
         _config = config;
         _roleService = roleService;
+        _configService = configService;
     }
 
     public async Task<ApiResponse> Login(TenantLoginRequest request)
@@ -39,6 +42,18 @@ public class TenantAuthService
 
         if (tenant.Status == 0)
             return ApiResponse.Error("所属租户已被禁用", 400);
+
+        // 套餐到期校验：PackageExpireTime 存储的是到期日本地日期（00:00），加 1 天宽限让到期日当天仍可使用
+        if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < DateTime.Now)
+        {
+            var phone = await _configService.GetConfigValue("support_phone");
+            var wechat = await _configService.GetConfigValue("support_wechat");
+            var contactParts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(phone)) contactParts.Add($"客服电话：{phone}");
+            if (!string.IsNullOrWhiteSpace(wechat)) contactParts.Add($"客服微信：{wechat}");
+            var contact = contactParts.Count > 0 ? $"，请联系客服续费（{string.Join("，", contactParts)}）" : "，请联系客服续费";
+            return ApiResponse.Error($"您的套餐已于 {tenant.PackageExpireTime.Value:yyyy-MM-dd} 到期{contact}", 410);
+        }
 
         var token = GenerateToken(tenantUser, tenant);
         var permissions = await _roleService.GetUserPermissions(tenantUser.Id);

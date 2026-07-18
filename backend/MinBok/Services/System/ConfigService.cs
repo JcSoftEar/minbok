@@ -51,4 +51,10 @@ public class ConfigService
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "保存成功");
     }
+
+    public async Task<string?> GetConfigValue(string key)
+    {
+        var config = await _db.Configs.FirstOrDefaultAsync(c => c.ConfigKey == key);
+        return config?.ConfigValue;
+    }
 }

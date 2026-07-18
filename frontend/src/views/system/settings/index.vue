@@ -21,6 +21,17 @@
         <el-input v-model="form.site_copyright" placeholder="版权信息" maxlength="200" show-word-limit />
       </el-form-item>
 
+      <el-divider content-position="left">客服联系方式</el-divider>
+      <p style="color: #999; font-size: 12px; margin: -8px 0 16px;">租户套餐到期时，登录失败提示中将展示以下联系方式供商家续费</p>
+
+      <el-form-item label="客服电话" prop="support_phone">
+        <el-input v-model="form.support_phone" placeholder="如: 400-xxx-xxxx 或 138xxxxxxxx" maxlength="30" />
+      </el-form-item>
+
+      <el-form-item label="客服微信" prop="support_wechat">
+        <el-input v-model="form.support_wechat" placeholder="客服微信号" maxlength="50" />
+      </el-form-item>
+
       <el-form-item>
         <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
         <el-button @click="handleReset">重置</el-button>
@@ -42,7 +53,9 @@ const form = reactive({
   site_title: '',
   site_keywords: '',
   site_icp: '',
-  site_copyright: ''
+  site_copyright: '',
+  support_phone: '',
+  support_wechat: ''
 })
 
 const rules = {
@@ -53,7 +66,9 @@ const defaults = {
   site_title: 'MinBok',
   site_keywords: 'MinBok,MinBok,后台管理,RBAC',
   site_icp: '',
-  site_copyright: 'Copyright © 2026 MinBok. All rights reserved.'
+  site_copyright: 'Copyright © 2026 MinBok. All rights reserved.',
+  support_phone: '',
+  support_wechat: ''
 }
 
 onMounted(async () => {
@@ -69,6 +84,8 @@ async function fetchConfig() {
       form.site_keywords = res.data.site_keywords || defaults.site_keywords
       form.site_icp = res.data.site_icp || defaults.site_icp
       form.site_copyright = res.data.site_copyright || defaults.site_copyright
+      form.support_phone = res.data.support_phone || defaults.support_phone
+      form.support_wechat = res.data.support_wechat || defaults.support_wechat
     }
   } finally {
     loading.value = false
@@ -85,7 +102,9 @@ async function handleSave() {
       site_title: form.site_title,
       site_keywords: form.site_keywords,
       site_icp: form.site_icp,
-      site_copyright: form.site_copyright
+      site_copyright: form.site_copyright,
+      support_phone: form.support_phone,
+      support_wechat: form.support_wechat
     })
     ElMessage.success('保存成功')
   } finally {
@@ -98,5 +117,7 @@ function handleReset() {
   form.site_keywords = defaults.site_keywords
   form.site_icp = defaults.site_icp
   form.site_copyright = defaults.site_copyright
+  form.support_phone = defaults.support_phone
+  form.support_wechat = defaults.support_wechat
 }
 </script>

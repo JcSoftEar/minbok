@@ -98,7 +98,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="到期时间">
-          <el-date-picker v-model="form.packageExpireTime" type="date" placeholder="选择到期时间" style="width: 100%" />
+          <el-date-picker v-model="form.packageExpireTime" type="date" placeholder="选择到期时间" style="width: 100%" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
@@ -129,7 +129,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="到期时间" prop="expireTime">
-          <el-date-picker v-model="pkgForm.expireTime" type="date" placeholder="选择到期时间" style="width: 100%" />
+          <el-date-picker v-model="pkgForm.expireTime" type="date" placeholder="选择到期时间" style="width: 100%" value-format="YYYY-MM-DD" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -273,9 +273,19 @@ function openEdit(row) {
   form.contactPhone = row.contactPhone || ''
   form.email = row.email || ''
   form.packageId = Number(row.packageId ?? 0)
-  form.packageExpireTime = row.packageExpireTime ? new Date(row.packageExpireTime) : null
+  form.packageExpireTime = formatDateToYYYYMMDD(row.packageExpireTime)
   form.status = row.status
   dialogVisible.value = true
+}
+
+function formatDateToYYYYMMDD(dateStr) {
+  if (!dateStr) return null
+  const d = new Date(dateStr)
+  if (isNaN(d.getTime())) return null
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 
 async function handleSubmit() {
@@ -334,7 +344,7 @@ function openPackageEdit(row) {
   pkgForm.tenantId = row.id
   pkgForm.tenantName = row.tenantName
   pkgForm.packageLevel = Number(row.packageId ?? 0)
-  pkgForm.expireTime = row.packageExpireTime ? new Date(row.packageExpireTime) : null
+  pkgForm.expireTime = formatDateToYYYYMMDD(row.packageExpireTime)
   pkgDialogVisible.value = true
 }
 

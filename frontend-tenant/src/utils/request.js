@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import router from '../router'
 
 const request = axios.create({
@@ -26,7 +26,19 @@ request.interceptors.response.use(
     }
     const res = response.data
     if (res.code !== 200) {
-      ElMessage.error(res.message || '请求失败')
+      if (res.code === 410) {
+        // 套餐到期等需要明显提示的场景，用模态对话框显示，必须点击按钮才能关闭
+        ElMessageBox.alert(res.message || '套餐已到期', '套餐已到期', {
+          confirmButtonText: '我知道了',
+          type: 'warning',
+          showClose: false,
+          closeOnClickModal: false,
+          closeOnPressEscape: false,
+          showCancelButton: false
+        })
+      } else {
+        ElMessage.error(res.message || '请求失败')
+      }
       return Promise.reject(new Error(res.message))
     }
     return res
