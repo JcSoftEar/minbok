@@ -79,7 +79,9 @@ public class TenantService
             TenantId = tenant.Id,
             Username = adminUsername,
             Password = BCrypt.Net.BCrypt.HashPassword(adminPassword),
-            RealName = "管理员",
+            RealName = string.IsNullOrWhiteSpace(request.ContactName) ? "管理员" : request.ContactName,
+            Phone = request.ContactPhone,
+            Email = request.Email,
             Status = 1,
             CreateTime = DateTime.UtcNow
         };

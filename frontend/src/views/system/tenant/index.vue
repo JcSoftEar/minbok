@@ -151,6 +151,7 @@
         </el-descriptions>
       </div>
       <template #footer>
+        <el-button :icon="CopyDocument" @click="copyCredentials">复制账号密码</el-button>
         <el-button type="primary" @click="credentialDialogVisible = false">我已保存，关闭</el-button>
       </template>
     </el-dialog>
@@ -162,6 +163,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { getTenantList, createTenant, updateTenant, deleteTenant } from '@/api/tenants'
 import { formatTime } from '@/utils/format'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { CopyDocument } from '@element-plus/icons-vue'
 
 const loading = ref(false)
 const tenantList = ref([])
@@ -206,9 +208,20 @@ const pkgForm = reactive({
 
 const credentialDialogVisible = ref(false)
 const credentials = reactive({
+  tenantCode: '',
   username: '',
   password: ''
 })
+
+async function copyCredentials() {
+  const text = `租户编码：${credentials.tenantCode}\n管理员账号：${credentials.username}\n管理员密码：${credentials.password}`
+  try {
+    await navigator.clipboard.writeText(text)
+    ElMessage.success('已复制账号密码到剪贴板')
+  } catch {
+    ElMessage.error('复制失败，请手动复制')
+  }
+}
 
 function search() {
   query.page = 1
@@ -289,6 +302,7 @@ async function handleSubmit() {
       const res = await createTenant(body)
       dialogVisible.value = false
       if (res.data?.adminPassword) {
+        credentials.tenantCode = res.data.tenantCode || body.tenantCode || ''
         credentials.username = res.data.adminUsername
         credentials.password = res.data.adminPassword
         credentialDialogVisible.value = true

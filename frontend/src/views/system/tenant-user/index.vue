@@ -112,13 +112,31 @@
           <div style="display: flex; gap: 8px">
             <el-input v-model="resetPwdForm.password" type="password" placeholder="请输入密码" show-password style="flex: 1" />
             <el-button type="primary" @click="generateRandomPassword" :icon="RefreshLeft" />
+            <el-button @click="copyPassword(resetPwdForm.password)" :icon="CopyDocument" />
           </div>
-          <div style="color: #999; font-size: 12px; margin-top: 4px">随机生成 12 位密码（大写+小写+数字）</div>
+          <div style="color: #999; font-size: 12px; margin-top: 4px">随机生成 12 位密码（大写+小写+数字），可点复制按钮复制</div>
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="resetPwdVisible = false">取消</el-button>
         <el-button type="primary" :loading="resetPwdLoading" @click="handleResetPwd">确认</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- Reset Password Result Dialog -->
+    <el-dialog v-model="resetResultVisible" title="密码重置成功" width="450px" :close-on-click-modal="false">
+      <div style="padding: 10px 0">
+        <el-alert title="请妥善保管以下账号信息，关闭后不再显示" type="warning" :closable="false" show-icon style="margin-bottom: 16px" />
+        <el-descriptions :column="1" border>
+          <el-descriptions-item label="用户名">{{ resetResult.username }}</el-descriptions-item>
+          <el-descriptions-item label="新密码">
+            <span style="font-family: monospace; font-size: 14px; color: #e6a23c; font-weight: bold">{{ resetResult.password }}</span>
+          </el-descriptions-item>
+        </el-descriptions>
+      </div>
+      <template #footer>
+        <el-button :icon="CopyDocument" @click="copyResetResult">复制账号密码</el-button>
+        <el-button type="primary" @click="resetResultVisible = false">我已保存，关闭</el-button>
       </template>
     </el-dialog>
   </div>
@@ -127,7 +145,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { RefreshLeft } from '@element-plus/icons-vue'
+import { RefreshLeft, CopyDocument } from '@element-plus/icons-vue'
 import { getTenantUserList, createTenantUser, updateTenantUser, deleteTenantUser, resetTenantUserPassword } from '@/api/tenant-users'
 import { getTenantList } from '@/api/tenants'
 import { formatTime } from '@/utils/format'
@@ -177,6 +195,35 @@ const resetPwdForm = reactive({
 })
 const resetPwdRules = {
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+}
+
+const resetResultVisible = ref(false)
+const resetResult = reactive({
+  username: '',
+  password: ''
+})
+
+async function copyPassword(text) {
+  if (!text) {
+    ElMessage.warning('请先生成或输入密码')
+    return
+  }
+  try {
+    await navigator.clipboard.writeText(text)
+    ElMessage.success('已复制密码到剪贴板')
+  } catch {
+    ElMessage.error('复制失败，请手动复制')
+  }
+}
+
+async function copyResetResult() {
+  const text = `用户名：${resetResult.username}\n新密码：${resetResult.password}`
+  try {
+    await navigator.clipboard.writeText(text)
+    ElMessage.success('已复制账号密码到剪贴板')
+  } catch {
+    ElMessage.error('复制失败，请手动复制')
+  }
 }
 
 function getTenantName(tenantId) {
@@ -316,8 +363,10 @@ async function handleResetPwd() {
   resetPwdLoading.value = true
   try {
     await resetTenantUserPassword(resetPwdForm.id, { password: resetPwdForm.password })
-    ElMessage.success('密码已重置')
     resetPwdVisible.value = false
+    resetResult.username = resetPwdForm.username
+    resetResult.password = resetPwdForm.password
+    resetResultVisible.value = true
   } catch {
   } finally {
     resetPwdLoading.value = false
