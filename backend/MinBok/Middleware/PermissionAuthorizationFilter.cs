@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using MinBok.Attributes;
-using MinBok.Services;
+using MinBok.Services.System;
 
 namespace MinBok.Middleware;
 

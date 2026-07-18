@@ -1,0 +1,65 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MinBok.DTOs;
+using MinBok.Services.Biz;
+
+namespace MinBok.Controllers.Biz;
+
+[ApiController]
+[Route("api/v1/tenant/reservations")]
+[Authorize]
+public class ReservationController : ControllerBase
+{
+    private readonly ReservationService _service;
+
+    public ReservationController(ReservationService service)
+    {
+        _service = service;
+    }
+
+    [HttpGet]
+    public async Task<ApiResponse> GetList([FromQuery] ReservationQuery query)
+    {
+        return await _service.GetList(query);
+    }
+
+    [HttpPost]
+    public async Task<ApiResponse> Create([FromBody] CreateReservationRequest request)
+    {
+        return await _service.Create(request);
+    }
+
+    /// <summary>确认预约（分配员工和时间）</summary>
+    [HttpPut("{id}/confirm")]
+    public async Task<ApiResponse> Confirm(long id, [FromBody] ConfirmReservationRequest request)
+    {
+        return await _service.Confirm(id, request);
+    }
+
+    /// <summary>标记已上门</summary>
+    [HttpPut("{id}/arrive")]
+    public async Task<ApiResponse> MarkArrived(long id)
+    {
+        return await _service.MarkArrived(id);
+    }
+
+    /// <summary>完成服务</summary>
+    [HttpPut("{id}/complete")]
+    public async Task<ApiResponse> Complete(long id)
+    {
+        return await _service.Complete(id);
+    }
+
+    /// <summary>取消预约</summary>
+    [HttpPut("{id}/cancel")]
+    public async Task<ApiResponse> Cancel(long id, [FromBody] CancelReservationRequest request)
+    {
+        return await _service.Cancel(id, request);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<ApiResponse> Delete(long id)
+    {
+        return await _service.Delete(id);
+    }
+}
