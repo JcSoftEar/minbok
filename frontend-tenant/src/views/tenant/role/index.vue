@@ -6,7 +6,12 @@
       </div>
 
       <el-table :data="list" v-loading="loading" stripe style="width: 100%">
-        <el-table-column prop="name" label="角色名称" width="160" />
+        <el-table-column label="角色名称" width="180">
+          <template #default="{ row }">
+            <span>{{ row.name }}</span>
+            <el-tag v-if="row.isSystem" type="warning" size="small" style="margin-left: 6px">系统</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="description" label="描述" min-width="200" />
         <el-table-column label="状态" width="80">
           <template #default="{ row }">
@@ -18,9 +23,9 @@
         </el-table-column>
         <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
-            <el-button type="primary" link size="small" @click="openEdit(row)">编辑</el-button>
+            <el-button type="primary" link size="small" :disabled="row.isSystem" @click="openEdit(row)">编辑</el-button>
             <el-button type="success" link size="small" @click="openPermission(row)">权限</el-button>
-            <el-button type="danger" link size="small" @click="handleDelete(row)">删除</el-button>
+            <el-button type="danger" link size="small" :disabled="row.isSystem" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

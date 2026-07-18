@@ -87,6 +87,48 @@ public class TenantService
         _db.TenantUsers.Add(adminUser);
         await _db.SaveChangesAsync();
 
+        // Create default roles for the tenant
+        var managerRole = new TenantRole
+        {
+            TenantId = tenant.Id,
+            Name = "店长",
+            Description = "系统默认角色，拥有服务管理相关权限",
+            Status = 1,
+            IsSystem = true,
+            CreateTime = DateTime.UtcNow
+        };
+        _db.TenantRoles.Add(managerRole);
+
+        var staffRole = new TenantRole
+        {
+            TenantId = tenant.Id,
+            Name = "员工",
+            Description = "系统默认角色，无默认权限",
+            Status = 1,
+            IsSystem = true,
+            CreateTime = DateTime.UtcNow
+        };
+        _db.TenantRoles.Add(staffRole);
+        await _db.SaveChangesAsync();
+
+        // Assign service management permissions to 店长
+        var servicePermissions = new[]
+        {
+            "category:view", "category:create", "category:edit", "category:delete",
+            "service:view", "service:create", "service:edit", "service:delete",
+            "staff:view", "staff:create", "staff:edit", "staff:delete",
+            "schedule:view", "schedule:create", "schedule:edit", "schedule:delete"
+        };
+        foreach (var code in servicePermissions)
+        {
+            _db.TenantRolePermissions.Add(new TenantRolePermission
+            {
+                RoleId = managerRole.Id,
+                PermissionCode = code
+            });
+        }
+        await _db.SaveChangesAsync();
+
         return ApiResponse.Success(new { tenant.Id, tenant.TenantCode, AdminUsername = adminUsername, AdminPassword = adminPassword }, "新增成功");
     }
 

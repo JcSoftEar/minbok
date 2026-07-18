@@ -28,6 +28,7 @@ public class DataSeeder
         await SeedPermissionsAsync();
         await FixExistingPermissionsAsync();
         await EnsureRolePermissionsAsync();
+        await EnsureDefaultTenantRolesAsync();
     }
 
     /// <summary>
@@ -104,5 +105,72 @@ public class DataSeeder
 
         _db.RolePermissions.AddRange(newRolePerms);
         await _db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Backfill missing default tenant roles (店长, 员工) for existing tenants
+    /// </summary>
+    private async Task EnsureDefaultTenantRolesAsync()
+    {
+        var allTenants = await _db.Tenants.ToListAsync();
+
+        foreach (var tenant in allTenants)
+        {
+            var existingNames = await _db.TenantRoles
+                .Where(r => r.TenantId == tenant.Id)
+                .Select(r => r.Name)
+                .ToListAsync();
+
+            var hasManager = existingNames.Contains("店长");
+            var hasStaff = existingNames.Contains("员工");
+            if (hasManager && hasStaff) continue;
+
+            if (!hasManager)
+            {
+                var managerRole = new TenantRole
+                {
+                    TenantId = tenant.Id,
+                    Name = "店长",
+                    Description = "系统默认角色，拥有服务管理相关权限",
+                    Status = 1,
+                    IsSystem = true,
+                    CreateTime = DateTime.UtcNow
+                };
+                _db.TenantRoles.Add(managerRole);
+                await _db.SaveChangesAsync();
+
+                var servicePermissions = new[]
+                {
+                    "category:view", "category:create", "category:edit", "category:delete",
+                    "service:view", "service:create", "service:edit", "service:delete",
+                    "staff:view", "staff:create", "staff:edit", "staff:delete",
+                    "schedule:view", "schedule:create", "schedule:edit", "schedule:delete"
+                };
+                foreach (var code in servicePermissions)
+                {
+                    _db.TenantRolePermissions.Add(new TenantRolePermission
+                    {
+                        RoleId = managerRole.Id,
+                        PermissionCode = code
+                    });
+                }
+                await _db.SaveChangesAsync();
+            }
+
+            if (!hasStaff)
+            {
+                var staffRole = new TenantRole
+                {
+                    TenantId = tenant.Id,
+                    Name = "员工",
+                    Description = "系统默认角色，无默认权限",
+                    Status = 1,
+                    IsSystem = true,
+                    CreateTime = DateTime.UtcNow
+                };
+                _db.TenantRoles.Add(staffRole);
+                await _db.SaveChangesAsync();
+            }
+        }
     }
 }

@@ -20,6 +20,8 @@ public class TenantRole : ISnowflakeEntity, IMultiTenantEntity
 
     public byte Status { get; set; } = 1;
 
+    public bool IsSystem { get; set; } = false;
+
     public DateTime CreateTime { get; set; } = DateTime.UtcNow;
 
     public DateTime? UpdateTime { get; set; }

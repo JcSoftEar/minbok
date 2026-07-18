@@ -70,6 +70,9 @@ public class TenantRoleService
         if (role == null)
             return ApiResponse.Error("角色不存在", 404);
 
+        if (role.IsSystem)
+            return ApiResponse.Error("系统角色不允许编辑", 400);
+
         if (request.Name != null)
             role.Name = request.Name;
         role.Description = request.Description ?? role.Description;
@@ -86,6 +89,9 @@ public class TenantRoleService
         var role = await _db.TenantRoles.FirstOrDefaultAsync(r => r.Id == id && r.TenantId == tenantId);
         if (role == null)
             return ApiResponse.Error("角色不存在", 404);
+
+        if (role.IsSystem)
+            return ApiResponse.Error("系统角色不允许删除", 400);
 
         // Check if any users are using this role
         var userCount = await _db.TenantUsers.CountAsync(u => u.TenantId == tenantId && u.RoleId == id);
