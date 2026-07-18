@@ -148,6 +148,13 @@ async function handleLogin() {
   background: transparent;
 }
 
+/* 覆盖浏览器自动填充的蓝色背景 */
+.login-form :deep(.el-input__inner:-webkit-autofill) {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+  -webkit-text-fill-color: #1E293B !important;
+  caret-color: #1E293B;
+}
+
 .login-form :deep(.el-input__prefix) {
   color: #94A3B8;
 }

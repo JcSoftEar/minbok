@@ -241,6 +241,8 @@ public class ReservationService
         // Conflict detection
         foreach (var (confirmItem, item, serviceItem, endStr) in confirmDetails)
         {
+            var startStr = confirmItem.StartTime;
+
             // 基于员工冲突检测（指定了员工时）
             if (confirmItem.StaffId.HasValue)
             {
@@ -250,7 +252,7 @@ public class ReservationService
                         && i.StaffId == confirmItem.StaffId
                         && (i.Status == 1 || i.Status == 2) // Confirmed/Arrived 才占用时间
                         && i.StartTime.CompareTo(endStr) < 0
-                        && endStr.CompareTo(i.StartTime) > 0)
+                        && startStr.CompareTo(i.EndTime) < 0)
                     .Join(_db.Reservations,
                         ri => ri.ReservationId,
                         r => r.Id,
@@ -274,7 +276,7 @@ public class ReservationService
                     && i.Id != confirmItem.ItemId
                     && (i.Status == 1 || i.Status == 2) // Confirmed/Arrived 才占用时间
                     && i.StartTime.CompareTo(endStr) < 0
-                    && endStr.CompareTo(i.StartTime) > 0)
+                    && startStr.CompareTo(i.EndTime) < 0)
                 .Join(_db.Reservations,
                     ri => ri.ReservationId,
                     r => r.Id,
@@ -394,7 +396,7 @@ public class ReservationService
                     && i.StaffId == req.StaffId
                     && (i.Status == 1 || i.Status == 2) // Confirmed/Arrived 才占用时间
                     && i.StartTime.CompareTo(endTime) < 0
-                    && endTime.CompareTo(i.StartTime) > 0)
+                    && req.StartTime.CompareTo(i.EndTime) < 0)
                 .Join(_db.Reservations,
                     item => item.ReservationId,
                     r => r.Id,
