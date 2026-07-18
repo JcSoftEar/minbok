@@ -44,6 +44,9 @@ public class AppDbContext : DbContext
     public DbSet<TenantRole> TenantRoles => Set<TenantRole>();
     public DbSet<TenantRolePermission> TenantRolePermissions => Set<TenantRolePermission>();
     public DbSet<StaffSchedule> StaffSchedules => Set<StaffSchedule>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<ReservationItem> ReservationItems => Set<ReservationItem>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -97,6 +100,10 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<TenantRole>().HasIndex(r => new { r.TenantId, r.Name }).IsUnique();
         modelBuilder.Entity<TenantRolePermission>().HasIndex(rp => new { rp.RoleId, rp.PermissionCode }).IsUnique();
         modelBuilder.Entity<StaffSchedule>().HasIndex(s => new { s.TenantId, s.StaffId, s.DateType, s.DayOfWeek });
+        modelBuilder.Entity<Customer>().HasIndex(c => new { c.TenantId, c.Phone });
+        modelBuilder.Entity<Reservation>().HasIndex(r => new { r.TenantId, r.AppointmentDate });
+        modelBuilder.Entity<Reservation>().HasIndex(r => new { r.TenantId, r.Status });
+        modelBuilder.Entity<ReservationItem>().HasIndex(i => new { i.TenantId, i.StaffId, i.StartTime });
 
         // Seed data
         SeedData(modelBuilder);

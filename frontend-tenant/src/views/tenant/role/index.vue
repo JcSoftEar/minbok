@@ -157,6 +157,23 @@ const allPermissions = [
     ]
   },
   {
+    name: '预约管理', code: 'reservation', children: [
+      { name: '查看预约', code: 'reservation:view' },
+      { name: '新增预约', code: 'reservation:create' },
+      { name: '编辑预约', code: 'reservation:edit' },
+      { name: '取消预约', code: 'reservation:cancel' },
+      { name: '删除预约', code: 'reservation:delete' }
+    ]
+  },
+  {
+    name: '客户管理', code: 'customer', children: [
+      { name: '查看客户', code: 'customer:view' },
+      { name: '新增客户', code: 'customer:create' },
+      { name: '编辑客户', code: 'customer:edit' },
+      { name: '删除客户', code: 'customer:delete' }
+    ]
+  },
+  {
     name: '设置', code: 'settings', children: [
       { name: '查看设置', code: 'settings:view' },
       { name: '编辑设置', code: 'settings:edit' }

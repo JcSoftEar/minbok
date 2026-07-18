@@ -66,6 +66,18 @@ const routes = [
         meta: { title: '排班管理', icon: 'Calendar' }
       },
       {
+        path: 'tenant/reservations',
+        name: 'TenantReservations',
+        component: () => import('../views/tenant/reservation/index.vue'),
+        meta: { title: '预约管理', icon: 'Calendar' }
+      },
+      {
+        path: 'tenant/customers',
+        name: 'TenantCustomers',
+        component: () => import('../views/tenant/customer/index.vue'),
+        meta: { title: '客户管理', icon: 'User' }
+      },
+      {
         path: 'tenant/users',
         name: 'TenantStaff',
         component: () => import('../views/tenant/user/index.vue'),

@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace MinBok.DTOs;
 
 public class ApiResponse
@@ -479,4 +481,74 @@ public class UpdateScheduleRequest
     public string? StartTime { get; set; }
     public string? EndTime { get; set; }
     public byte Status { get; set; } = 1;
+}
+
+// Customer
+public class CustomerQuery : PagedRequest
+{
+    public string? Name { get; set; }
+    public string? Phone { get; set; }
+}
+
+public class CreateCustomerRequest
+{
+    public string Name { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string? Remark { get; set; }
+}
+
+public class UpdateCustomerRequest
+{
+    public string? Name { get; set; }
+    public string? Phone { get; set; }
+    public string? Remark { get; set; }
+}
+
+// Reservation
+public class ReservationQuery : PagedRequest
+{
+    public long? StoreId { get; set; }
+    public long? CustomerId { get; set; }
+    public string? CustomerPhone { get; set; }
+    public byte? Status { get; set; }
+    public DateTime? DateFrom { get; set; }
+    public DateTime? DateTo { get; set; }
+}
+
+public class CreateReservationRequest
+{
+    public long StoreId { get; set; }
+    public long? CustomerId { get; set; }
+    public string CustomerName { get; set; } = string.Empty;
+    public string CustomerPhone { get; set; } = string.Empty;
+    public DateTime AppointmentDate { get; set; }
+    public string? Remark { get; set; }
+    public List<CreateReservationItemRequest> Items { get; set; } = new();
+}
+
+public class CreateReservationItemRequest
+{
+    public long ServiceItemId { get; set; }
+    public long? StaffId { get; set; }
+    public string StartTime { get; set; } = string.Empty;
+}
+
+public class ConfirmReservationRequest
+{
+    public List<ConfirmItemRequest> Items { get; set; } = new();
+}
+
+public class ConfirmItemRequest
+{
+    public long ItemId { get; set; }
+    public long? StaffId { get; set; }
+    public string StartTime { get; set; } = string.Empty;
+}
+
+public class CancelReservationRequest
+{
+    [MaxLength(200)]
+    public string Reason { get; set; } = string.Empty;
+    /// <summary>customer=客户取消 merchant=商家取消</summary>
+    public string CancelBy { get; set; } = "merchant";
 }

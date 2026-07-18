@@ -113,8 +113,13 @@ public class TenantAuthService
             menus.Add(new { name = "设置", path = "/tenant/settings", icon = "Tools" });
 
         // Conditional menus based on tenant feature flags
-        if (tenant.HasSchedule && HasPerm("reservation:view"))
-            menus.Add(new { name = "预约管理", path = "/tenant/reservations", icon = "Calendar" });
+        if (tenant.HasSchedule)
+        {
+            if (HasPerm("reservation:view"))
+                menus.Add(new { name = "预约管理", path = "/tenant/reservations", icon = "Calendar" });
+            if (HasPerm("customer:view"))
+                menus.Add(new { name = "客户管理", path = "/tenant/customers", icon = "User" });
+        }
         if (tenant.HasMember && HasPerm("member:view"))
             menus.Add(new { name = "会员管理", path = "/tenant/members", icon = "Avatar" });
         if (tenant.HasMarketing && HasPerm("marketing:view"))
