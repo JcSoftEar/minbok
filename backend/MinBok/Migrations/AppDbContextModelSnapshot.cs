@@ -1809,6 +1809,9 @@ namespace MinBok.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1974,7 +1977,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$0q0qdEgEsk2/lCFeP7N52uJNQY8haZx8fE2piBe.P9AIcS50e28o6",
+                            Password = "$2a$11$z9eCbYnGwRekIocNpzCF2uBOfBcjgzJ6u5OvP6SbFOflejocmYKAe",
                             Status = (byte)1,
                             Username = "admin"
                         });
