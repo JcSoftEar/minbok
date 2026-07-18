@@ -48,8 +48,8 @@ public class TenantUserController : ControllerBase
 
     [HttpPut("{id}/reset-password")]
     [Permission("system:tenant-user:edit")]
-    public async Task<ApiResponse> ResetPassword(long id)
+    public async Task<ApiResponse> ResetPassword(long id, [FromBody] ResetTenantUserPasswordRequest? request)
     {
-        return await _tenantUserService.ResetPassword(id);
+        return await _tenantUserService.ResetPassword(id, request?.Password);
     }
 }

@@ -85,16 +85,17 @@ public class TenantUserService
         return ApiResponse.Success(null, "删除成功");
     }
 
-    public async Task<ApiResponse> ResetPassword(long id)
+    public async Task<ApiResponse> ResetPassword(long id, string? password = null)
     {
         var user = await _db.TenantUsers.FindAsync(id);
         if (user == null)
             return ApiResponse.Error("用户不存在", 404);
 
-        user.Password = BCrypt.Net.BCrypt.HashPassword("123456");
+        var newPassword = !string.IsNullOrWhiteSpace(password) ? password : "123456";
+        user.Password = BCrypt.Net.BCrypt.HashPassword(newPassword);
         user.UpdateTime = DateTime.UtcNow;
         await _db.SaveChangesAsync();
 
-        return ApiResponse.Success(null, "密码已重置为 123456");
+        return ApiResponse.Success(null, $"密码已重置为 {newPassword}");
     }
 }

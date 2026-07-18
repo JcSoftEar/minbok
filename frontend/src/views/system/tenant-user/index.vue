@@ -49,7 +49,7 @@
         <el-table-column label="操作" header-align="center" align="center" width="250" fixed="right">
           <template #default="{ row }">
             <el-button v-permission="'system:tenant-user:edit'" type="primary" link size="small" @click="openEdit(row)">编辑</el-button>
-            <el-button v-permission="'system:tenant-user:edit'" type="warning" link size="small" @click="handleResetPwd(row)">重置密码</el-button>
+            <el-button v-permission="'system:tenant-user:edit'" type="warning" link size="small" @click="openResetPwd(row)">重置密码</el-button>
             <el-button v-permission="'system:tenant-user:delete'" type="danger" link size="small" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
@@ -101,12 +101,33 @@
         <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确认</el-button>
       </template>
     </el-dialog>
+
+    <!-- Reset Password Dialog -->
+    <el-dialog v-model="resetPwdVisible" title="重置密码" width="450px" :close-on-click-modal="false">
+      <el-form ref="resetPwdFormRef" :model="resetPwdForm" :rules="resetPwdRules" label-width="100px">
+        <el-form-item label="用户名">
+          <span>{{ resetPwdForm.username }}</span>
+        </el-form-item>
+        <el-form-item label="新密码" prop="password">
+          <div style="display: flex; gap: 8px">
+            <el-input v-model="resetPwdForm.password" type="password" placeholder="请输入密码" show-password style="flex: 1" />
+            <el-button type="primary" @click="generateRandomPassword" :icon="RefreshLeft" />
+          </div>
+          <div style="color: #999; font-size: 12px; margin-top: 4px">随机生成 12 位密码（大写+小写+数字）</div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="resetPwdVisible = false">取消</el-button>
+        <el-button type="primary" :loading="resetPwdLoading" @click="handleResetPwd">确认</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { RefreshLeft } from '@element-plus/icons-vue'
 import { getTenantUserList, createTenantUser, updateTenantUser, deleteTenantUser, resetTenantUserPassword } from '@/api/tenant-users'
 import { getTenantList } from '@/api/tenants'
 import { formatTime } from '@/utils/format'
@@ -144,6 +165,18 @@ const formRules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
   realName: [{ required: true, message: '请输入姓名', trigger: 'blur' }]
+}
+
+const resetPwdVisible = ref(false)
+const resetPwdLoading = ref(false)
+const resetPwdFormRef = ref(null)
+const resetPwdForm = reactive({
+  username: '',
+  password: '',
+  id: 0
+})
+const resetPwdRules = {
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 }
 
 function getTenantName(tenantId) {
@@ -245,12 +278,50 @@ async function handleSubmit() {
   }
 }
 
-async function handleResetPwd(row) {
+function openResetPwd(row) {
+  resetPwdForm.username = row.username
+  resetPwdForm.password = ''
+  resetPwdForm.id = row.id
+  resetPwdVisible.value = true
+}
+
+function generateRandomPassword() {
+  const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  const lower = 'abcdefghijklmnopqrstuvwxyz'
+  const digits = '0123456789'
+  const all = upper + lower + digits
+
+  let password = [
+    upper[Math.floor(Math.random() * upper.length)],
+    lower[Math.floor(Math.random() * lower.length)],
+    digits[Math.floor(Math.random() * digits.length)]
+  ]
+
+  for (let i = 3; i < 12; i++) {
+    password.push(all[Math.floor(Math.random() * all.length)])
+  }
+
+  for (let i = password.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [password[i], password[j]] = [password[j], password[i]]
+  }
+
+  resetPwdForm.password = password.join('')
+}
+
+async function handleResetPwd() {
+  const valid = await resetPwdFormRef.value.validate().catch(() => false)
+  if (!valid) return
+
+  resetPwdLoading.value = true
   try {
-    await ElMessageBox.confirm(`确认重置用户 "${row.username}" 的密码为 123456？`, '提示')
-    await resetTenantUserPassword(row.id)
+    await resetTenantUserPassword(resetPwdForm.id, { password: resetPwdForm.password })
     ElMessage.success('密码已重置')
-  } catch {}
+    resetPwdVisible.value = false
+  } catch {
+  } finally {
+    resetPwdLoading.value = false
+  }
 }
 
 async function handleDelete(row) {

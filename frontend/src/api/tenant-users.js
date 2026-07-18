@@ -16,6 +16,6 @@ export function deleteTenantUser(id) {
   return request.delete(`/api/v1/tenant-users/${id}`)
 }
 
-export function resetTenantUserPassword(id) {
-  return request.put(`/api/v1/tenant-users/${id}/reset-password`)
+export function resetTenantUserPassword(id, data) {
+  return request.put(`/api/v1/tenant-users/${id}/reset-password`, data)
 }
