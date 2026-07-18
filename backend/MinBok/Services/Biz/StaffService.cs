@@ -53,17 +53,21 @@ public class StaffService
     {
         var tenantId = TenantId;
 
-        // Check package limit
+        // Check tenant config
         var tenant = await _db.Tenants.FindAsync(tenantId);
-        if (tenant != null)
+        if (tenant == null)
+            return ApiResponse.Error("租户不存在", 400);
+
+        // 免费版无员工管理功能
+        if (!tenant.HasSchedule)
+            return ApiResponse.Error("当前套餐不支持员工管理功能", 403);
+
+        // Check staff limit (0 = unlimited)
+        if (tenant.StaffLimit > 0)
         {
-            var package = await _db.Packages.FindAsync(tenant.PackageId);
-            if (package != null)
-            {
-                var currentCount = await _db.Staff.CountAsync(s => s.TenantId == tenantId);
-                if (currentCount >= package.MaxStaff)
-                    return ApiResponse.Error($"员工数量已达上限（{package.MaxStaff}个）", 400);
-            }
+            var currentCount = await _db.Staff.CountAsync(s => s.TenantId == tenantId);
+            if (currentCount >= tenant.StaffLimit)
+                return ApiResponse.Error($"员工数量已达上限（{tenant.StaffLimit}个）", 400);
         }
 
         var staff = new Staff

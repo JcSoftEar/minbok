@@ -35,6 +35,18 @@ public class StoreService
 
     public async Task<ApiResponse> Create(CreateStoreRequest request)
     {
+        // Check tenant store limit
+        var tenant = await _db.Tenants.FindAsync(request.TenantId);
+        if (tenant == null)
+            return ApiResponse.Error("租户不存在", 404);
+
+        if (tenant.StoreLimit > 0)
+        {
+            var currentCount = await _db.Stores.CountAsync(s => s.TenantId == request.TenantId);
+            if (currentCount >= tenant.StoreLimit)
+                return ApiResponse.Error($"门店数量已达上限（{tenant.StoreLimit}个）", 400);
+        }
+
         if (await _db.Stores.AnyAsync(s => s.TenantId == request.TenantId && s.StoreName == request.StoreName))
             return ApiResponse.Error("该租户下门店名称已存在", 400);
 

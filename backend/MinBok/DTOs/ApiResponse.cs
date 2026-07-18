@@ -226,6 +226,18 @@ public class UpdateTenantRequest
     public byte Status { get; set; } = 1;
     public long? PackageId { get; set; }
     public DateTime? PackageExpireTime { get; set; }
+
+    // 功能配置（从套餐复制，可独立调整）
+    public int? StaffLimit { get; set; }
+    public int? StoreLimit { get; set; }
+    public int? MonthOrderLimit { get; set; }
+    public int? SmsBalance { get; set; }
+    public bool? HasSchedule { get; set; }
+    public bool? HasMember { get; set; }
+    public bool? HasCard { get; set; }
+    public bool? HasMarketing { get; set; }
+    public bool? HasReport { get; set; }
+    public bool? HasMultiStore { get; set; }
 }
 
 public class TenantUserQuery : PagedRequest

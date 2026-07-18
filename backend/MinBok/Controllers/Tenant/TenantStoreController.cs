@@ -57,6 +57,18 @@ public class TenantStoreController : ControllerBase
     {
         var tenantId = GetTenantId();
 
+        // Check tenant store limit
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        if (tenant == null)
+            return ApiResponse.Error("租户不存在", 400);
+
+        if (tenant.StoreLimit > 0)
+        {
+            var currentCount = await _db.Stores.CountAsync(s => s.TenantId == tenantId);
+            if (currentCount >= tenant.StoreLimit)
+                return ApiResponse.Error($"门店数量已达上限（{tenant.StoreLimit}个），请升级套餐或调整上限", 400);
+        }
+
         if (await _db.Stores.AnyAsync(s => s.TenantId == tenantId && s.StoreName == request.StoreName))
             return ApiResponse.Error("门店名称已存在", 400);
 

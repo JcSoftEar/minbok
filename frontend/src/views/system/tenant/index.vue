@@ -41,6 +41,26 @@
         <el-table-column header-align="center" align="center"  label="到期时间" width="250">
           <template #default="{ row }">{{ formatTime(row.packageExpireTime) }}</template>
         </el-table-column>
+        <el-table-column label="功能" header-align="center" align="center" width="220">
+          <template #default="{ row }">
+            <el-tag v-if="row.hasSchedule" size="small" style="margin: 2px">排班</el-tag>
+            <el-tag v-if="row.hasMember" size="small" type="success" style="margin: 2px">会员</el-tag>
+            <el-tag v-if="row.hasCard" size="small" type="warning" style="margin: 2px">会员卡</el-tag>
+            <el-tag v-if="row.hasMarketing" size="small" type="danger" style="margin: 2px">营销</el-tag>
+            <el-tag v-if="row.hasReport" size="small" type="info" style="margin: 2px">报表</el-tag>
+            <el-tag v-if="row.hasMultiStore" size="small" type="primary" style="margin: 2px">多门店</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="上限" header-align="center" align="center" width="170">
+          <template #default="{ row }">
+            <div style="font-size: 12px; line-height: 1.6">
+              <div>员工 {{ row.staffLimit ?? 0 }}</div>
+              <div>门店 {{ row.storeLimit ?? 0 }}</div>
+              <div v-if="row.monthOrderLimit > 0">月订单 {{ row.monthOrderLimit }}</div>
+              <div v-else>月订单 不限</div>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column label="状态" width="80">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">{{ row.status === 1 ? '启用' : '禁用' }}</el-tag>
@@ -70,42 +90,77 @@
     </div>
 
     <!-- Tenant Form Dialog -->
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑租户' : '新增租户'" width="550px" :close-on-click-modal="false">
+    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑租户' : '新增租户'" width="620px" :close-on-click-modal="false">
       <el-form ref="formRef" :model="form" :rules="formRules" label-width="100px">
-        <el-form-item label="租户名称" prop="tenantName">
-          <el-input v-model="form.tenantName" placeholder="租户名称" />
-        </el-form-item>
-        <el-form-item label="租户编码" prop="tenantCode">
-          <el-input v-model="form.tenantCode" placeholder="留空自动生成（5位数字）" maxlength="10" />
-          <template #tip><span style="color: #999; font-size: 12px;">留空自动生成 00001、00002…</span></template>
-        </el-form-item>
-        <el-form-item label="联系人" prop="contactName">
-          <el-input v-model="form.contactName" placeholder="联系人" />
-        </el-form-item>
-        <el-form-item label="联系电话" prop="contactPhone">
-          <el-input v-model="form.contactPhone" placeholder="联系电话" />
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" placeholder="邮箱" />
-        </el-form-item>
-        <el-form-item label="套餐">
-          <el-select v-model="form.packageId" placeholder="请选择套餐" style="width: 100%">
-            <el-option :value="0" label="免费版" />
-            <el-option :value="1" label="基础版 - 99元/年" />
-            <el-option :value="2" label="标准版 - 199元/年" />
-            <el-option :value="3" label="商务版 - 399元/年" />
-            <el-option :value="4" label="企业版 - 599元/年" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="到期时间">
-          <el-date-picker v-model="form.packageExpireTime" type="date" placeholder="选择到期时间" style="width: 100%" value-format="YYYY-MM-DD" />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="form.status">
-            <el-radio :value="1">启用</el-radio>
-            <el-radio :value="0">禁用</el-radio>
-          </el-radio-group>
-        </el-form-item>
+        <el-tabs v-model="activeTab">
+          <el-tab-pane label="基本信息" name="basic">
+            <el-form-item label="租户名称" prop="tenantName">
+              <el-input v-model="form.tenantName" placeholder="租户名称" />
+            </el-form-item>
+            <el-form-item label="租户编码" prop="tenantCode">
+              <el-input v-model="form.tenantCode" placeholder="留空自动生成（5位数字）" maxlength="10" />
+              <template #tip><span style="color: #999; font-size: 12px;">留空自动生成 00001、00002…</span></template>
+            </el-form-item>
+            <el-form-item label="联系人" prop="contactName">
+              <el-input v-model="form.contactName" placeholder="联系人" />
+            </el-form-item>
+            <el-form-item label="联系电话" prop="contactPhone">
+              <el-input v-model="form.contactPhone" placeholder="联系电话" />
+            </el-form-item>
+            <el-form-item label="邮箱" prop="email">
+              <el-input v-model="form.email" placeholder="邮箱" />
+            </el-form-item>
+            <el-form-item label="套餐">
+              <el-select v-model="form.packageId" placeholder="请选择套餐" style="width: 100%">
+                <el-option :value="0" label="免费版" />
+                <el-option :value="1" label="基础版 - 99元/年" />
+                <el-option :value="2" label="标准版 - 199元/年" />
+                <el-option :value="3" label="商务版 - 399元/年" />
+                <el-option :value="4" label="企业版 - 599元/年" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="到期时间">
+              <el-date-picker v-model="form.packageExpireTime" type="date" placeholder="选择到期时间" style="width: 100%" value-format="YYYY-MM-DD" />
+            </el-form-item>
+            <el-form-item label="状态" prop="status">
+              <el-radio-group v-model="form.status">
+                <el-radio :value="1">启用</el-radio>
+                <el-radio :value="0">禁用</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-tab-pane>
+
+          <el-tab-pane label="功能配置" name="feature">
+            <p style="color: #999; font-size: 12px; margin: 0 0 16px;">从套餐复制，可针对本租户独立调整</p>
+
+            <el-form-item label="员工上限">
+              <el-input-number v-model="form.staffLimit" :min="0" :max="99999" controls-position="right" />
+              <span style="color: #999; font-size: 12px; margin-left: 8px">0 表示不限</span>
+            </el-form-item>
+
+            <el-form-item label="门店上限">
+              <el-input-number v-model="form.storeLimit" :min="1" :max="999" controls-position="right" />
+            </el-form-item>
+
+            <el-form-item label="月订单上限">
+              <el-input-number v-model="form.monthOrderLimit" :min="0" :max="999999" controls-position="right" />
+              <span style="color: #999; font-size: 12px; margin-left: 8px">0 表示不限</span>
+            </el-form-item>
+
+            <el-form-item label="短信余额">
+              <el-input-number v-model="form.smsBalance" :min="0" :max="999999" controls-position="right" />
+            </el-form-item>
+
+            <el-form-item label="功能开关">
+              <el-checkbox v-model="form.hasSchedule">排班</el-checkbox>
+              <el-checkbox v-model="form.hasMember">会员</el-checkbox>
+              <el-checkbox v-model="form.hasCard">会员卡</el-checkbox>
+              <el-checkbox v-model="form.hasMarketing">营销</el-checkbox>
+              <el-checkbox v-model="form.hasReport">报表</el-checkbox>
+              <el-checkbox v-model="form.hasMultiStore">多门店</el-checkbox>
+            </el-form-item>
+          </el-tab-pane>
+        </el-tabs>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -180,6 +235,7 @@ const dialogVisible = ref(false)
 const isEdit = ref(false)
 const submitLoading = ref(false)
 const formRef = ref(null)
+const activeTab = ref('basic')
 const form = reactive({
   tenantName: '',
   tenantCode: '',
@@ -188,7 +244,17 @@ const form = reactive({
   email: '',
   packageId: 0,
   packageExpireTime: null,
-  status: 1
+  status: 1,
+  staffLimit: 10,
+  storeLimit: 1,
+  monthOrderLimit: 0,
+  smsBalance: 0,
+  hasSchedule: true,
+  hasMember: false,
+  hasCard: false,
+  hasMarketing: false,
+  hasReport: true,
+  hasMultiStore: false
 })
 const editId = ref(null)
 
@@ -261,6 +327,17 @@ function openCreate() {
   form.packageId = 0
   form.packageExpireTime = null
   form.status = 1
+  form.staffLimit = 10
+  form.storeLimit = 1
+  form.monthOrderLimit = 0
+  form.smsBalance = 0
+  form.hasSchedule = true
+  form.hasMember = false
+  form.hasCard = false
+  form.hasMarketing = false
+  form.hasReport = true
+  form.hasMultiStore = false
+  activeTab.value = 'basic'
   dialogVisible.value = true
 }
 
@@ -275,6 +352,17 @@ function openEdit(row) {
   form.packageId = Number(row.packageId ?? 0)
   form.packageExpireTime = formatDateToYYYYMMDD(row.packageExpireTime)
   form.status = row.status
+  form.staffLimit = Number(row.staffLimit ?? 0)
+  form.storeLimit = Number(row.storeLimit ?? 1)
+  form.monthOrderLimit = Number(row.monthOrderLimit ?? 0)
+  form.smsBalance = Number(row.smsBalance ?? 0)
+  form.hasSchedule = !!row.hasSchedule
+  form.hasMember = !!row.hasMember
+  form.hasCard = !!row.hasCard
+  form.hasMarketing = !!row.hasMarketing
+  form.hasReport = !!row.hasReport
+  form.hasMultiStore = !!row.hasMultiStore
+  activeTab.value = 'basic'
   dialogVisible.value = true
 }
 
@@ -294,7 +382,26 @@ async function handleSubmit() {
   submitLoading.value = true
   try {
     if (isEdit.value) {
-      const body = { ...form, id: editId.value }
+      const body = {
+        id: editId.value,
+        tenantName: form.tenantName,
+        tenantCode: form.tenantCode || undefined,
+        contactName: form.contactName,
+        contactPhone: form.contactPhone,
+        status: form.status,
+        packageId: form.packageId || undefined,
+        packageExpireTime: form.packageExpireTime || undefined,
+        staffLimit: form.staffLimit,
+        storeLimit: form.storeLimit,
+        monthOrderLimit: form.monthOrderLimit,
+        smsBalance: form.smsBalance,
+        hasSchedule: form.hasSchedule,
+        hasMember: form.hasMember,
+        hasCard: form.hasCard,
+        hasMarketing: form.hasMarketing,
+        hasReport: form.hasReport,
+        hasMultiStore: form.hasMultiStore
+      }
       if (!body.tenantCode) delete body.tenantCode
       await updateTenant(editId.value, body)
       ElMessage.success('编辑成功')

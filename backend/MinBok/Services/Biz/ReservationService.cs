@@ -88,6 +88,24 @@ public class ReservationService
         if (request.Items.Count == 0)
             return ApiResponse.Error("请至少选择一个服务项目", 400);
 
+        // Check tenant monthly order limit
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        if (tenant == null)
+            return ApiResponse.Error("租户不存在", 400);
+
+        if (tenant.MonthOrderLimit > 0)
+        {
+            var now = DateTime.UtcNow;
+            var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+            var monthEnd = monthStart.AddMonths(1);
+            var monthOrderCount = await _db.Reservations
+                .CountAsync(r => r.TenantId == tenantId
+                    && r.CreateTime >= monthStart
+                    && r.CreateTime < monthEnd);
+            if (monthOrderCount >= tenant.MonthOrderLimit)
+                return ApiResponse.Error($"本月预约数已达上限（{tenant.MonthOrderLimit}个）", 400);
+        }
+
         // Validate each item
         decimal totalPrice = 0;
         int totalDuration = 0;
@@ -196,14 +214,14 @@ public class ReservationService
             if (item == null)
                 return ApiResponse.Error("预约项目不存在", 404);
 
-            // Validate staff
-            if (!confirmItem.StaffId.HasValue)
-                return ApiResponse.Error("请为所有项目选择员工", 400);
-
-            var staffExists = await _db.Staff
-                .AnyAsync(s => s.Id == confirmItem.StaffId.Value && s.TenantId == tenantId && s.Status == 1);
-            if (!staffExists)
-                return ApiResponse.Error("员工不存在或已禁用", 400);
+            // Validate staff (only if specified - free tier tenants have no staff management)
+            if (confirmItem.StaffId.HasValue)
+            {
+                var staffExists = await _db.Staff
+                    .AnyAsync(s => s.Id == confirmItem.StaffId.Value && s.TenantId == tenantId && s.Status == 1);
+                if (!staffExists)
+                    return ApiResponse.Error("员工不存在或已禁用", 400);
+            }
 
             // Validate time
             if (!TimeOnly.TryParse(confirmItem.StartTime, out var start))
@@ -223,27 +241,51 @@ public class ReservationService
         // Conflict detection
         foreach (var (confirmItem, item, serviceItem, endStr) in confirmDetails)
         {
-            var overlapping = await _db.ReservationItems
+            // 基于员工冲突检测（指定了员工时）
+            if (confirmItem.StaffId.HasValue)
+            {
+                var staffOverlap = await _db.ReservationItems
+                    .Where(i => i.TenantId == tenantId
+                        && i.Id != confirmItem.ItemId
+                        && i.StaffId == confirmItem.StaffId
+                        && (i.Status == 1 || i.Status == 2) // Confirmed/Arrived 才占用时间
+                        && i.StartTime.CompareTo(endStr) < 0
+                        && endStr.CompareTo(i.StartTime) > 0)
+                    .Join(_db.Reservations,
+                        ri => ri.ReservationId,
+                        r => r.Id,
+                        (ri, r) => new { ri, r })
+                    .Where(j => j.r.AppointmentDate.Date == reservation.AppointmentDate.Date)
+                    .AnyAsync();
+
+                if (staffOverlap)
+                {
+                    var staffName = await _db.Staff
+                        .Where(s => s.Id == confirmItem.StaffId)
+                        .Select(s => s.Name)
+                        .FirstOrDefaultAsync();
+                    return ApiResponse.Error($"员工「{staffName}」在该时间段已有预约", 400);
+                }
+            }
+
+            // 基于门店冲突检测（同门店同时段不能有两个审批通过的预约）
+            var storeOverlap = await _db.ReservationItems
                 .Where(i => i.TenantId == tenantId
                     && i.Id != confirmItem.ItemId
-                    && i.StaffId == confirmItem.StaffId
-                    && i.Status >= 0 && i.Status <= 1 // Pending/Confirmed
+                    && (i.Status == 1 || i.Status == 2) // Confirmed/Arrived 才占用时间
                     && i.StartTime.CompareTo(endStr) < 0
                     && endStr.CompareTo(i.StartTime) > 0)
                 .Join(_db.Reservations,
                     ri => ri.ReservationId,
                     r => r.Id,
                     (ri, r) => new { ri, r })
-                .Where(j => j.r.AppointmentDate.Date == reservation.AppointmentDate.Date)
+                .Where(j => j.r.AppointmentDate.Date == reservation.AppointmentDate.Date
+                    && j.r.StoreId == reservation.StoreId)
                 .AnyAsync();
 
-            if (overlapping)
+            if (storeOverlap)
             {
-                var staffName = await _db.Staff
-                    .Where(s => s.Id == confirmItem.StaffId)
-                    .Select(s => s.Name)
-                    .FirstOrDefaultAsync();
-                return ApiResponse.Error($"员工「{staffName}」在该时间段已有预约", 400);
+                return ApiResponse.Error("该时间段门店已有其他审批通过的预约，请调整时间", 400);
             }
         }
 
@@ -345,11 +387,12 @@ public class ReservationService
         {
             if (!req.StaffId.HasValue) continue; // Staff not assigned yet, skip conflict check
 
-            // Check if this staff has any confirmed reservation overlapping this time slot
+            // Check if this staff has any confirmed/arrived reservation overlapping this time slot
+            // (Pending reservations don't occupy time until approved)
             var overlapping = await _db.ReservationItems
                 .Where(i => i.TenantId == tenantId
                     && i.StaffId == req.StaffId
-                    && i.Status >= 0 && i.Status <= 2 // Pending/Confirmed/Arrived
+                    && (i.Status == 1 || i.Status == 2) // Confirmed/Arrived 才占用时间
                     && i.StartTime.CompareTo(endTime) < 0
                     && endTime.CompareTo(i.StartTime) > 0)
                 .Join(_db.Reservations,

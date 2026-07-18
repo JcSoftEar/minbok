@@ -67,6 +67,9 @@ public class TenantService
             tenant.PackageExpireTime = request.PackageExpireTime;
         }
 
+        // 按套餐类型应用默认功能配置（免费版仅预约功能，付费版开启排班/报表）
+        ApplyPackageDefaults(tenant);
+
         _db.Tenants.Add(tenant);
         await _db.SaveChangesAsync();
 
@@ -149,6 +152,29 @@ public class TenantService
             tenant.PackageId = request.PackageId.Value;
         if (request.PackageExpireTime.HasValue)
             tenant.PackageExpireTime = request.PackageExpireTime;
+
+        // 功能配置（从套餐复制，可独立调整）
+        if (request.StaffLimit.HasValue)
+            tenant.StaffLimit = request.StaffLimit.Value;
+        if (request.StoreLimit.HasValue)
+            tenant.StoreLimit = request.StoreLimit.Value;
+        if (request.MonthOrderLimit.HasValue)
+            tenant.MonthOrderLimit = request.MonthOrderLimit.Value;
+        if (request.SmsBalance.HasValue)
+            tenant.SmsBalance = request.SmsBalance.Value;
+        if (request.HasSchedule.HasValue)
+            tenant.HasSchedule = request.HasSchedule.Value;
+        if (request.HasMember.HasValue)
+            tenant.HasMember = request.HasMember.Value;
+        if (request.HasCard.HasValue)
+            tenant.HasCard = request.HasCard.Value;
+        if (request.HasMarketing.HasValue)
+            tenant.HasMarketing = request.HasMarketing.Value;
+        if (request.HasReport.HasValue)
+            tenant.HasReport = request.HasReport.Value;
+        if (request.HasMultiStore.HasValue)
+            tenant.HasMultiStore = request.HasMultiStore.Value;
+
         tenant.UpdateTime = DateTime.UtcNow;
 
         await _db.SaveChangesAsync();
@@ -177,6 +203,35 @@ public class TenantService
             return "00001";
 
         return (num + 1).ToString("D5");
+    }
+
+    /// <summary>
+    /// 按套餐类型应用默认功能配置。免费版（PackageId=0）仅预约功能，付费版默认开启排班和报表。
+    /// </summary>
+    private static void ApplyPackageDefaults(Models.Tenant tenant)
+    {
+        if (tenant.PackageId == 0)
+        {
+            // 免费版：只有预约功能，无员工/排班/会员/营销/报表/多门店
+            tenant.HasSchedule = false;
+            tenant.HasMember = false;
+            tenant.HasCard = false;
+            tenant.HasMarketing = false;
+            tenant.HasReport = false;
+            tenant.HasMultiStore = false;
+            tenant.StaffLimit = 0;
+            tenant.StoreLimit = 1;
+            tenant.MonthOrderLimit = 0;
+            tenant.SmsBalance = 0;
+        }
+        else
+        {
+            // 付费版：默认开启排班和报表，员工上限 10
+            tenant.HasSchedule = true;
+            tenant.HasReport = true;
+            tenant.StaffLimit = 10;
+            tenant.StoreLimit = 1;
+        }
     }
 
     private static string GenerateRandomPassword(int length)

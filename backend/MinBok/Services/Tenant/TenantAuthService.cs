@@ -94,7 +94,7 @@ public class TenantAuthService
         if (HasPerm("store:view"))
             menus.Add(new { name = "门店管理", path = "/tenant/stores", icon = "Shop" });
 
-        bool hasServiceMenu = HasPerm("category:view") || HasPerm("service:view") || HasPerm("staff:view");
+        bool hasServiceMenu = HasPerm("category:view") || HasPerm("service:view") || (tenant.HasSchedule && HasPerm("staff:view"));
         if (hasServiceMenu)
         {
             var serviceChildren = new List<object>();
@@ -102,9 +102,9 @@ public class TenantAuthService
                 serviceChildren.Add(new { name = "服务分类", path = "/tenant/services/categories", icon = "Menu" });
             if (HasPerm("service:view"))
                 serviceChildren.Add(new { name = "服务项目", path = "/tenant/services/items", icon = "ShoppingCart" });
-            if (HasPerm("staff:view"))
+            if (tenant.HasSchedule && HasPerm("staff:view"))
                 serviceChildren.Add(new { name = "员工管理", path = "/tenant/services/staff", icon = "User" });
-            if (HasPerm("schedule:view"))
+            if (tenant.HasSchedule && HasPerm("schedule:view"))
                 serviceChildren.Add(new { name = "排班管理", path = "/tenant/services/schedule", icon = "Calendar" });
 
             if (serviceChildren.Count > 0)
