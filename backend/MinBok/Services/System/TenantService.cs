@@ -120,7 +120,8 @@ public class TenantService
         await _db.SaveChangesAsync();
 
         // Copy all package permissions to 店长 role
-        var packageCodes = await _packagePermissionService.GetAllowedCodes(tenant.PackageId);
+        var effectivePackageId = tenant.PackageId == 0 ? 1 : tenant.PackageId;
+        var packageCodes = await _packagePermissionService.GetAllowedCodes(effectivePackageId);
         foreach (var code in packageCodes)
         {
             _db.TenantRolePermissions.Add(new TenantRolePermission

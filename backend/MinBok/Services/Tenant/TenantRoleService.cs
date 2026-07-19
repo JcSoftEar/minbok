@@ -220,8 +220,9 @@ public class TenantRoleService
             var tenant = await _db.Tenants.FindAsync(tenantUser.TenantId);
             if (tenant == null) return new List<string>();
 
+            var effectivePackageId = tenant.PackageId == 0 ? 1 : tenant.PackageId;
             return await _db.PackagePermissions
-                .Where(pp => pp.PackageId == tenant.PackageId)
+                .Where(pp => pp.PackageId == effectivePackageId)
                 .Select(pp => pp.PermissionCode)
                 .ToListAsync();
         }
