@@ -30,12 +30,14 @@ public class TenantPermController : ControllerBase
     [Permission("system:tenant:edit")]
     public async Task<ApiResponse> SetPermissions(long id, [FromBody] TenantPermRequest request)
     {
-        await _tenantPermService.SetPermissions(id, request.PermissionCodes);
-        return ApiResponse.Success(null, "权限设置成功");
+        try
+        {
+            await _tenantPermService.SetPermissions(id, request.PermissionCodes);
+            return ApiResponse.Success(null, "权限设置成功");
+        }
+        catch (InvalidOperationException ex)
+        {
+            return ApiResponse.Error(ex.Message, 400);
+        }
     }
-}
-
-public class TenantPermRequest
-{
-    public List<string> PermissionCodes { get; set; } = new();
 }

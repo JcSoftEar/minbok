@@ -23,25 +23,51 @@ public class TenantPermService
 
     public async Task SetPermissions(long tenantId, List<string> codes)
     {
-        var existing = await _db.TenantPerms
-            .Where(tp => tp.TenantId == tenantId)
-            .ToListAsync();
-        _db.TenantPerms.RemoveRange(existing);
+        // Validate tenant exists
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        if (tenant == null)
+            throw new InvalidOperationException("租户不存在");
 
-        foreach (var code in codes.Distinct())
+        // Validate permission codes against catalog
+        var validCodes = await _db.TenantPermissions.Select(p => p.Code).ToListAsync();
+        var invalidCodes = codes.Except(validCodes).ToList();
+        if (invalidCodes.Count > 0)
+            throw new InvalidOperationException($"包含无效权限码：{string.Join(", ", invalidCodes)}");
+
+        using var tx = await _db.Database.BeginTransactionAsync();
+        try
         {
-            _db.TenantPerms.Add(new TenantPerm
+            var existing = await _db.TenantPerms
+                .Where(tp => tp.TenantId == tenantId)
+                .ToListAsync();
+            _db.TenantPerms.RemoveRange(existing);
+
+            foreach (var code in (codes ?? new List<string>()).Distinct())
             {
-                TenantId = tenantId,
-                PermissionCode = code,
-                CreateTime = DateTime.UtcNow
-            });
+                _db.TenantPerms.Add(new TenantPerm
+                {
+                    TenantId = tenantId,
+                    PermissionCode = code,
+                    CreateTime = DateTime.UtcNow
+                });
+            }
+
+            await _db.SaveChangesAsync();
+            await tx.CommitAsync();
         }
-        await _db.SaveChangesAsync();
+        catch
+        {
+            await tx.RollbackAsync();
+            throw;
+        }
     }
 
     public async Task CopyFromPackage(long tenantId, long packageId)
     {
+        var package = await _db.Packages.FindAsync(packageId);
+        if (package == null)
+            throw new InvalidOperationException("套餐不存在");
+
         var codes = await _db.PackagePermissions
             .Where(pp => pp.PackageId == packageId)
             .Select(pp => pp.PermissionCode)

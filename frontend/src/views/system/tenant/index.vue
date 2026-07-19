@@ -169,25 +169,29 @@
                 <div class="permission-toolbar">
                   <el-checkbox v-model="permissionExpandAll" @change="handleExpandAll">展开/折叠全部</el-checkbox>
                 </div>
-                <el-tree
-                  ref="permTreeRef"
-                  :data="permissionTree"
-                  node-key="id"
-                  show-checkbox
-                  :default-expand-all="permissionExpandAll"
-                  :props="{ children: 'children', label: 'name' }"
-                  v-loading="permLoading"
-                >
-                  <template #default="{ data }">
-                    <span class="perm-node">
-                      <span>{{ data.name }}</span>
-                      <el-tag v-if="data.type === 0" type="info" size="small" style="margin-left: 8px">菜单</el-tag>
-                      <el-tag v-else-if="data.type === 1" type="success" size="small" style="margin-left: 8px">按钮</el-tag>
-                      <el-tag v-else-if="data.type === 2" type="warning" size="small" style="margin-left: 8px">功能</el-tag>
-                      <span class="perm-code">{{ data.code }}</span>
-                    </span>
-                  </template>
-                </el-tree>
+                <div style="max-height: 400px; overflow-y: auto;">
+                  <el-tree
+                    v-if="permissionTree.length"
+                    ref="permTreeRef"
+                    :data="permissionTree"
+                    node-key="id"
+                    show-checkbox
+                    :default-expand-all="permissionExpandAll"
+                    :props="{ children: 'children', label: 'name' }"
+                    v-loading="permLoading"
+                  >
+                    <template #default="{ data }">
+                      <span class="perm-node">
+                        <span>{{ data.name }}</span>
+                        <el-tag v-if="data.type === 0" type="info" size="small" style="margin-left: 8px">菜单</el-tag>
+                        <el-tag v-else-if="data.type === 1" type="success" size="small" style="margin-left: 8px">按钮</el-tag>
+                        <el-tag v-else-if="data.type === 2" type="warning" size="small" style="margin-left: 8px">功能</el-tag>
+                        <span class="perm-code">{{ data.code }}</span>
+                      </span>
+                    </template>
+                  </el-tree>
+                  <el-empty v-else description="暂无权限数据" :image-size="80" style="padding: 40px 0;" />
+                </div>
               </div>
             </el-form-item>
           </el-tab-pane>
