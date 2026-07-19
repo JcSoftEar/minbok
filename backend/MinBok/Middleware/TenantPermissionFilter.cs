@@ -45,16 +45,35 @@ public class TenantPermissionFilter : IAsyncAuthorizationFilter
         }
 
         var tenantUser = await _db.TenantUsers.FindAsync(tenantUserId);
-        if (tenantUser == null || !tenantUser.RoleId.HasValue)
+        if (tenantUser == null)
         {
             context.Result = new JsonResult(new { Code = 403, Message = "无权限访问" }) { StatusCode = 403 };
             return;
         }
 
-        var userCodes = await _db.TenantRolePermissions
-            .Where(rp => rp.RoleId == tenantUser.RoleId.Value)
-            .Select(rp => rp.PermissionCode)
-            .ToListAsync();
+        List<string> userCodes;
+        if (!tenantUser.RoleId.HasValue)
+        {
+            // Tenant admin (RoleId == null) - get permissions from package
+            var tenant = await _db.Tenants.FindAsync(tenantUser.TenantId);
+            if (tenant == null)
+            {
+                context.Result = new JsonResult(new { Code = 403, Message = "租户不存在" }) { StatusCode = 403 };
+                return;
+            }
+            var effectivePackageId = tenant.PackageId == 0 ? 1 : tenant.PackageId;
+            userCodes = await _db.PackagePermissions
+                .Where(pp => pp.PackageId == effectivePackageId)
+                .Select(pp => pp.PermissionCode)
+                .ToListAsync();
+        }
+        else
+        {
+            userCodes = await _db.TenantRolePermissions
+                .Where(rp => rp.RoleId == tenantUser.RoleId.Value)
+                .Select(rp => rp.PermissionCode)
+                .ToListAsync();
+        }
 
         foreach (var code in requiredCodes)
         {
