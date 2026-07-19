@@ -37,7 +37,7 @@ public class PermissionService
             Icon = request.Icon,
             Sort = request.Sort,
             Visible = request.Visible,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.Permissions.Add(permission);
@@ -69,7 +69,7 @@ public class PermissionService
         permission.Icon = request.Icon;
         permission.Sort = request.Sort;
         permission.Visible = request.Visible;
-        permission.UpdateTime = DateTime.UtcNow;
+        permission.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "更新成功");

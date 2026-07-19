@@ -56,7 +56,7 @@ public class ServiceCategoryService
             Name = request.Name,
             Sort = request.Sort,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.ServiceCategories.Add(category);
@@ -76,7 +76,7 @@ public class ServiceCategoryService
             category.Name = request.Name;
         category.Sort = request.Sort;
         category.Status = request.Status;
-        category.UpdateTime = DateTime.UtcNow;
+        category.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "编辑成功");

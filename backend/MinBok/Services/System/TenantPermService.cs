@@ -48,7 +48,7 @@ public class TenantPermService
                 {
                     TenantId = tenantId,
                     PermissionCode = code,
-                    CreateTime = DateTime.UtcNow
+                    CreateTime = ChinaTime.Now
                 });
             }
 

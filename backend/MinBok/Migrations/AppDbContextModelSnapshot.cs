@@ -2475,7 +2475,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$51BTWfCtxQc7KMyBmc0lKuWPtTR3ap05AyMJsrvlhYzIvWPv8F4E6",
+                            Password = "$2a$11$IOHtQZRi0dgUtUZCMFlayuWqzEqL/jupv8hnC.UaAn75YHuMtT0HG",
                             Status = (byte)1,
                             Username = "admin"
                         });

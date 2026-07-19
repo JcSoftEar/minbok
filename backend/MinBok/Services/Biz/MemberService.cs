@@ -97,7 +97,7 @@ public class MemberService
             TotalPoints = request.Points,
             Remark = request.Remark,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
         _db.Members.Add(member);
         await _db.SaveChangesAsync();
@@ -119,7 +119,7 @@ public class MemberService
         if (request.Gender.HasValue) member.Gender = request.Gender.Value;
         if (request.Remark != null) member.Remark = request.Remark;
         if (request.Status.HasValue) member.Status = request.Status.Value;
-        member.UpdateTime = DateTime.UtcNow;
+        member.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
 
@@ -131,7 +131,7 @@ public class MemberService
             {
                 if (request.Name != null) customer.Name = request.Name;
                 if (request.Phone != null) customer.Phone = request.Phone;
-                customer.UpdateTime = DateTime.UtcNow;
+                customer.UpdateTime = ChinaTime.Now;
                 await _db.SaveChangesAsync();
             }
         }
@@ -150,7 +150,7 @@ public class MemberService
             return ApiResponse.Error($"有 {activeCards} 张正常状态的卡，无法删除", 400);
 
         member.Status = 0;
-        member.UpdateTime = DateTime.UtcNow;
+        member.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "已禁用");
     }
@@ -180,7 +180,7 @@ public class MemberService
             TotalPoints = 0,
             Remark = request.Remark,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
         _db.Members.Add(member);
         await _db.SaveChangesAsync();
@@ -197,7 +197,7 @@ public class MemberService
 
         member.Points += request.Delta;
         if (request.Delta > 0) member.TotalPoints += request.Delta;
-        member.UpdateTime = DateTime.UtcNow;
+        member.UpdateTime = ChinaTime.Now;
 
         _db.MemberTransactions.Add(new MemberTransaction
         {
@@ -211,7 +211,7 @@ public class MemberService
             CountBefore = 0,
             CountAfter = 0,
             Remark = request.Remark ?? "手动调整积分",
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         });
 
         await _db.SaveChangesAsync();
@@ -229,7 +229,7 @@ public class MemberService
 
         var oldLevel = member.Level;
         member.Level = request.Level;
-        member.UpdateTime = DateTime.UtcNow;
+        member.UpdateTime = ChinaTime.Now;
 
         if (level.GiftPoints > 0 && request.Level > oldLevel)
         {
@@ -248,7 +248,7 @@ public class MemberService
                 CountBefore = 0,
                 CountAfter = 0,
                 Remark = request.Remark ?? $"手动升级至 {level.Name} 赠送积分",
-                CreateTime = DateTime.UtcNow
+                CreateTime = ChinaTime.Now
             });
         }
 

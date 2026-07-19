@@ -36,8 +36,8 @@ public class MemberConsumptionService
         member.TotalConsume += reservation.TotalPrice;
         member.TotalPoints += earnPoints;
         member.Points += earnPoints;
-        member.LastConsumeTime = DateTime.UtcNow;
-        member.UpdateTime = DateTime.UtcNow;
+        member.LastConsumeTime = ChinaTime.Now;
+        member.UpdateTime = ChinaTime.Now;
 
         _db.MemberTransactions.Add(new MemberTransaction
         {
@@ -55,7 +55,7 @@ public class MemberConsumptionService
             OperatorId = operatorId,
             OperatorName = operatorName,
             Remark = "预约消费自动累计积分",
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         });
 
         // Auto upgrade level
@@ -90,7 +90,7 @@ public class MemberConsumptionService
                 OperatorId = operatorId,
                 OperatorName = operatorName,
                 Remark = $"升级至 {target.Name} 赠送积分",
-                CreateTime = DateTime.UtcNow
+                CreateTime = ChinaTime.Now
             });
         }
     }

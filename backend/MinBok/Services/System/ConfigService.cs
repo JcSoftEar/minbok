@@ -35,7 +35,7 @@ public class ConfigService
             if (config != null)
             {
                 config.ConfigValue = value;
-                config.UpdateTime = DateTime.UtcNow;
+                config.UpdateTime = ChinaTime.Now;
             }
             else
             {
@@ -43,7 +43,7 @@ public class ConfigService
                 {
                     ConfigKey = key,
                     ConfigValue = value,
-                    CreateTime = DateTime.UtcNow
+                    CreateTime = ChinaTime.Now
                 });
             }
         }

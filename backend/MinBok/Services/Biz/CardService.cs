@@ -67,7 +67,7 @@ public class CardService
             ExpireTime = request.ExpireTime,
             Remark = request.Remark,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         if (request.CardType == 0)
@@ -102,7 +102,7 @@ public class CardService
         if (request.ExpireTime.HasValue) card.ExpireTime = request.ExpireTime.Value;
         if (request.Remark != null) card.Remark = request.Remark;
         if (request.Status.HasValue) card.Status = request.Status.Value;
-        card.UpdateTime = DateTime.UtcNow;
+        card.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "更新成功");
@@ -140,11 +140,11 @@ public class CardService
 
         var balanceBefore = card.Balance;
         card.Balance += request.Amount;
-        card.LastUseTime = DateTime.UtcNow;
-        card.UpdateTime = DateTime.UtcNow;
+        card.LastUseTime = ChinaTime.Now;
+        card.UpdateTime = ChinaTime.Now;
 
         member.TotalRecharge += request.Amount;
-        member.UpdateTime = DateTime.UtcNow;
+        member.UpdateTime = ChinaTime.Now;
 
         _db.MemberTransactions.Add(new MemberTransaction
         {
@@ -159,7 +159,7 @@ public class CardService
             CountBefore = 0,
             CountAfter = 0,
             Remark = request.Remark ?? "充值",
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         });
 
         if (request.GiftPoints > 0)
@@ -179,7 +179,7 @@ public class CardService
 
         if (card.Status != 1)
             return ApiResponse.Error("卡状态异常", 400);
-        if (card.ExpireTime.HasValue && card.ExpireTime.Value < DateTime.UtcNow)
+        if (card.ExpireTime.HasValue && card.ExpireTime.Value < ChinaTime.Now)
             return ApiResponse.Error("卡已过期", 400);
         if (request.Amount <= 0)
             return ApiResponse.Error("消费金额必须大于 0", 400);
@@ -203,15 +203,15 @@ public class CardService
             card.RemainCount -= 1;
         }
 
-        card.LastUseTime = DateTime.UtcNow;
-        card.UpdateTime = DateTime.UtcNow;
+        card.LastUseTime = ChinaTime.Now;
+        card.UpdateTime = ChinaTime.Now;
 
         var earnPoints = (long)request.Amount;
         member.TotalConsume += request.Amount;
         member.TotalPoints += earnPoints;
         member.Points += earnPoints;
-        member.LastConsumeTime = DateTime.UtcNow;
-        member.UpdateTime = DateTime.UtcNow;
+        member.LastConsumeTime = ChinaTime.Now;
+        member.UpdateTime = ChinaTime.Now;
 
         _db.MemberTransactions.Add(new MemberTransaction
         {
@@ -227,7 +227,7 @@ public class CardService
             CountBefore = countBefore,
             CountAfter = card.RemainCount,
             Remark = request.Remark ?? "会员卡消费",
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         });
 
         await _db.SaveChangesAsync();
@@ -267,11 +267,11 @@ public class CardService
             card.RemainCount += 1;
         }
 
-        card.UpdateTime = DateTime.UtcNow;
+        card.UpdateTime = ChinaTime.Now;
         member.TotalConsume -= request.Amount;
         member.Points -= refundPoints;
         member.TotalPoints -= refundPoints;
-        member.UpdateTime = DateTime.UtcNow;
+        member.UpdateTime = ChinaTime.Now;
 
         _db.MemberTransactions.Add(new MemberTransaction
         {
@@ -287,7 +287,7 @@ public class CardService
             CountBefore = countBefore,
             CountAfter = card.RemainCount,
             Remark = request.Remark ?? "退款",
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         });
 
         await _db.SaveChangesAsync();
@@ -306,7 +306,7 @@ public class CardService
     {
         member.Points += giftPoints;
         member.TotalPoints += giftPoints;
-        member.UpdateTime = DateTime.UtcNow;
+        member.UpdateTime = ChinaTime.Now;
 
         _db.MemberTransactions.Add(new MemberTransaction
         {
@@ -322,7 +322,7 @@ public class CardService
             CountBefore = 0,
             CountAfter = 0,
             Remark = remark,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         });
         await _db.SaveChangesAsync();
     }
@@ -345,7 +345,7 @@ public class CardService
         if (member.Level >= target.Sort) return;
 
         member.Level = target.Sort;
-        member.UpdateTime = DateTime.UtcNow;
+        member.UpdateTime = ChinaTime.Now;
 
         if (target.GiftPoints > 0)
         {
@@ -365,7 +365,7 @@ public class CardService
                 CountBefore = 0,
                 CountAfter = 0,
                 Remark = $"升级至 {target.Name} 赠送积分",
-                CreateTime = DateTime.UtcNow
+                CreateTime = ChinaTime.Now
             });
         }
 

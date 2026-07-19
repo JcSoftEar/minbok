@@ -92,7 +92,7 @@ public class ScheduleService
             StartTime = request.StartTime,
             EndTime = request.EndTime,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.StaffSchedules.Add(schedule);
@@ -121,7 +121,7 @@ public class ScheduleService
             schedule.EndTime = request.EndTime;
         }
         schedule.Status = request.Status;
-        schedule.UpdateTime = DateTime.UtcNow;
+        schedule.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "编辑成功");

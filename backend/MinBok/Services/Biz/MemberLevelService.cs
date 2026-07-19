@@ -57,7 +57,7 @@ public class MemberLevelService
             GiftPoints = request.GiftPoints,
             Remark = request.Remark,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
         _db.MemberLevels.Add(level);
         await _db.SaveChangesAsync();
@@ -77,7 +77,7 @@ public class MemberLevelService
         if (request.GiftPoints.HasValue) level.GiftPoints = request.GiftPoints.Value;
         if (request.Remark != null) level.Remark = request.Remark;
         if (request.Status.HasValue) level.Status = request.Status.Value;
-        level.UpdateTime = DateTime.UtcNow;
+        level.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "更新成功");

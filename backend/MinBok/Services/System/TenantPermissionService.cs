@@ -51,7 +51,7 @@ public class TenantPermissionService
             Sort = request.Sort,
             Visible = request.Visible,
             Status = request.Status,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.TenantPermissions.Add(permission);
@@ -76,7 +76,7 @@ public class TenantPermissionService
         permission.Sort = request.Sort;
         permission.Visible = request.Visible;
         permission.Status = request.Status;
-        permission.UpdateTime = DateTime.UtcNow;
+        permission.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "更新成功");
@@ -145,7 +145,7 @@ public class TenantPermissionService
                 Sort = 0,
                 Visible = isFeature ? (byte)0 : (byte)0,
                 Status = 1,
-                CreateTime = DateTime.UtcNow
+                CreateTime = ChinaTime.Now
             });
         }
 

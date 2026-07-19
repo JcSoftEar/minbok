@@ -93,7 +93,7 @@ public class UserService
             Email = request.Email,
             Phone = request.Phone,
             Status = request.Status,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.Users.Add(user);
@@ -125,7 +125,7 @@ public class UserService
         user.Email = request.Email;
         user.Phone = request.Phone;
         user.Status = request.Status;
-        user.UpdateTime = DateTime.UtcNow;
+        user.UpdateTime = ChinaTime.Now;
 
         // Update roles
         _db.UserRoles.RemoveRange(user.UserRoles);
@@ -151,7 +151,7 @@ public class UserService
             return ApiResponse.Error("不可删除超级管理员", 400);
 
         user.IsDeleted = 1;
-        user.UpdateTime = DateTime.UtcNow;
+        user.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "删除成功");
@@ -164,7 +164,7 @@ public class UserService
             return ApiResponse.Error("用户不存在", 404);
 
         user.Password = BCrypt.Net.BCrypt.HashPassword("123456");
-        user.UpdateTime = DateTime.UtcNow;
+        user.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "密码已重置为 123456");
@@ -177,7 +177,7 @@ public class UserService
             return ApiResponse.Error("用户不存在", 404);
 
         user.Status = status;
-        user.UpdateTime = DateTime.UtcNow;
+        user.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, status == 1 ? "已启用" : "已禁用");
@@ -196,7 +196,7 @@ public class UserService
             return ApiResponse.Error("两次密码不一致", 400);
 
         user.Password = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
-        user.UpdateTime = DateTime.UtcNow;
+        user.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "密码修改成功");
@@ -211,7 +211,7 @@ public class UserService
         user.Nickname = request.Nickname;
         user.Email = request.Email;
         user.Phone = request.Phone;
-        user.UpdateTime = DateTime.UtcNow;
+        user.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "更新成功");

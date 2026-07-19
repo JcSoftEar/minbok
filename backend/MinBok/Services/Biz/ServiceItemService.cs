@@ -67,7 +67,7 @@ public class ServiceItemService
             Description = request.Description,
             ImageUrl = request.ImageUrl,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.ServiceItems.Add(item);
@@ -92,7 +92,7 @@ public class ServiceItemService
         item.Description = request.Description;
         item.ImageUrl = request.ImageUrl;
         item.Status = request.Status;
-        item.UpdateTime = DateTime.UtcNow;
+        item.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "编辑成功");

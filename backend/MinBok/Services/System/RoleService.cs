@@ -49,7 +49,7 @@ public class RoleService
             Name = request.Name,
             Code = request.Code,
             Description = request.Description,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.Roles.Add(role);
@@ -75,7 +75,7 @@ public class RoleService
 
         role.Name = request.Name;
         role.Description = request.Description;
-        role.UpdateTime = DateTime.UtcNow;
+        role.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "更新成功");

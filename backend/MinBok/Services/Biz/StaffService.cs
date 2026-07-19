@@ -76,7 +76,7 @@ public class StaffService
             Title = request.Title,
             Description = request.Description,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.Staff.Add(staff);
@@ -100,7 +100,7 @@ public class StaffService
         staff.Title = request.Title;
         staff.Description = request.Description;
         staff.Status = request.Status;
-        staff.UpdateTime = DateTime.UtcNow;
+        staff.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "编辑成功");

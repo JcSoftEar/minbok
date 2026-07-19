@@ -97,7 +97,7 @@ public class ReservationService
 
         if (tenant.MonthOrderLimit > 0)
         {
-            var now = DateTime.UtcNow;
+            var now = ChinaTime.Now;
             var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
             var monthEnd = monthStart.AddMonths(1);
             var monthOrderCount = await _db.Reservations
@@ -167,7 +167,7 @@ public class ReservationService
             TotalPrice = totalPrice,
             TotalDuration = totalDuration,
             Remark = request.Remark,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.Reservations.Add(reservation);
@@ -187,7 +187,7 @@ public class ReservationService
                 Price = serviceItem.Price,
                 Duration = serviceItem.Duration,
                 Status = 0, // Pending
-                CreateTime = DateTime.UtcNow
+                CreateTime = ChinaTime.Now
             });
         }
 
@@ -303,7 +303,7 @@ public class ReservationService
         }
 
         reservation.Status = 1; // Confirmed
-        reservation.ConfirmTime = DateTime.UtcNow;
+        reservation.ConfirmTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "已确认");
@@ -320,7 +320,7 @@ public class ReservationService
             return ApiResponse.Error("当前状态不允许操作", 400);
 
         reservation.Status = 2; // Arrived
-        reservation.ArriveTime = DateTime.UtcNow;
+        reservation.ArriveTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "已标记为已上门");
@@ -337,7 +337,7 @@ public class ReservationService
             return ApiResponse.Error("当前状态不允许操作", 400);
 
         reservation.Status = 3; // Completed
-        reservation.CompleteTime = DateTime.UtcNow;
+        reservation.CompleteTime = ChinaTime.Now;
 
         // Auto accumulate points and consume stats for linked member
         await _memberConsumptionService.OnReservationCompletedAsync(reservation, null, null);
@@ -360,7 +360,7 @@ public class ReservationService
         reservation.Status = 4; // Cancelled
         reservation.CancelReason = request.Reason;
         reservation.CancelBy = request.CancelBy;
-        reservation.CancelTime = DateTime.UtcNow;
+        reservation.CancelTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "已取消");

@@ -85,7 +85,7 @@ public class TenantStoreController : ControllerBase
             Address = request.Address,
             BusinessHours = request.BusinessHours,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.Stores.Add(store);
@@ -119,7 +119,7 @@ public class TenantStoreController : ControllerBase
             store.BusinessHours = request.BusinessHours;
         if (request.Status.HasValue)
             store.Status = request.Status.Value;
-        store.UpdateTime = DateTime.UtcNow;
+        store.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "更新成功");

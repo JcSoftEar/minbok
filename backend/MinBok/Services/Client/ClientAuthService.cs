@@ -51,7 +51,7 @@ public class ClientAuthService
         if (tenant == null || tenant.Status == 0)
             return ApiResponse.Error("租户不存在或已停用", 400);
 
-        if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < DateTime.Now)
+        if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < ChinaTime.Now)
             return ApiResponse.Error($"商家套餐已于 {tenant.PackageExpireTime.Value:yyyy-MM-dd} 到期", 410);
 
         var customer = await _db.Customers
@@ -64,15 +64,15 @@ public class ClientAuthService
                 TenantId = tenantId,
                 Name = $"用户{request.Phone[^4..]}",
                 Phone = request.Phone,
-                CreateTime = DateTime.UtcNow,
-                LastLoginTime = DateTime.UtcNow
+                CreateTime = ChinaTime.Now,
+                LastLoginTime = ChinaTime.Now
             };
             _db.Customers.Add(customer);
         }
         else
         {
-            customer.LastLoginTime = DateTime.UtcNow;
-            customer.UpdateTime = DateTime.UtcNow;
+            customer.LastLoginTime = ChinaTime.Now;
+            customer.UpdateTime = ChinaTime.Now;
         }
 
         await _db.SaveChangesAsync();
@@ -107,7 +107,7 @@ public class ClientAuthService
             customer.Avatar = request.Avatar;
         if (request.Gender.HasValue)
             customer.Gender = request.Gender.Value;
-        customer.UpdateTime = DateTime.UtcNow;
+        customer.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(ToInfo(customer), "修改成功");
@@ -143,7 +143,7 @@ public class ClientAuthService
             issuer: jwtSettings["Issuer"],
             audience: jwtSettings["Audience"],
             claims: claims,
-            expires: DateTime.UtcNow.AddDays(30),
+            expires: ChinaTime.Now.AddDays(30),
             signingCredentials: creds
         );
 

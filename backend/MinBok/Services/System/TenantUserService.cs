@@ -49,7 +49,7 @@ public class TenantUserService
             Phone = request.Phone,
             Email = request.Email,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.TenantUsers.Add(user);
@@ -68,7 +68,7 @@ public class TenantUserService
         user.Phone = request.Phone ?? user.Phone;
         user.Email = request.Email ?? user.Email;
         user.Status = request.Status;
-        user.UpdateTime = DateTime.UtcNow;
+        user.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "更新成功");
@@ -93,7 +93,7 @@ public class TenantUserService
 
         var newPassword = !string.IsNullOrWhiteSpace(password) ? password : "123456";
         user.Password = BCrypt.Net.BCrypt.HashPassword(newPassword);
-        user.UpdateTime = DateTime.UtcNow;
+        user.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, $"密码已重置为 {newPassword}");

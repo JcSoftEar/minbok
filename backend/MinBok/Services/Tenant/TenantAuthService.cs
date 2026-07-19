@@ -44,7 +44,7 @@ public class TenantAuthService
             return ApiResponse.Error("所属租户已被禁用", 400);
 
         // 套餐到期校验：PackageExpireTime 存储的是到期日本地日期（00:00），加 1 天宽限让到期日当天仍可使用
-        if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < DateTime.Now)
+        if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < ChinaTime.Now)
         {
             var phone = await _configService.GetConfigValue("support_phone");
             var wechat = await _configService.GetConfigValue("support_wechat");
@@ -178,7 +178,7 @@ public class TenantAuthService
         tenantUser.RealName = request.RealName;
         tenantUser.Phone = request.Phone;
         tenantUser.Email = request.Email;
-        tenantUser.UpdateTime = DateTime.UtcNow;
+        tenantUser.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "修改成功");
@@ -197,7 +197,7 @@ public class TenantAuthService
             return ApiResponse.Error("两次密码不一致", 400);
 
         tenantUser.Password = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
-        tenantUser.UpdateTime = DateTime.UtcNow;
+        tenantUser.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "密码修改成功");
@@ -221,7 +221,7 @@ public class TenantAuthService
             issuer: jwtSettings["Issuer"],
             audience: jwtSettings["Audience"],
             claims: claims,
-            expires: DateTime.UtcNow.AddHours(12),
+            expires: ChinaTime.Now.AddHours(12),
             signingCredentials: creds
         );
 

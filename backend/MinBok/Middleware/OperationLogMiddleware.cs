@@ -84,7 +84,7 @@ public class OperationLogMiddleware
                 IpAddress = context.Connection.RemoteIpAddress?.ToString(),
                 Status = (byte)(context.Response.StatusCode == 200 ? 1 : 0),
                 Duration = sw.ElapsedMilliseconds,
-                OperationTime = DateTime.UtcNow
+                OperationTime = ChinaTime.Now
             };
 
             try

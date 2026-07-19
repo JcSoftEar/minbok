@@ -56,7 +56,7 @@ public class PackagePermissionService
             {
                 PackageId = packageId,
                 PermissionCode = code,
-                CreateTime = DateTime.UtcNow
+                CreateTime = ChinaTime.Now
             });
         }
 

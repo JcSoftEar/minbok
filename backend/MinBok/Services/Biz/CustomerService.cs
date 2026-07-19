@@ -49,7 +49,7 @@ public class CustomerService
             Name = request.Name,
             Phone = request.Phone,
             Remark = request.Remark,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.Customers.Add(customer);
@@ -74,7 +74,7 @@ public class CustomerService
             customer.Phone = request.Phone;
         if (request.Remark != null)
             customer.Remark = request.Remark;
-        customer.UpdateTime = DateTime.UtcNow;
+        customer.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
 
@@ -86,7 +86,7 @@ public class CustomerService
             {
                 if (request.Name != null) member.Name = request.Name;
                 if (request.Phone != null) member.Phone = request.Phone;
-                member.UpdateTime = DateTime.UtcNow;
+                member.UpdateTime = ChinaTime.Now;
                 await _db.SaveChangesAsync();
             }
         }

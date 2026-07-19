@@ -434,6 +434,23 @@ namespace MinBok.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
+                name: "tenant_perm",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    PermissionCode = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_tenant_perm", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
                 name: "tenant_reservation",
                 columns: table => new
                 {
@@ -856,7 +873,7 @@ namespace MinBok.Migrations
             migrationBuilder.InsertData(
                 table: "sys_user",
                 columns: new[] { "Id", "CreateTime", "Email", "IsDeleted", "LockoutEndTime", "LoginFailCount", "Nickname", "Password", "Phone", "Status", "UpdateTime", "Username" },
-                values: new object[] { 1L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "admin@minbok.com", (byte)0, null, 0, "超级管理员", "$2a$11$ynQrxojLMc7CGd914jJLPuRD0.E5fHtqrD7W9qGDRleQ.FIRlHR0G", null, (byte)1, null, "admin" });
+                values: new object[] { 1L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "admin@minbok.com", (byte)0, null, 0, "超级管理员", "$2a$11$IOHtQZRi0dgUtUZCMFlayuWqzEqL/jupv8hnC.UaAn75YHuMtT0HG", null, (byte)1, null, "admin" });
 
             migrationBuilder.InsertData(
                 table: "sys_role_permission",
@@ -1048,6 +1065,12 @@ namespace MinBok.Migrations
                 columns: new[] { "TenantId", "ReservationId" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_tenant_perm_TenantId_PermissionCode",
+                table: "tenant_perm",
+                columns: new[] { "TenantId", "PermissionCode" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_tenant_reservation_TenantId_AppointmentDate",
                 table: "tenant_reservation",
                 columns: new[] { "TenantId", "AppointmentDate" });
@@ -1160,6 +1183,9 @@ namespace MinBok.Migrations
 
             migrationBuilder.DropTable(
                 name: "tenant_member_transaction");
+
+            migrationBuilder.DropTable(
+                name: "tenant_perm");
 
             migrationBuilder.DropTable(
                 name: "tenant_reservation");

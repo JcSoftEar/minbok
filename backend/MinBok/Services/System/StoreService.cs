@@ -59,7 +59,7 @@ public class StoreService
             Address = request.Address,
             BusinessHours = request.BusinessHours,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.Stores.Add(store);
@@ -80,7 +80,7 @@ public class StoreService
         store.Address = request.Address ?? store.Address;
         store.BusinessHours = request.BusinessHours ?? store.BusinessHours;
         store.Status = request.Status;
-        store.UpdateTime = DateTime.UtcNow;
+        store.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "更新成功");

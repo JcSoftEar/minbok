@@ -78,7 +78,7 @@ public class TenantUserTenantController : ControllerBase
             Email = request.Email,
             RoleId = request.RoleId,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.TenantUsers.Add(user);
@@ -107,7 +107,7 @@ public class TenantUserTenantController : ControllerBase
         if (request.RoleId.HasValue)
             user.RoleId = request.RoleId;
         user.Status = request.Status;
-        user.UpdateTime = DateTime.UtcNow;
+        user.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "编辑成功");
@@ -125,7 +125,7 @@ public class TenantUserTenantController : ControllerBase
             return ApiResponse.Error("不能重置管理员密码", 400);
 
         user.Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
-        user.UpdateTime = DateTime.UtcNow;
+        user.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "密码重置成功");

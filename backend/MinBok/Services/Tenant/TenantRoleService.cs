@@ -59,7 +59,7 @@ public class TenantRoleService
             Name = request.Name,
             Description = request.Description,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.TenantRoles.Add(role);
@@ -82,7 +82,7 @@ public class TenantRoleService
             role.Name = request.Name;
         role.Description = request.Description ?? role.Description;
         role.Status = request.Status;
-        role.UpdateTime = DateTime.UtcNow;
+        role.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "编辑成功");

@@ -28,7 +28,7 @@ public class AuthService
         var lockoutKey = $"login_{request.Username}";
         if (LoginAttempts.TryGetValue(lockoutKey, out var attempt) && attempt.IsLocked())
         {
-            var remaining = (attempt.LockoutEnd - DateTime.UtcNow)?.Minutes ?? 0;
+            var remaining = (attempt.LockoutEnd - ChinaTime.Now)?.Minutes ?? 0;
             return ApiResponse.Error($"账户已锁定，请 {remaining} 分钟后重试", 400);
         }
 
@@ -43,15 +43,15 @@ public class AuthService
             if (LoginAttempts.TryGetValue(lockoutKey, out var existing))
             {
                 existing.Count++;
-                existing.LastAttempt = DateTime.UtcNow;
+                existing.LastAttempt = ChinaTime.Now;
                 if (existing.Count >= 5)
                 {
-                    existing.LockoutEnd = DateTime.UtcNow.AddMinutes(15);
+                    existing.LockoutEnd = ChinaTime.Now.AddMinutes(15);
                 }
             }
             else
             {
-                LoginAttempts[lockoutKey] = new LoginAttempt { Count = 1, LastAttempt = DateTime.UtcNow };
+                LoginAttempts[lockoutKey] = new LoginAttempt { Count = 1, LastAttempt = ChinaTime.Now };
             }
 
             // Log failed login as exception log for security auditing
@@ -66,7 +66,7 @@ public class AuthService
                     RequestParams = $"{{\"username\":\"{request.Username}\"}}",
                     IpAddress = null, // Will be set from HttpContext where available
                     Operator = request.Username,
-                    OccurTime = DateTime.UtcNow
+                    OccurTime = ChinaTime.Now
                 });
                 await _db.SaveChangesAsync();
             }
@@ -239,7 +239,7 @@ public class AuthService
             issuer: jwtSettings["Issuer"],
             audience: jwtSettings["Audience"],
             claims: claims,
-            expires: DateTime.UtcNow.AddHours(2),
+            expires: ChinaTime.Now.AddHours(2),
             signingCredentials: creds
         );
 
@@ -252,6 +252,6 @@ public class AuthService
         public DateTime LastAttempt { get; set; }
         public DateTime? LockoutEnd { get; set; }
 
-        public bool IsLocked() => LockoutEnd.HasValue && LockoutEnd > DateTime.UtcNow;
+        public bool IsLocked() => LockoutEnd.HasValue && LockoutEnd > ChinaTime.Now;
     }
 }

@@ -63,7 +63,7 @@ public class TenantService
             ContactPhone = request.ContactPhone,
             IndustryType = request.IndustryType,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         if (request.PackageId.HasValue)
@@ -91,7 +91,7 @@ public class TenantService
             Phone = request.ContactPhone,
             Email = request.Email,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.TenantUsers.Add(adminUser);
@@ -105,7 +105,7 @@ public class TenantService
             Description = "系统默认角色，拥有套餐内全部权限",
             Status = 1,
             IsSystem = true,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
         _db.TenantRoles.Add(managerRole);
 
@@ -116,7 +116,7 @@ public class TenantService
             Description = "系统默认角色，无默认权限",
             Status = 1,
             IsSystem = true,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
         _db.TenantRoles.Add(staffRole);
         await _db.SaveChangesAsync();
@@ -166,7 +166,7 @@ public class TenantService
         if (request.SmsBalance.HasValue)
             tenant.SmsBalance = request.SmsBalance.Value;
 
-        tenant.UpdateTime = DateTime.UtcNow;
+        tenant.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "编辑成功");

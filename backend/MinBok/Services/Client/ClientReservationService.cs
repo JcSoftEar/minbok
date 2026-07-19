@@ -150,12 +150,12 @@ public class ClientReservationService
         if (tenant == null)
             return ApiResponse.Error("商家不存在", 400);
 
-        if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < DateTime.Now)
+        if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < ChinaTime.Now)
             return ApiResponse.Error($"商家套餐已于 {tenant.PackageExpireTime.Value:yyyy-MM-dd} 到期", 410);
 
         if (tenant.MonthOrderLimit > 0)
         {
-            var now = DateTime.UtcNow;
+            var now = ChinaTime.Now;
             var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
             var monthEnd = monthStart.AddMonths(1);
             var monthOrderCount = await _db.Reservations
@@ -207,7 +207,7 @@ public class ClientReservationService
             TotalPrice = totalPrice,
             TotalDuration = totalDuration,
             Remark = request.Remark,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.Reservations.Add(reservation);
@@ -226,7 +226,7 @@ public class ClientReservationService
                 Price = serviceItem.Price,
                 Duration = serviceItem.Duration,
                 Status = 0,
-                CreateTime = DateTime.UtcNow
+                CreateTime = ChinaTime.Now
             });
         }
 
@@ -251,7 +251,7 @@ public class ClientReservationService
         reservation.Status = 4;
         reservation.CancelReason = request.Reason;
         reservation.CancelBy = "customer";
-        reservation.CancelTime = DateTime.UtcNow;
+        reservation.CancelTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "已取消");

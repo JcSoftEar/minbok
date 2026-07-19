@@ -40,7 +40,7 @@ public class PackageService
         if (updates.TryGetValue("description", out var desc) && desc.ValueKind == JsonValueKind.String)
             pkg.Description = desc.GetString();
 
-        pkg.UpdateTime = DateTime.UtcNow;
+        pkg.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "保存成功");
     }

@@ -54,7 +54,7 @@ public class ExceptionMiddleware
                 RequestParams = requestBody.Length > 2000 ? requestBody[..2000] : requestBody,
                 IpAddress = context.Connection.RemoteIpAddress?.ToString(),
                 Operator = username,
-                OccurTime = DateTime.UtcNow
+                OccurTime = ChinaTime.Now
             };
 
             try

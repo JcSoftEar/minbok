@@ -57,7 +57,7 @@ public class StoreResourceService
             Price = request.Price,
             Duration = request.Duration,
             Status = 1,
-            CreateTime = DateTime.UtcNow
+            CreateTime = ChinaTime.Now
         };
 
         _db.StoreServiceItems.Add(item);
@@ -76,7 +76,7 @@ public class StoreResourceService
         item.Price = request.Price;
         item.Duration = request.Duration;
         item.Status = request.Status;
-        item.UpdateTime = DateTime.UtcNow;
+        item.UpdateTime = ChinaTime.Now;
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "编辑成功");
