@@ -12,8 +12,8 @@ using MinBok.Data;
 namespace MinBok.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260718000324_AddReservationModels")]
-    partial class AddReservationModels
+    [Migration("20260719123600_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,74 @@ namespace MinBok.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
+
+            modelBuilder.Entity("MinBok.Models.Card", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<string>("CardNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<byte>("CardType")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal>("Discount")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<DateTime?>("ExpireTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal?>("InitialBalance")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<int?>("InitialCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastUseTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("MemberId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("RemainCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "CardNo")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "MemberId");
+
+                    b.HasIndex("TenantId", "Status");
+
+                    b.ToTable("tenant_card");
+                });
 
             modelBuilder.Entity("MinBok.Models.Config", b =>
                 {
@@ -101,13 +169,27 @@ namespace MinBok.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("Avatar")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
                     b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<byte?>("Gender")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<DateTime?>("LastLoginTime")
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
+
+                    b.Property<string>("OpenId")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
 
                     b.Property<string>("Phone")
                         .IsRequired()
@@ -128,7 +210,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Phone");
 
-                    b.ToTable("sys_customer");
+                    b.ToTable("tenant_customer");
                 });
 
             modelBuilder.Entity("MinBok.Models.ExceptionLog", b =>
@@ -174,6 +256,195 @@ namespace MinBok.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("sys_exception_log");
+                });
+
+            modelBuilder.Entity("MinBok.Models.Member", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Avatar")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long?>("CustomerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte?>("Gender")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<DateTime?>("LastConsumeTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<long>("Points")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("TotalConsume")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<long>("TotalPoints")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("TotalRecharge")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "CustomerId");
+
+                    b.HasIndex("TenantId", "Level");
+
+                    b.HasIndex("TenantId", "Phone");
+
+                    b.ToTable("tenant_member");
+                });
+
+            modelBuilder.Entity("MinBok.Models.MemberLevel", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal>("Discount")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<long>("GiftPoints")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MinPoints")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("Sort")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "Sort");
+
+                    b.HasIndex("TenantId", "Status");
+
+                    b.ToTable("tenant_member_level");
+                });
+
+            modelBuilder.Entity("MinBok.Models.MemberTransaction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<decimal>("BalanceAfter")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<decimal>("BalanceBefore")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<long?>("CardId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("CountAfter")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CountBefore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("MemberId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("OperatorId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("OperatorName")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long>("Points")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<long?>("ReservationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "ReservationId");
+
+                    b.HasIndex("TenantId", "CardId", "CreateTime");
+
+                    b.HasIndex("TenantId", "MemberId", "CreateTime");
+
+                    b.ToTable("tenant_member_transaction");
                 });
 
             modelBuilder.Entity("MinBok.Models.OperationLog", b =>
@@ -340,6 +611,33 @@ namespace MinBok.Migrations
                             Name = "企业版",
                             Price = 599m
                         });
+                });
+
+            modelBuilder.Entity("MinBok.Models.PackagePermission", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("PackageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("PermissionCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PackageId", "PermissionCode")
+                        .IsUnique();
+
+                    b.ToTable("biz_package_permission");
                 });
 
             modelBuilder.Entity("MinBok.Models.Permission", b =>
@@ -945,6 +1243,86 @@ namespace MinBok.Migrations
                             Sort = 7,
                             Type = (byte)0,
                             Visible = (byte)1
+                        },
+                        new
+                        {
+                            Id = 47L,
+                            Code = "system:tenant-permission",
+                            Component = "system/tenant-permission/index",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Icon = "Lock",
+                            Name = "租户权限目录",
+                            ParentId = 1L,
+                            Path = "/system/tenant-permissions",
+                            Sort = 10,
+                            Type = (byte)0,
+                            Visible = (byte)1
+                        },
+                        new
+                        {
+                            Id = 48L,
+                            Code = "system:tenant-permission:query",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "查询租户权限",
+                            ParentId = 47L,
+                            Sort = 0,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 49L,
+                            Code = "system:tenant-permission:add",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "新增租户权限",
+                            ParentId = 47L,
+                            Sort = 1,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 50L,
+                            Code = "system:tenant-permission:edit",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "编辑租户权限",
+                            ParentId = 47L,
+                            Sort = 2,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 51L,
+                            Code = "system:tenant-permission:delete",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "删除租户权限",
+                            ParentId = 47L,
+                            Sort = 3,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 52L,
+                            Code = "system:tenant-permission:sync",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "同步租户权限",
+                            ParentId = 47L,
+                            Sort = 4,
+                            Type = (byte)1,
+                            Visible = (byte)0
+                        },
+                        new
+                        {
+                            Id = 53L,
+                            Code = "system:package:permission",
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "查询套餐权限",
+                            ParentId = 33L,
+                            Sort = 2,
+                            Type = (byte)1,
+                            Visible = (byte)0
                         });
                 });
 
@@ -1023,7 +1401,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("sys_reservation");
+                    b.ToTable("tenant_reservation");
                 });
 
             modelBuilder.Entity("MinBok.Models.ReservationItem", b =>
@@ -1075,7 +1453,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "StaffId", "StartTime");
 
-                    b.ToTable("sys_reservation_item");
+                    b.ToTable("tenant_reservation_item");
                 });
 
             modelBuilder.Entity("MinBok.Models.Role", b =>
@@ -1423,6 +1801,48 @@ namespace MinBok.Migrations
                             Id = 46L,
                             PermissionId = 46L,
                             RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 47L,
+                            PermissionId = 47L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 48L,
+                            PermissionId = 48L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 49L,
+                            PermissionId = 49L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 50L,
+                            PermissionId = 50L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 51L,
+                            PermissionId = 51L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 52L,
+                            PermissionId = 52L,
+                            RoleId = 1L
+                        },
+                        new
+                        {
+                            Id = 53L,
+                            PermissionId = 53L,
+                            RoleId = 1L
                         });
                 });
 
@@ -1459,7 +1879,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("sys_service_category");
+                    b.ToTable("tenant_service_category");
                 });
 
             modelBuilder.Entity("MinBok.Models.ServiceItem", b =>
@@ -1512,7 +1932,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("sys_service_item");
+                    b.ToTable("tenant_service_item");
                 });
 
             modelBuilder.Entity("MinBok.Models.Staff", b =>
@@ -1564,7 +1984,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("sys_staff");
+                    b.ToTable("tenant_staff");
                 });
 
             modelBuilder.Entity("MinBok.Models.StaffSchedule", b =>
@@ -1616,7 +2036,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "StaffId", "DateType", "DayOfWeek");
 
-                    b.ToTable("sys_staff_schedule");
+                    b.ToTable("tenant_staff_schedule");
                 });
 
             modelBuilder.Entity("MinBok.Models.Store", b =>
@@ -1667,7 +2087,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "StoreName")
                         .IsUnique();
 
-                    b.ToTable("sys_store");
+                    b.ToTable("tenant_store");
                 });
 
             modelBuilder.Entity("MinBok.Models.StoreServiceItem", b =>
@@ -1707,7 +2127,7 @@ namespace MinBok.Migrations
                     b.HasIndex("StoreId", "ServiceItemId")
                         .IsUnique();
 
-                    b.ToTable("sys_store_service");
+                    b.ToTable("tenant_store_service_item");
                 });
 
             modelBuilder.Entity("MinBok.Models.Tenant", b =>
@@ -1730,24 +2150,6 @@ namespace MinBok.Migrations
 
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("datetime(6)");
-
-                    b.Property<bool>("HasCard")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<bool>("HasMarketing")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<bool>("HasMember")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<bool>("HasMultiStore")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<bool>("HasReport")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<bool>("HasSchedule")
-                        .HasColumnType("tinyint(1)");
 
                     b.Property<byte>("IndustryType")
                         .HasColumnType("tinyint unsigned");
@@ -1794,7 +2196,73 @@ namespace MinBok.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("sys_tenant_info");
+                    b.ToTable("biz_tenant");
+                });
+
+            modelBuilder.Entity("MinBok.Models.TenantPermission", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long>("ParentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("Sort")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<byte>("Visible")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("biz_tenant_permission");
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantRole", b =>
@@ -1811,6 +2279,9 @@ namespace MinBok.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -1831,7 +2302,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("sys_tenant_role");
+                    b.ToTable("tenant_role");
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantRolePermission", b =>
@@ -1850,12 +2321,15 @@ namespace MinBok.Migrations
                     b.Property<long>("RoleId")
                         .HasColumnType("bigint");
 
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
                     b.HasIndex("RoleId", "PermissionCode")
                         .IsUnique();
 
-                    b.ToTable("sys_tenant_role_permission");
+                    b.ToTable("tenant_role_permission");
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantUser", b =>
@@ -1909,7 +2383,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Username")
                         .IsUnique();
 
-                    b.ToTable("sys_tenant_user");
+                    b.ToTable("tenant_user");
                 });
 
             modelBuilder.Entity("MinBok.Models.User", b =>
@@ -1977,7 +2451,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$v0c/o/qSu8K7kGmkC0DHU.PVmq0OS/C1cLe92H1ezMAA/zYeMfbxS",
+                            Password = "$2a$11$ynQrxojLMc7CGd914jJLPuRD0.E5fHtqrD7W9qGDRleQ.FIRlHR0G",
                             Status = (byte)1,
                             Username = "admin"
                         });
