@@ -80,6 +80,7 @@
           <template #default="{ row }">
             <el-button v-permission="'system:tenant:edit'" type="primary" link size="small" @click="openEdit(row)">编辑</el-button>
             <el-button v-permission="'system:tenant:edit'" type="success" link size="small" @click="openPackageEdit(row)">套餐</el-button>
+	            <el-button v-permission="'system:tenant:edit'" type="warning" link size="small" @click="openPermDialog(row)">权限</el-button>
             <el-button v-permission="'system:tenant:delete'" type="danger" link size="small" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
@@ -99,103 +100,46 @@
     <!-- Tenant Form Dialog -->
     <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑租户' : '新增租户'" width="620px" :close-on-click-modal="false">
       <el-form ref="formRef" :model="form" :rules="formRules" label-width="100px">
-        <el-tabs v-model="activeTab">
-          <el-tab-pane label="基本信息" name="basic">
-            <el-form-item v-if="isEdit" label="租户ID">
-              <div style="display: inline-flex; align-items: center; gap: 8px;">
-                <span style="font-family: monospace; color: #606266;">{{ editId }}</span>
-                <el-icon class="copy-icon" @click="copyId(editId)"><CopyDocument /></el-icon>
-              </div>
-            </el-form-item>
-            <el-form-item label="租户名称" prop="tenantName">
-              <el-input v-model="form.tenantName" placeholder="租户名称" />
-            </el-form-item>
-            <el-form-item label="租户编码" prop="tenantCode">
-              <el-input v-model="form.tenantCode" placeholder="留空自动生成（5位数字）" maxlength="10" />
-              <template #tip><span style="color: #999; font-size: 12px;">留空自动生成 00001、00002…</span></template>
-            </el-form-item>
-            <el-form-item label="联系人" prop="contactName">
-              <el-input v-model="form.contactName" placeholder="联系人" />
-            </el-form-item>
-            <el-form-item label="联系电话" prop="contactPhone">
-              <el-input v-model="form.contactPhone" placeholder="联系电话" />
-            </el-form-item>
-            <el-form-item label="邮箱" prop="email">
-              <el-input v-model="form.email" placeholder="邮箱" />
-            </el-form-item>
-            <el-form-item label="套餐">
-              <el-select v-model="form.packageId" placeholder="请选择套餐" style="width: 100%">
-                <el-option :value="0" label="免费版" />
-                <el-option :value="1" label="基础版 - 99元/年" />
-                <el-option :value="2" label="标准版 - 199元/年" />
-                <el-option :value="3" label="商务版 - 399元/年" />
-                <el-option :value="4" label="企业版 - 599元/年" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="到期时间">
-              <el-date-picker v-model="form.packageExpireTime" type="date" placeholder="选择到期时间" style="width: 100%" value-format="YYYY-MM-DD" />
-            </el-form-item>
-            <el-form-item label="状态" prop="status">
-              <el-radio-group v-model="form.status">
-                <el-radio :value="1">启用</el-radio>
-                <el-radio :value="0">禁用</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-tab-pane>
-
-          <el-tab-pane label="功能配置" name="feature">
-            <p style="color: #999; font-size: 12px; margin: 0 0 16px;">从套餐复制，可针对本租户独立调整</p>
-
-            <el-form-item label="员工上限">
-              <el-input-number v-model="form.staffLimit" :min="0" :max="99999" controls-position="right" />
-              <span style="color: #999; font-size: 12px; margin-left: 8px">0 表示不限</span>
-            </el-form-item>
-
-            <el-form-item label="门店上限">
-              <el-input-number v-model="form.storeLimit" :min="1" :max="999" controls-position="right" />
-            </el-form-item>
-
-            <el-form-item label="月订单上限">
-              <el-input-number v-model="form.monthOrderLimit" :min="0" :max="999999" controls-position="right" />
-              <span style="color: #999; font-size: 12px; margin-left: 8px">0 表示不限</span>
-            </el-form-item>
-
-            <el-form-item label="短信余额">
-              <el-input-number v-model="form.smsBalance" :min="0" :max="999999" controls-position="right" />
-            </el-form-item>
-
-            <el-form-item label="权限配置">
-              <div class="permission-wrapper">
-                <div class="permission-toolbar">
-                  <el-checkbox v-model="permissionExpandAll" @change="handleExpandAll">展开/折叠全部</el-checkbox>
-                </div>
-                <div style="max-height: 400px; overflow-y: auto;">
-                  <el-tree
-                    v-if="permissionTree.length"
-                    ref="permTreeRef"
-                    :data="permissionTree"
-                    node-key="id"
-                    show-checkbox
-                    :default-expand-all="permissionExpandAll"
-                    :props="{ children: 'children', label: 'name' }"
-                    v-loading="permLoading"
-                  >
-                    <template #default="{ data }">
-                      <span class="perm-node">
-                        <span>{{ data.name }}</span>
-                        <el-tag v-if="data.type === 0" type="info" size="small" style="margin-left: 8px">菜单</el-tag>
-                        <el-tag v-else-if="data.type === 1" type="success" size="small" style="margin-left: 8px">按钮</el-tag>
-                        <el-tag v-else-if="data.type === 2" type="warning" size="small" style="margin-left: 8px">功能</el-tag>
-                        <span class="perm-code">{{ data.code }}</span>
-                      </span>
-                    </template>
-                  </el-tree>
-                  <el-empty v-else description="暂无权限数据" :image-size="80" style="padding: 40px 0;" />
-                </div>
-              </div>
-            </el-form-item>
-          </el-tab-pane>
-        </el-tabs>
+        <el-form-item v-if="isEdit" label="租户ID">
+          <div style="display: inline-flex; align-items: center; gap: 8px;">
+            <span style="font-family: monospace; color: #606266;">{{ editId }}</span>
+            <el-icon class="copy-icon" @click="copyId(editId)"><CopyDocument /></el-icon>
+          </div>
+        </el-form-item>
+        <el-form-item label="租户名称" prop="tenantName">
+          <el-input v-model="form.tenantName" placeholder="租户名称" />
+        </el-form-item>
+        <el-form-item label="租户编码" prop="tenantCode">
+          <el-input v-model="form.tenantCode" placeholder="留空自动生成（5位数字）" maxlength="10" />
+          <template #tip><span style="color: #999; font-size: 12px;">留空自动生成 00001、00002…</span></template>
+        </el-form-item>
+        <el-form-item label="联系人" prop="contactName">
+          <el-input v-model="form.contactName" placeholder="联系人" />
+        </el-form-item>
+        <el-form-item label="联系电话" prop="contactPhone">
+          <el-input v-model="form.contactPhone" placeholder="联系电话" />
+        </el-form-item>
+        <el-form-item label="邮箱" prop="email">
+          <el-input v-model="form.email" placeholder="邮箱" />
+        </el-form-item>
+        <el-form-item label="套餐">
+          <el-select v-model="form.packageId" placeholder="请选择套餐" style="width: 100%">
+            <el-option :value="0" label="免费版" />
+            <el-option :value="1" label="基础版 - 99元/年" />
+            <el-option :value="2" label="标准版 - 199元/年" />
+            <el-option :value="3" label="商务版 - 399元/年" />
+            <el-option :value="4" label="企业版 - 599元/年" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="到期时间">
+          <el-date-picker v-model="form.packageExpireTime" type="date" placeholder="选择到期时间" style="width: 100%" value-format="YYYY-MM-DD" />
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-radio-group v-model="form.status">
+            <el-radio :value="1">启用</el-radio>
+            <el-radio :value="0">禁用</el-radio>
+          </el-radio-group>
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -245,6 +189,43 @@
         <el-button type="primary" @click="credentialDialogVisible = false">我已保存，关闭</el-button>
       </template>
     </el-dialog>
+
+    <!-- Tenant Permission Dialog -->
+    <el-dialog v-model="permDialogVisible" title="租户权限配置" width="550px" :close-on-click-modal="false">
+      <div class="permission-wrapper">
+        <p style="color: #999; font-size: 12px; margin: 0 0 16px;">从套餐复制，可针对本租户独立调整</p>
+        <div class="permission-toolbar" style="margin-bottom: 12px;">
+          <el-checkbox v-model="permissionExpandAll" @change="handleExpandAll">展开/折叠全部</el-checkbox>
+        </div>
+        <div style="max-height: 450px; overflow-y: auto;">
+          <el-tree
+            v-if="permissionTree.length"
+            ref="permTreeRef"
+            :data="permissionTree"
+            node-key="id"
+            show-checkbox
+            :default-expand-all="permissionExpandAll"
+            :props="{ children: 'children', label: 'name' }"
+            v-loading="permLoading"
+          >
+            <template #default="{ data }">
+              <span class="perm-node">
+                <span>{{ data.name }}</span>
+                <el-tag v-if="data.type === 0" type="info" size="small" style="margin-left: 8px">菜单</el-tag>
+                <el-tag v-else-if="data.type === 1" type="success" size="small" style="margin-left: 8px">按钮</el-tag>
+                <el-tag v-else-if="data.type === 2" type="warning" size="small" style="margin-left: 8px">功能</el-tag>
+                <span class="perm-code">{{ data.code }}</span>
+              </span>
+            </template>
+          </el-tree>
+          <el-empty v-else description="暂无权限数据" :image-size="80" style="padding: 40px 0;" />
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="permDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="permSubmitLoading" @click="handlePermSubmit">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -271,7 +252,6 @@ const dialogVisible = ref(false)
 const isEdit = ref(false)
 const submitLoading = ref(false)
 const formRef = ref(null)
-const activeTab = ref('basic')
 const form = reactive({
   tenantName: '',
   tenantCode: '',
@@ -299,11 +279,6 @@ const formRules = {
   contactName: [{ required: true, message: '请输入联系人', trigger: 'blur' }]
 }
 
-const permTreeRef = ref(null)
-const permissionTree = ref([])
-const permLoading = ref(false)
-const permissionExpandAll = ref(true)
-
 const pkgDialogVisible = ref(false)
 const pkgLoading = ref(false)
 const pkgForm = reactive({
@@ -319,6 +294,15 @@ const credentials = reactive({
   username: '',
   password: ''
 })
+
+// Permission dialog state
+const permDialogVisible = ref(false)
+const permSubmitLoading = ref(false)
+const permEditTenantId = ref('')
+const permTreeRef = ref(null)
+const permissionTree = ref([])
+const permLoading = ref(false)
+const permissionExpandAll = ref(true)
 
 async function copyCredentials() {
   const text = `租户编码：${credentials.tenantCode}\n管理员账号：${credentials.username}\n管理员密码：${credentials.password}`
@@ -387,7 +371,6 @@ function openCreate() {
   form.hasMarketing = false
   form.hasReport = true
   form.hasMultiStore = false
-  activeTab.value = 'basic'
   dialogVisible.value = true
 }
 
@@ -412,10 +395,7 @@ async function openEdit(row) {
   form.hasMarketing = !!row.hasMarketing
   form.hasReport = !!row.hasReport
   form.hasMultiStore = !!row.hasMultiStore
-  activeTab.value = 'basic'
-  permissionTree.value = []
   dialogVisible.value = true
-  await loadTenantPermissions(row.id)
 }
 
 function formatDateToYYYYMMDD(dateStr) {
@@ -469,6 +449,28 @@ function handleExpandAll(val) {
   walk(permissionTree.value)
 }
 
+async function openPermDialog(row) {
+  permEditTenantId.value = row.id
+  permissionTree.value = []
+  permDialogVisible.value = true
+  await loadTenantPermissions(row.id)
+}
+
+async function handlePermSubmit() {
+  permSubmitLoading.value = true
+  try {
+    const checkedNodes = permTreeRef.value?.getCheckedNodes() || []
+    const halfChecked = permTreeRef.value?.getHalfCheckedNodes() || []
+    const allChecked = [...checkedNodes, ...halfChecked]
+    const codes = allChecked.map(n => n.code).filter(Boolean)
+    await setTenantPermissions(permEditTenantId.value, codes)
+    ElMessage.success('权限配置成功')
+    permDialogVisible.value = false
+  } finally {
+    permSubmitLoading.value = false
+  }
+}
+
 async function handleSubmit() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
@@ -497,12 +499,6 @@ async function handleSubmit() {
       }
       if (!body.tenantCode) delete body.tenantCode
       await updateTenant(editId.value, body)
-
-      const checkedNodes = permTreeRef.value?.getCheckedNodes() || []
-      const halfChecked = permTreeRef.value?.getHalfCheckedNodes() || []
-      const allChecked = [...checkedNodes, ...halfChecked]
-      const codes = allChecked.map(n => n.code).filter(Boolean)
-      await setTenantPermissions(editId.value, codes)
 
       ElMessage.success('编辑成功')
       dialogVisible.value = false
