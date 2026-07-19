@@ -144,6 +144,11 @@ builder.Services.AddScoped<ClientBizService>();
 builder.Services.AddScoped<ClientReservationService>();
 builder.Services.AddScoped<TenantPermissionService>();
 builder.Services.AddScoped<PackagePermissionService>();
+builder.Services.AddScoped<MemberLevelService>();
+builder.Services.AddScoped<MemberTransactionService>();
+builder.Services.AddScoped<MemberService>();
+builder.Services.AddScoped<CardService>();
+builder.Services.AddScoped<MemberConsumptionService>();
 
 // Infrastructure
 builder.Services.AddSingleton(new SnowflakeIdGenerator(workerId: 1));

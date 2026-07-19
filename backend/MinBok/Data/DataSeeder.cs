@@ -36,6 +36,7 @@ public class DataSeeder
         await EnsureRolePermissionsAsync();
         await EnsureTenantPermissionCatalogAsync();
         await EnsureDefaultTenantRolesAsync();
+        await EnsureDefaultMemberLevelsAsync();
     }
 
     private async Task SeedPermissionsAsync()
@@ -187,6 +188,31 @@ public class DataSeeder
                 });
                 await _db.SaveChangesAsync();
             }
+        }
+    }
+
+    /// <summary>
+    /// 为每个租户补种 4 档默认会员等级（仅当该租户无 level 记录时）。
+    /// </summary>
+    private async Task EnsureDefaultMemberLevelsAsync()
+    {
+        var allTenants = await _db.Tenants.ToListAsync();
+
+        foreach (var tenant in allTenants)
+        {
+            var hasLevel = await _db.MemberLevels.AnyAsync(l => l.TenantId == tenant.Id);
+            if (hasLevel) continue;
+
+            var defaults = new[]
+            {
+                new MemberLevel { TenantId = tenant.Id, Name = "普通", Sort = 1, MinPoints = 0, Discount = 1.00m, GiftPoints = 0, Status = 1, CreateTime = DateTime.UtcNow },
+                new MemberLevel { TenantId = tenant.Id, Name = "银卡", Sort = 2, MinPoints = 1000, Discount = 0.95m, GiftPoints = 50, Status = 1, CreateTime = DateTime.UtcNow },
+                new MemberLevel { TenantId = tenant.Id, Name = "金卡", Sort = 3, MinPoints = 5000, Discount = 0.90m, GiftPoints = 200, Status = 1, CreateTime = DateTime.UtcNow },
+                new MemberLevel { TenantId = tenant.Id, Name = "钻石", Sort = 4, MinPoints = 20000, Discount = 0.85m, GiftPoints = 500, Status = 1, CreateTime = DateTime.UtcNow }
+            };
+
+            _db.MemberLevels.AddRange(defaults);
+            await _db.SaveChangesAsync();
         }
     }
 

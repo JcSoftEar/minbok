@@ -65,6 +65,9 @@ public class CustomerService
         if (customer == null)
             return ApiResponse.Error("客户不存在", 404);
 
+        var nameChanged = request.Name != null && request.Name != customer.Name;
+        var phoneChanged = request.Phone != null && request.Phone != customer.Phone;
+
         if (request.Name != null)
             customer.Name = request.Name;
         if (request.Phone != null)
@@ -74,6 +77,20 @@ public class CustomerService
         customer.UpdateTime = DateTime.UtcNow;
 
         await _db.SaveChangesAsync();
+
+        // Sync to Member if linked
+        if (nameChanged || phoneChanged)
+        {
+            var member = await _db.Members.FirstOrDefaultAsync(m => m.CustomerId == id && m.TenantId == tenantId);
+            if (member != null)
+            {
+                if (request.Name != null) member.Name = request.Name;
+                if (request.Phone != null) member.Phone = request.Phone;
+                member.UpdateTime = DateTime.UtcNow;
+                await _db.SaveChangesAsync();
+            }
+        }
+
         return ApiResponse.Success(null, "更新成功");
     }
 

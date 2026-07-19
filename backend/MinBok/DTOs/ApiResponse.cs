@@ -661,3 +661,146 @@ public class UpdatePackagePermissionsRequest
 {
     public List<string> PermissionCodes { get; set; } = new();
 }
+
+// ===== Member =====
+
+public class MemberQuery : PagedRequest
+{
+    public string? Name { get; set; }
+    public string? Phone { get; set; }
+    public int? Level { get; set; }
+}
+
+public class CreateMemberRequest
+{
+    public long? CustomerId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string? Avatar { get; set; }
+    public byte? Gender { get; set; }
+    public int Level { get; set; } = 1;
+    public long Points { get; set; }
+    public string? Remark { get; set; }
+}
+
+public class UpdateMemberRequest
+{
+    public string? Name { get; set; }
+    public string? Phone { get; set; }
+    public string? Avatar { get; set; }
+    public byte? Gender { get; set; }
+    public string? Remark { get; set; }
+    public byte? Status { get; set; }
+}
+
+public class ConvertMemberRequest
+{
+    public long CustomerId { get; set; }
+    public int Level { get; set; } = 1;
+    public string? Remark { get; set; }
+}
+
+public class AdjustPointsRequest
+{
+    public long Delta { get; set; }
+    public string? Remark { get; set; }
+}
+
+public class AdjustLevelRequest
+{
+    public int Level { get; set; }
+    public string? Remark { get; set; }
+}
+
+// ===== Card =====
+
+public class CardQuery : PagedRequest
+{
+    public long? MemberId { get; set; }
+    public string? CardNo { get; set; }
+    public byte? CardType { get; set; }
+    public byte? Status { get; set; }
+}
+
+public class CreateCardRequest
+{
+    public long MemberId { get; set; }
+    public string CardNo { get; set; } = string.Empty;
+    public byte CardType { get; set; }
+    public decimal Balance { get; set; }
+    public int RemainCount { get; set; }
+    public decimal Discount { get; set; } = 1.00m;
+    public DateTime? ExpireTime { get; set; }
+    public long GiftPoints { get; set; }
+    public string? Remark { get; set; }
+}
+
+public class UpdateCardRequest
+{
+    public decimal? Discount { get; set; }
+    public DateTime? ExpireTime { get; set; }
+    public string? Remark { get; set; }
+    public byte? Status { get; set; }
+}
+
+public class RechargeCardRequest
+{
+    public decimal Amount { get; set; }
+    public long GiftPoints { get; set; }
+    public string? Remark { get; set; }
+}
+
+public class ConsumeCardRequest
+{
+    public decimal Amount { get; set; }
+    public long? ReservationId { get; set; }
+    public string? Remark { get; set; }
+}
+
+public class RefundCardRequest
+{
+    public decimal Amount { get; set; }
+    public long? ReservationId { get; set; }
+    public string? Remark { get; set; }
+}
+
+// ===== Member Transaction =====
+
+public class MemberTransactionQuery : PagedRequest
+{
+    public long? MemberId { get; set; }
+    public long? CardId { get; set; }
+    public long? ReservationId { get; set; }
+    public byte? Type { get; set; }
+    public DateTime? StartTime { get; set; }
+    public DateTime? EndTime { get; set; }
+}
+
+// ===== Member Level =====
+
+public class MemberLevelQuery : PagedRequest
+{
+    public string? Name { get; set; }
+    public byte? Status { get; set; }
+}
+
+public class CreateMemberLevelRequest
+{
+    public string Name { get; set; } = string.Empty;
+    public int Sort { get; set; }
+    public long MinPoints { get; set; }
+    public decimal Discount { get; set; } = 1.00m;
+    public long GiftPoints { get; set; }
+    public string? Remark { get; set; }
+}
+
+public class UpdateMemberLevelRequest
+{
+    public string? Name { get; set; }
+    public int? Sort { get; set; }
+    public long? MinPoints { get; set; }
+    public decimal? Discount { get; set; }
+    public long? GiftPoints { get; set; }
+    public string? Remark { get; set; }
+    public byte? Status { get; set; }
+}

@@ -49,6 +49,10 @@ public class AppDbContext : DbContext
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
     public DbSet<ReservationItem> ReservationItems => Set<ReservationItem>();
+    public DbSet<Member> Members => Set<Member>();
+    public DbSet<Card> Cards => Set<Card>();
+    public DbSet<MemberTransaction> MemberTransactions => Set<MemberTransaction>();
+    public DbSet<MemberLevel> MemberLevels => Set<MemberLevel>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -109,6 +113,19 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Reservation>().HasIndex(r => new { r.TenantId, r.AppointmentDate });
         modelBuilder.Entity<Reservation>().HasIndex(r => new { r.TenantId, r.Status });
         modelBuilder.Entity<ReservationItem>().HasIndex(i => new { i.TenantId, i.StaffId, i.StartTime });
+
+        // Member/Card/Transaction/Level indexes
+        modelBuilder.Entity<Member>().HasIndex(m => new { m.TenantId, m.Phone });
+        modelBuilder.Entity<Member>().HasIndex(m => new { m.TenantId, m.Level });
+        modelBuilder.Entity<Member>().HasIndex(m => new { m.TenantId, m.CustomerId });
+        modelBuilder.Entity<Card>().HasIndex(c => new { c.TenantId, c.MemberId });
+        modelBuilder.Entity<Card>().HasIndex(c => new { c.TenantId, c.CardNo }).IsUnique();
+        modelBuilder.Entity<Card>().HasIndex(c => new { c.TenantId, c.Status });
+        modelBuilder.Entity<MemberTransaction>().HasIndex(t => new { t.TenantId, t.MemberId, t.CreateTime });
+        modelBuilder.Entity<MemberTransaction>().HasIndex(t => new { t.TenantId, t.CardId, t.CreateTime });
+        modelBuilder.Entity<MemberTransaction>().HasIndex(t => new { t.TenantId, t.ReservationId });
+        modelBuilder.Entity<MemberLevel>().HasIndex(l => new { l.TenantId, l.Sort });
+        modelBuilder.Entity<MemberLevel>().HasIndex(l => new { l.TenantId, l.Status });
 
         // Seed data
         SeedData(modelBuilder);

@@ -10,11 +10,13 @@ public class ReservationService
 {
     private readonly AppDbContext _db;
     private readonly TenantContext _tenantContext;
+    private readonly MemberConsumptionService _memberConsumptionService;
 
-    public ReservationService(AppDbContext db, TenantContext tenantContext)
+    public ReservationService(AppDbContext db, TenantContext tenantContext, MemberConsumptionService memberConsumptionService)
     {
         _db = db;
         _tenantContext = tenantContext;
+        _memberConsumptionService = memberConsumptionService;
     }
 
     private long TenantId => _tenantContext.GetRequiredTenantId();
@@ -336,6 +338,10 @@ public class ReservationService
 
         reservation.Status = 3; // Completed
         reservation.CompleteTime = DateTime.UtcNow;
+
+        // Auto accumulate points and consume stats for linked member
+        await _memberConsumptionService.OnReservationCompletedAsync(reservation, null, null);
+
         await _db.SaveChangesAsync();
 
         return ApiResponse.Success(null, "已完成");

@@ -137,6 +137,8 @@ public class TenantAuthService
         }
         if (HasFeature("feature:member") && HasPerm("member:view"))
             menus.Add(new { name = "会员管理", path = "/tenant/members", icon = "Avatar" });
+        if (HasFeature("feature:card") && HasPerm("card:view"))
+            menus.Add(new { name = "会员卡", path = "/tenant/cards", icon = "CreditCard" });
         if (HasFeature("feature:marketing") && HasPerm("marketing:view"))
             menus.Add(new { name = "营销", path = "/tenant/marketing", icon = "Promotion" });
         if (HasFeature("feature:report") && HasPerm("report:view"))

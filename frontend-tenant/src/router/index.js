@@ -78,6 +78,24 @@ const routes = [
         meta: { title: '客户管理', icon: 'User' }
       },
       {
+        path: 'tenant/members',
+        name: 'TenantMembers',
+        component: () => import('../views/tenant/member/index.vue'),
+        meta: { title: '会员管理', icon: 'Avatar' }
+      },
+      {
+        path: 'tenant/member-levels',
+        name: 'TenantMemberLevels',
+        component: () => import('../views/tenant/member/level.vue'),
+        meta: { title: '会员等级', icon: 'Medal' }
+      },
+      {
+        path: 'tenant/cards',
+        name: 'TenantCards',
+        component: () => import('../views/tenant/card/index.vue'),
+        meta: { title: '会员卡', icon: 'CreditCard' }
+      },
+      {
         path: 'tenant/users',
         name: 'TenantStaff',
         component: () => import('../views/tenant/user/index.vue'),
