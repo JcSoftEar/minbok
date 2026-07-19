@@ -53,6 +53,7 @@ public class AppDbContext : DbContext
     public DbSet<Card> Cards => Set<Card>();
     public DbSet<MemberTransaction> MemberTransactions => Set<MemberTransaction>();
     public DbSet<MemberLevel> MemberLevels => Set<MemberLevel>();
+    public DbSet<TenantPerm> TenantPerms => Set<TenantPerm>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -126,6 +127,9 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<MemberTransaction>().HasIndex(t => new { t.TenantId, t.ReservationId });
         modelBuilder.Entity<MemberLevel>().HasIndex(l => new { l.TenantId, l.Sort });
         modelBuilder.Entity<MemberLevel>().HasIndex(l => new { l.TenantId, l.Status });
+
+        // TenantPerm
+        modelBuilder.Entity<TenantPerm>().HasIndex(tp => new { tp.TenantId, tp.PermissionCode }).IsUnique();
 
         // Seed data
         SeedData(modelBuilder);

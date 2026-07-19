@@ -10,11 +10,13 @@ public class TenantService
 {
     private readonly AppDbContext _db;
     private readonly PackagePermissionService _packagePermissionService;
+    private readonly TenantPermService _tenantPermService;
 
-    public TenantService(AppDbContext db, PackagePermissionService packagePermissionService)
+    public TenantService(AppDbContext db, PackagePermissionService packagePermissionService, TenantPermService tenantPermService)
     {
         _db = db;
         _packagePermissionService = packagePermissionService;
+        _tenantPermService = tenantPermService;
     }
 
     public async Task<ApiResponse> GetList(TenantQuery query)
@@ -131,6 +133,9 @@ public class TenantService
             });
         }
         await _db.SaveChangesAsync();
+
+        // Copy all package permissions to tenant_perm for tenant admin
+        await _tenantPermService.CopyFromPackage(tenant.Id, effectivePackageId);
 
         return ApiResponse.Success(new { tenant.Id, tenant.TenantCode, AdminUsername = adminUsername, AdminPassword = adminPassword }, "新增成功");
     }

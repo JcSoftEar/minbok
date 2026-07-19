@@ -12,12 +12,14 @@ public class TenantRoleService
     private readonly AppDbContext _db;
     private readonly TenantContext _tenantContext;
     private readonly PackagePermissionService _packagePermissionService;
+    private readonly TenantPermService _tenantPermService;
 
-    public TenantRoleService(AppDbContext db, TenantContext tenantContext, PackagePermissionService packagePermissionService)
+    public TenantRoleService(AppDbContext db, TenantContext tenantContext, PackagePermissionService packagePermissionService, TenantPermService tenantPermService)
     {
         _db = db;
         _tenantContext = tenantContext;
         _packagePermissionService = packagePermissionService;
+        _tenantPermService = tenantPermService;
     }
 
     private long TenantId => _tenantContext.GetRequiredTenantId();
@@ -216,15 +218,8 @@ public class TenantRoleService
 
         if (!tenantUser.RoleId.HasValue)
         {
-            // Tenant admin (RoleId == null) - return all package permissions
-            var tenant = await _db.Tenants.FindAsync(tenantUser.TenantId);
-            if (tenant == null) return new List<string>();
-
-            var effectivePackageId = tenant.PackageId == 0 ? 1 : tenant.PackageId;
-            return await _db.PackagePermissions
-                .Where(pp => pp.PackageId == effectivePackageId)
-                .Select(pp => pp.PermissionCode)
-                .ToListAsync();
+            // Tenant admin (RoleId == null) - return permissions from tenant_perm (independent of package)
+            return await _tenantPermService.GetByTenantId(tenantUser.TenantId);
         }
 
         return await _db.TenantRolePermissions

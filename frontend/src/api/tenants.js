@@ -19,3 +19,11 @@ export function updateTenant(id, data) {
 export function deleteTenant(id) {
   return request.delete(`/api/v1/tenants/${id}`)
 }
+
+export function getTenantPermissions(id) {
+  return request.get(`/api/v1/tenants/${id}/permissions`)
+}
+
+export function setTenantPermissions(id, permissionCodes) {
+  return request.put(`/api/v1/tenants/${id}/permissions`, { permissionCodes })
+}

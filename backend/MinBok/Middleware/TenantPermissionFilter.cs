@@ -6,16 +6,19 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 using MinBok.Attributes;
 using MinBok.Data;
+using MinBok.Services.System;
 
 namespace MinBok.Middleware;
 
 public class TenantPermissionFilter : IAsyncAuthorizationFilter
 {
     private readonly AppDbContext _db;
+    private readonly TenantPermService _tenantPermService;
 
-    public TenantPermissionFilter(AppDbContext db)
+    public TenantPermissionFilter(AppDbContext db, TenantPermService tenantPermService)
     {
         _db = db;
+        _tenantPermService = tenantPermService;
     }
 
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
@@ -54,18 +57,8 @@ public class TenantPermissionFilter : IAsyncAuthorizationFilter
         List<string> userCodes;
         if (!tenantUser.RoleId.HasValue)
         {
-            // Tenant admin (RoleId == null) - get permissions from package
-            var tenant = await _db.Tenants.FindAsync(tenantUser.TenantId);
-            if (tenant == null)
-            {
-                context.Result = new JsonResult(new { Code = 403, Message = "租户不存在" }) { StatusCode = 403 };
-                return;
-            }
-            var effectivePackageId = tenant.PackageId == 0 ? 1 : tenant.PackageId;
-            userCodes = await _db.PackagePermissions
-                .Where(pp => pp.PackageId == effectivePackageId)
-                .Select(pp => pp.PermissionCode)
-                .ToListAsync();
+            // Tenant admin (RoleId == null) - get permissions from tenant_perm
+            userCodes = await _tenantPermService.GetByTenantId(tenantUser.TenantId);
         }
         else
         {

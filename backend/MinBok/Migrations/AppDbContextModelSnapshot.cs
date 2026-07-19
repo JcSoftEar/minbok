@@ -2196,6 +2196,33 @@ namespace MinBok.Migrations
                     b.ToTable("biz_tenant");
                 });
 
+            modelBuilder.Entity("MinBok.Models.TenantPerm", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("PermissionCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "PermissionCode")
+                        .IsUnique();
+
+                    b.ToTable("tenant_perm");
+                });
+
             modelBuilder.Entity("MinBok.Models.TenantPermission", b =>
                 {
                     b.Property<long>("Id")
@@ -2448,7 +2475,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$ynQrxojLMc7CGd914jJLPuRD0.E5fHtqrD7W9qGDRleQ.FIRlHR0G",
+                            Password = "$2a$11$51BTWfCtxQc7KMyBmc0lKuWPtTR3ap05AyMJsrvlhYzIvWPv8F4E6",
                             Status = (byte)1,
                             Username = "admin"
                         });

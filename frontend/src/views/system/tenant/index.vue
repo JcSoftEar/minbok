@@ -164,13 +164,31 @@
               <el-input-number v-model="form.smsBalance" :min="0" :max="999999" controls-position="right" />
             </el-form-item>
 
-            <el-form-item label="功能开关">
-              <el-checkbox v-model="form.hasSchedule">排班</el-checkbox>
-              <el-checkbox v-model="form.hasMember">会员</el-checkbox>
-              <el-checkbox v-model="form.hasCard">会员卡</el-checkbox>
-              <el-checkbox v-model="form.hasMarketing">营销</el-checkbox>
-              <el-checkbox v-model="form.hasReport">报表</el-checkbox>
-              <el-checkbox v-model="form.hasMultiStore">多门店</el-checkbox>
+            <el-form-item label="权限配置">
+              <div class="permission-wrapper">
+                <div class="permission-toolbar">
+                  <el-checkbox v-model="permissionExpandAll" @change="handleExpandAll">展开/折叠全部</el-checkbox>
+                </div>
+                <el-tree
+                  ref="permTreeRef"
+                  :data="permissionTree"
+                  node-key="id"
+                  show-checkbox
+                  :default-expand-all="permissionExpandAll"
+                  :props="{ children: 'children', label: 'name' }"
+                  v-loading="permLoading"
+                >
+                  <template #default="{ data }">
+                    <span class="perm-node">
+                      <span>{{ data.name }}</span>
+                      <el-tag v-if="data.type === 0" type="info" size="small" style="margin-left: 8px">菜单</el-tag>
+                      <el-tag v-else-if="data.type === 1" type="success" size="small" style="margin-left: 8px">按钮</el-tag>
+                      <el-tag v-else-if="data.type === 2" type="warning" size="small" style="margin-left: 8px">功能</el-tag>
+                      <span class="perm-code">{{ data.code }}</span>
+                    </span>
+                  </template>
+                </el-tree>
+              </div>
             </el-form-item>
           </el-tab-pane>
         </el-tabs>
@@ -227,8 +245,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { getTenantList, createTenant, updateTenant, deleteTenant } from '@/api/tenants'
+import { ref, reactive, onMounted, nextTick } from 'vue'
+import { getTenantList, createTenant, updateTenant, deleteTenant, getTenantPermissions, setTenantPermissions } from '@/api/tenants'
+import { getTenantPermissionTree } from '@/api/tenant-permission'
 import { formatTime } from '@/utils/format'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { CopyDocument } from '@element-plus/icons-vue'
@@ -275,6 +294,11 @@ const formRules = {
   tenantName: [{ required: true, message: '请输入租户名称', trigger: 'blur' }],
   contactName: [{ required: true, message: '请输入联系人', trigger: 'blur' }]
 }
+
+const permTreeRef = ref(null)
+const permissionTree = ref([])
+const permLoading = ref(false)
+const permissionExpandAll = ref(true)
 
 const pkgDialogVisible = ref(false)
 const pkgLoading = ref(false)
@@ -363,7 +387,7 @@ function openCreate() {
   dialogVisible.value = true
 }
 
-function openEdit(row) {
+async function openEdit(row) {
   isEdit.value = true
   editId.value = row.id
   form.tenantName = row.tenantName || ''
@@ -385,7 +409,9 @@ function openEdit(row) {
   form.hasReport = !!row.hasReport
   form.hasMultiStore = !!row.hasMultiStore
   activeTab.value = 'basic'
+  permissionTree.value = []
   dialogVisible.value = true
+  await loadTenantPermissions(row.id)
 }
 
 function formatDateToYYYYMMDD(dateStr) {
@@ -396,6 +422,47 @@ function formatDateToYYYYMMDD(dateStr) {
   const month = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
+}
+
+async function loadTenantPermissions(tenantId) {
+  permLoading.value = true
+  try {
+    const [treeRes, permRes] = await Promise.all([
+      getTenantPermissionTree(),
+      getTenantPermissions(tenantId)
+    ])
+    permissionTree.value = treeRes.data || []
+    const checkedCodes = permRes.data?.permissionCodes || []
+    const checkedIds = findNodeIdsByCodes(permissionTree.value, checkedCodes)
+    await nextTick()
+    permTreeRef.value?.setCheckedKeys(checkedIds)
+  } finally {
+    permLoading.value = false
+  }
+}
+
+function findNodeIdsByCodes(nodes, codes) {
+  const ids = []
+  const walk = (list) => {
+    list.forEach(n => {
+      if (codes.includes(n.code) && !n.children?.length) ids.push(n.id)
+      if (n.children?.length) walk(n.children)
+    })
+  }
+  walk(nodes || [])
+  return ids
+}
+
+function handleExpandAll(val) {
+  const tree = permTreeRef.value
+  if (!tree) return
+  const walk = (nodes) => {
+    nodes.forEach(n => {
+      tree.getNode(n.id)?.expand(val)
+      if (n.children?.length) walk(n.children)
+    })
+  }
+  walk(permissionTree.value)
 }
 
 async function handleSubmit() {
@@ -426,6 +493,13 @@ async function handleSubmit() {
       }
       if (!body.tenantCode) delete body.tenantCode
       await updateTenant(editId.value, body)
+
+      const checkedNodes = permTreeRef.value?.getCheckedNodes() || []
+      const halfChecked = permTreeRef.value?.getHalfCheckedNodes() || []
+      const allChecked = [...checkedNodes, ...halfChecked]
+      const codes = allChecked.map(n => n.code).filter(Boolean)
+      await setTenantPermissions(editId.value, codes)
+
       ElMessage.success('编辑成功')
       dialogVisible.value = false
     } else {
@@ -505,5 +579,28 @@ onMounted(fetchData)
 }
 .copy-icon:hover {
   color: #409eff;
+}
+
+.permission-wrapper {
+  width: 100%;
+}
+
+.permission-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.perm-node {
+  display: inline-flex;
+  align-items: center;
+}
+
+.perm-code {
+  margin-left: 8px;
+  font-size: 12px;
+  color: #94A3B8;
+  font-family: monospace;
 }
 </style>

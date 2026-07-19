@@ -144,6 +144,7 @@ builder.Services.AddScoped<ClientBizService>();
 builder.Services.AddScoped<ClientReservationService>();
 builder.Services.AddScoped<TenantPermissionService>();
 builder.Services.AddScoped<PackagePermissionService>();
+builder.Services.AddScoped<TenantPermService>();
 builder.Services.AddScoped<MemberLevelService>();
 builder.Services.AddScoped<MemberTransactionService>();
 builder.Services.AddScoped<MemberService>();
