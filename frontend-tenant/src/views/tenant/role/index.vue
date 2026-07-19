@@ -62,7 +62,15 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="permDialogVisible" title="分配权限" width="500px" :close-on-click-modal="false">
+    <el-dialog v-model="permDialogVisible" title="分配权限" width="600px" :close-on-click-modal="false">
+      <el-alert
+        type="info"
+        :closable="false"
+        show-icon
+        title="仅可分配当前套餐内的权限"
+        description="权限范围由您所属的套餐决定。如需更多权限，请联系平台升级套餐。"
+        style="margin-bottom: 12px"
+      />
       <el-tree
         ref="treeRef"
         :data="permissionTree"
@@ -70,7 +78,18 @@
         node-key="code"
         default-expand-all
         :props="{ label: 'name', children: 'children' }"
-      />
+        v-loading="permLoading"
+      >
+        <template #default="{ data }">
+          <span class="perm-node">
+            <span>{{ data.name }}</span>
+            <el-tag v-if="data.type === 0" type="info" size="small" style="margin-left: 8px">菜单</el-tag>
+            <el-tag v-else-if="data.type === 1" type="success" size="small" style="margin-left: 8px">按钮</el-tag>
+            <el-tag v-else-if="data.type === 2" type="warning" size="small" style="margin-left: 8px">功能</el-tag>
+            <span class="perm-code">{{ data.code }}</span>
+          </span>
+        </template>
+      </el-tree>
       <template #footer>
         <el-button @click="permDialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="permLoading" @click="handleSavePermission">保存</el-button>
@@ -80,8 +99,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { getRoleList, createRole, updateRole, deleteRole, getRolePermissions, setRolePermissions } from '../../../api/tenant-roles'
+import { ref, reactive, onMounted, nextTick } from 'vue'
+import { getRoleList, createRole, updateRole, deleteRole, getAssignablePermissions, setRolePermissions } from '../../../api/tenant-roles'
 import { formatTime } from '../../../utils/format'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -114,77 +133,6 @@ const permLoading = ref(false)
 const treeRef = ref(null)
 const currentRoleId = ref(null)
 const permissionTree = ref([])
-
-const allPermissions = [
-  {
-    name: '首页', code: 'dashboard', children: [
-      { name: '查看', code: 'dashboard:view' }
-    ]
-  },
-  {
-    name: '门店管理', code: 'store', children: [
-      { name: '查看门店', code: 'store:view' },
-      { name: '新增门店', code: 'store:create' },
-      { name: '编辑门店', code: 'store:edit' },
-      { name: '删除门店', code: 'store:delete' }
-    ]
-  },
-  {
-    name: '服务管理', code: 'service', children: [
-      { name: '查看分类', code: 'category:view' },
-      { name: '新增分类', code: 'category:create' },
-      { name: '编辑分类', code: 'category:edit' },
-      { name: '删除分类', code: 'category:delete' },
-      { name: '查看服务项目', code: 'service:view' },
-      { name: '新增服务项目', code: 'service:create' },
-      { name: '编辑服务项目', code: 'service:edit' },
-      { name: '删除服务项目', code: 'service:delete' },
-      { name: '查看员工', code: 'staff:view' },
-      { name: '新增员工', code: 'staff:create' },
-      { name: '编辑员工', code: 'staff:edit' },
-      { name: '删除员工', code: 'staff:delete' },
-      { name: '查看排班', code: 'schedule:view' },
-      { name: '新增排班', code: 'schedule:create' },
-      { name: '编辑排班', code: 'schedule:edit' },
-      { name: '删除排班', code: 'schedule:delete' }
-    ]
-  },
-  {
-    name: '系统管理', code: 'system', children: [
-      { name: '查看用户', code: 'user:view' },
-      { name: '新增用户', code: 'user:create' },
-      { name: '编辑用户', code: 'user:edit' },
-      { name: '删除用户', code: 'user:delete' },
-      { name: '查看角色', code: 'role:view' },
-      { name: '新增角色', code: 'role:create' },
-      { name: '编辑角色', code: 'role:edit' },
-      { name: '删除角色', code: 'role:delete' }
-    ]
-  },
-  {
-    name: '预约管理', code: 'reservation', children: [
-      { name: '查看预约', code: 'reservation:view' },
-      { name: '新增预约', code: 'reservation:create' },
-      { name: '编辑预约', code: 'reservation:edit' },
-      { name: '取消预约', code: 'reservation:cancel' },
-      { name: '删除预约', code: 'reservation:delete' }
-    ]
-  },
-  {
-    name: '客户管理', code: 'customer', children: [
-      { name: '查看客户', code: 'customer:view' },
-      { name: '新增客户', code: 'customer:create' },
-      { name: '编辑客户', code: 'customer:edit' },
-      { name: '删除客户', code: 'customer:delete' }
-    ]
-  },
-  {
-    name: '设置', code: 'settings', children: [
-      { name: '查看设置', code: 'settings:view' },
-      { name: '编辑设置', code: 'settings:edit' }
-    ]
-  }
-]
 
 async function fetchData() {
   loading.value = true
@@ -239,16 +187,36 @@ async function handleSubmit() {
   }
 }
 
+function buildTree(flatList) {
+  const map = new Map()
+  const roots = []
+  flatList.forEach(item => {
+    map.set(item.id, { ...item, children: [] })
+  })
+  flatList.forEach(item => {
+    const node = map.get(item.id)
+    if (!item.parentId || item.parentId === 0) {
+      roots.push(node)
+    } else {
+      const parent = map.get(item.parentId)
+      if (parent) parent.children.push(node)
+      else roots.push(node)
+    }
+  })
+  return roots
+}
+
 async function openPermission(row) {
   currentRoleId.value = row.id
   permDialogVisible.value = true
   permLoading.value = true
   try {
-    // Wait for tree to render
+    const res = await getAssignablePermissions(row.id)
+    const flat = res.data || []
+    permissionTree.value = buildTree(flat)
     await nextTick()
-    const res = await getRolePermissions(row.id)
-    const codes = res.data || []
-    treeRef.value?.setCheckedKeys(codes)
+    const checkedCodes = flat.filter(p => p.isChecked).map(p => p.code)
+    treeRef.value?.setCheckedKeys(checkedCodes)
   } catch {
     // handled by interceptor
   } finally {
@@ -256,13 +224,10 @@ async function openPermission(row) {
   }
 }
 
-import { nextTick } from 'vue'
-
 async function handleSavePermission() {
   const checkedKeys = treeRef.value?.getCheckedKeys() || []
   const halfCheckedKeys = treeRef.value?.getHalfCheckedKeys() || []
-  // Only leaf node permission codes (those with colons)
-  const permissionCodes = [...checkedKeys, ...halfCheckedKeys].filter(k => k.includes(':'))
+  const permissionCodes = [...checkedKeys, ...halfCheckedKeys].filter(k => k && k.includes(':'))
 
   permLoading.value = true
   try {
@@ -290,3 +255,16 @@ function handleDelete(row) {
 
 onMounted(fetchData)
 </script>
+
+<style scoped>
+.perm-node {
+  display: inline-flex;
+  align-items: center;
+}
+.perm-code {
+  margin-left: 8px;
+  font-size: 12px;
+  color: #94A3B8;
+  font-family: monospace;
+}
+</style>

@@ -2,16 +2,19 @@ using Microsoft.EntityFrameworkCore;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
+using MinBok.Services.System;
 
 namespace MinBok.Services.System;
 
 public class TenantService
 {
     private readonly AppDbContext _db;
+    private readonly PackagePermissionService _packagePermissionService;
 
-    public TenantService(AppDbContext db)
+    public TenantService(AppDbContext db, PackagePermissionService packagePermissionService)
     {
         _db = db;
+        _packagePermissionService = packagePermissionService;
     }
 
     public async Task<ApiResponse> GetList(TenantQuery query)
@@ -97,7 +100,7 @@ public class TenantService
         {
             TenantId = tenant.Id,
             Name = "店长",
-            Description = "系统默认角色，拥有服务管理相关权限",
+            Description = "系统默认角色，拥有套餐内全部权限",
             Status = 1,
             IsSystem = true,
             CreateTime = DateTime.UtcNow
@@ -116,15 +119,9 @@ public class TenantService
         _db.TenantRoles.Add(staffRole);
         await _db.SaveChangesAsync();
 
-        // Assign service management permissions to 店长
-        var servicePermissions = new[]
-        {
-            "category:view", "category:create", "category:edit", "category:delete",
-            "service:view", "service:create", "service:edit", "service:delete",
-            "staff:view", "staff:create", "staff:edit", "staff:delete",
-            "schedule:view", "schedule:create", "schedule:edit", "schedule:delete"
-        };
-        foreach (var code in servicePermissions)
+        // Copy all package permissions to 店长 role
+        var packageCodes = await _packagePermissionService.GetAllowedCodes(tenant.PackageId);
+        foreach (var code in packageCodes)
         {
             _db.TenantRolePermissions.Add(new TenantRolePermission
             {
@@ -162,18 +159,6 @@ public class TenantService
             tenant.MonthOrderLimit = request.MonthOrderLimit.Value;
         if (request.SmsBalance.HasValue)
             tenant.SmsBalance = request.SmsBalance.Value;
-        if (request.HasSchedule.HasValue)
-            tenant.HasSchedule = request.HasSchedule.Value;
-        if (request.HasMember.HasValue)
-            tenant.HasMember = request.HasMember.Value;
-        if (request.HasCard.HasValue)
-            tenant.HasCard = request.HasCard.Value;
-        if (request.HasMarketing.HasValue)
-            tenant.HasMarketing = request.HasMarketing.Value;
-        if (request.HasReport.HasValue)
-            tenant.HasReport = request.HasReport.Value;
-        if (request.HasMultiStore.HasValue)
-            tenant.HasMultiStore = request.HasMultiStore.Value;
 
         tenant.UpdateTime = DateTime.UtcNow;
 
@@ -206,19 +191,13 @@ public class TenantService
     }
 
     /// <summary>
-    /// 按套餐类型应用默认功能配置。免费版（PackageId=0）仅预约功能，付费版默认开启排班和报表。
+    /// 按套餐类型应用默认数值上限。功能开关已转为权限编码，由套餐-权限绑定表管理。
     /// </summary>
     private static void ApplyPackageDefaults(Models.Tenant tenant)
     {
         if (tenant.PackageId == 0)
         {
-            // 免费版：只有预约功能，无员工/排班/会员/营销/报表/多门店
-            tenant.HasSchedule = false;
-            tenant.HasMember = false;
-            tenant.HasCard = false;
-            tenant.HasMarketing = false;
-            tenant.HasReport = false;
-            tenant.HasMultiStore = false;
+            // 免费版
             tenant.StaffLimit = 0;
             tenant.StoreLimit = 1;
             tenant.MonthOrderLimit = 0;
@@ -226,9 +205,7 @@ public class TenantService
         }
         else
         {
-            // 付费版：默认开启排班和报表，员工上限 10
-            tenant.HasSchedule = true;
-            tenant.HasReport = true;
+            // 付费版
             tenant.StaffLimit = 10;
             tenant.StoreLimit = 1;
         }

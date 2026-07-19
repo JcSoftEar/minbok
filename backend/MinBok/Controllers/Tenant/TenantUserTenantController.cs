@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MinBok.Attributes;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
@@ -24,6 +25,7 @@ public class TenantUserTenantController : ControllerBase
         long.Parse(User.FindFirstValue("tenant_id")!);
 
     [HttpGet]
+    [TenantPermission("user:view")]
     public async Task<ApiResponse> GetList([FromQuery] TenantUserQuery query)
     {
         var tenantId = GetTenantId();
@@ -57,6 +59,7 @@ public class TenantUserTenantController : ControllerBase
     }
 
     [HttpPost]
+    [TenantPermission("user:create")]
     public async Task<ApiResponse> Create([FromBody] CreateTenantUserRequest request)
     {
         var tenantId = GetTenantId();
@@ -85,6 +88,7 @@ public class TenantUserTenantController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [TenantPermission("user:edit")]
     public async Task<ApiResponse> Update(long id, [FromBody] UpdateTenantUserTenantRequest request)
     {
         var tenantId = GetTenantId();
@@ -110,6 +114,7 @@ public class TenantUserTenantController : ControllerBase
     }
 
     [HttpPut("{id}/reset-password")]
+    [TenantPermission("user:edit")]
     public async Task<ApiResponse> ResetPassword(long id, [FromBody] ResetTenantUserPasswordRequest request)
     {
         var tenantId = GetTenantId();
@@ -127,6 +132,7 @@ public class TenantUserTenantController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [TenantPermission("user:delete")]
     public async Task<ApiResponse> Delete(long id)
     {
         var tenantId = GetTenantId();

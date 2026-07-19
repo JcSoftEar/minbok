@@ -21,7 +21,6 @@ public class PackageController : ControllerBase
 
     [HttpGet]
     [Authorize]
-    [PackagePermission(PackageLevel.Free)]
     public async Task<ApiResponse> GetAll()
     {
         return await _packageService.GetAll();

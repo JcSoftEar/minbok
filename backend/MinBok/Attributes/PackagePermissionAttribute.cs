@@ -3,10 +3,10 @@ namespace MinBok.Attributes;
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
 public class PackagePermissionAttribute : Attribute
 {
-    public Common.PackageLevel MinimumLevel { get; }
+    public string Code { get; }
 
-    public PackagePermissionAttribute(Common.PackageLevel minimumLevel)
+    public PackagePermissionAttribute(string code)
     {
-        MinimumLevel = minimumLevel;
+        Code = code;
     }
 }

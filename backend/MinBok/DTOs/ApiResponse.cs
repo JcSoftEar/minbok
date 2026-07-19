@@ -232,12 +232,6 @@ public class UpdateTenantRequest
     public int? StoreLimit { get; set; }
     public int? MonthOrderLimit { get; set; }
     public int? SmsBalance { get; set; }
-    public bool? HasSchedule { get; set; }
-    public bool? HasMember { get; set; }
-    public bool? HasCard { get; set; }
-    public bool? HasMarketing { get; set; }
-    public bool? HasReport { get; set; }
-    public bool? HasMultiStore { get; set; }
 }
 
 public class TenantUserQuery : PagedRequest
@@ -613,4 +607,57 @@ public class ClientTenantInfo
     public string? Logo { get; set; }
     public string? ContactPhone { get; set; }
     public string? ContactWechat { get; set; }
+}
+
+public class CreateTenantPermissionRequest
+{
+    public long ParentId { get; set; } = 0;
+    public string Name { get; set; } = string.Empty;
+    public string Code { get; set; } = string.Empty;
+    public byte Type { get; set; }
+    public string Module { get; set; } = string.Empty;
+    public string? Action { get; set; }
+    public string? Path { get; set; }
+    public string? Icon { get; set; }
+    public int Sort { get; set; } = 0;
+    public byte Visible { get; set; } = 1;
+    public byte Status { get; set; } = 1;
+}
+
+public class UpdateTenantPermissionRequest
+{
+    public long? Id { get; set; }
+    public long ParentId { get; set; } = 0;
+    public string Name { get; set; } = string.Empty;
+    public byte Type { get; set; }
+    public string Module { get; set; } = string.Empty;
+    public string? Action { get; set; }
+    public string? Path { get; set; }
+    public string? Icon { get; set; }
+    public int Sort { get; set; } = 0;
+    public byte Visible { get; set; } = 1;
+    public byte Status { get; set; } = 1;
+}
+
+public class TenantPermissionTreeItem
+{
+    public long Id { get; set; }
+    public long ParentId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Code { get; set; } = string.Empty;
+    public byte Type { get; set; }
+    public string Module { get; set; } = string.Empty;
+    public string? Action { get; set; }
+    public string? Path { get; set; }
+    public string? Icon { get; set; }
+    public int Sort { get; set; }
+    public byte Visible { get; set; }
+    public byte Status { get; set; }
+    public bool IsChecked { get; set; }
+    public List<TenantPermissionTreeItem> Children { get; set; } = new();
+}
+
+public class UpdatePackagePermissionsRequest
+{
+    public List<string> PermissionCodes { get; set; } = new();
 }

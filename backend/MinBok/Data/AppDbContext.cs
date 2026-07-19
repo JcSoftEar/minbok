@@ -43,6 +43,8 @@ public class AppDbContext : DbContext
     public DbSet<StoreServiceItem> StoreServiceItems => Set<StoreServiceItem>();
     public DbSet<TenantRole> TenantRoles => Set<TenantRole>();
     public DbSet<TenantRolePermission> TenantRolePermissions => Set<TenantRolePermission>();
+    public DbSet<TenantPermission> TenantPermissions => Set<TenantPermission>();
+    public DbSet<PackagePermission> PackagePermissions => Set<PackagePermission>();
     public DbSet<StaffSchedule> StaffSchedules => Set<StaffSchedule>();
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
@@ -99,6 +101,9 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<StoreServiceItem>().HasIndex(s => new { s.StoreId, s.ServiceItemId }).IsUnique();
         modelBuilder.Entity<TenantRole>().HasIndex(r => new { r.TenantId, r.Name }).IsUnique();
         modelBuilder.Entity<TenantRolePermission>().HasIndex(rp => new { rp.RoleId, rp.PermissionCode }).IsUnique();
+        modelBuilder.Entity<TenantPermission>().HasIndex(p => p.Code).IsUnique();
+        modelBuilder.Entity<TenantPermission>().HasIndex(p => p.ParentId);
+        modelBuilder.Entity<PackagePermission>().HasIndex(pp => new { pp.PackageId, pp.PermissionCode }).IsUnique();
         modelBuilder.Entity<StaffSchedule>().HasIndex(s => new { s.TenantId, s.StaffId, s.DateType, s.DayOfWeek });
         modelBuilder.Entity<Customer>().HasIndex(c => new { c.TenantId, c.Phone });
         modelBuilder.Entity<Reservation>().HasIndex(r => new { r.TenantId, r.AppointmentDate });
@@ -171,7 +176,15 @@ public class AppDbContext : DbContext
             new Permission { Id = 44, ParentId = 41, Name = "编辑门店", Code = "system:store:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = now },
             new Permission { Id = 45, ParentId = 41, Name = "删除门店", Code = "system:store:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = now },
             // Tenant system
-            new Permission { Id = 46, ParentId = 0, Name = "租户系统", Code = "tenant", Type = 0, Path = "/tenant", Component = "Layout", Icon = "Avatar", Sort = 7, Visible = 1, CreateTime = now }
+            new Permission { Id = 46, ParentId = 0, Name = "租户系统", Code = "tenant", Type = 0, Path = "/tenant", Component = "Layout", Icon = "Avatar", Sort = 7, Visible = 1, CreateTime = now },
+            // Tenant permission catalog management
+            new Permission { Id = 47, ParentId = 1, Name = "租户权限目录", Code = "system:tenant-permission", Type = 0, Path = "/system/tenant-permissions", Component = "system/tenant-permission/index", Icon = "Lock", Sort = 10, Visible = 1, CreateTime = now },
+            new Permission { Id = 48, ParentId = 47, Name = "查询租户权限", Code = "system:tenant-permission:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
+            new Permission { Id = 49, ParentId = 47, Name = "新增租户权限", Code = "system:tenant-permission:add", Type = 1, Sort = 1, Visible = 0, CreateTime = now },
+            new Permission { Id = 50, ParentId = 47, Name = "编辑租户权限", Code = "system:tenant-permission:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = now },
+            new Permission { Id = 51, ParentId = 47, Name = "删除租户权限", Code = "system:tenant-permission:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = now },
+            new Permission { Id = 52, ParentId = 47, Name = "同步租户权限", Code = "system:tenant-permission:sync", Type = 1, Sort = 4, Visible = 0, CreateTime = now },
+            new Permission { Id = 53, ParentId = 33, Name = "查询套餐权限", Code = "system:package:permission", Type = 1, Sort = 2, Visible = 0, CreateTime = now }
         );
 
         // Roles
@@ -190,8 +203,8 @@ public class AppDbContext : DbContext
             new UserRole { Id = 1, UserId = 1, RoleId = 1 }
         );
 
-        // Role-Permission assignment (super_admin gets all permissions 1-46)
-        for (long i = 1; i <= 46; i++)
+        // Role-Permission assignment (super_admin gets all permissions 1-53)
+        for (long i = 1; i <= 53; i++)
         {
             modelBuilder.Entity<RolePermission>().HasData(
                 new RolePermission { Id = i, RoleId = 1, PermissionId = i }

@@ -58,10 +58,6 @@ public class StaffService
         if (tenant == null)
             return ApiResponse.Error("租户不存在", 400);
 
-        // 免费版无员工管理功能
-        if (!tenant.HasSchedule)
-            return ApiResponse.Error("当前套餐不支持员工管理功能", 403);
-
         // Check staff limit (0 = unlimited)
         if (tenant.StaffLimit > 0)
         {

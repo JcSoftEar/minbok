@@ -38,18 +38,6 @@ public class Tenant : ISnowflakeEntity, IMultiTenantEntity
 
     public int SmsBalance { get; set; }
 
-    public bool HasSchedule { get; set; }
-
-    public bool HasMember { get; set; }
-
-    public bool HasCard { get; set; }
-
-    public bool HasMarketing { get; set; }
-
-    public bool HasReport { get; set; }
-
-    public bool HasMultiStore { get; set; }
-
     public byte Status { get; set; } = 1;
 
     public DateTime CreateTime { get; set; } = DateTime.UtcNow;

@@ -61,15 +61,6 @@ public class ScheduleService
     {
         var tenantId = TenantId;
 
-        // Check tenant config
-        var tenant = await _db.Tenants.FindAsync(tenantId);
-        if (tenant == null)
-            return ApiResponse.Error("租户不存在", 400);
-
-        // 免费版无排班管理功能
-        if (!tenant.HasSchedule)
-            return ApiResponse.Error("当前套餐不支持排班管理功能", 403);
-
         // Validate time format
         if (!IsValidTime(request.StartTime) || !IsValidTime(request.EndTime))
             return ApiResponse.Error("时间格式错误，请使用 HH:mm 格式", 400);

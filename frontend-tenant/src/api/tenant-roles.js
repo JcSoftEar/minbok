@@ -24,6 +24,10 @@ export function getRolePermissions(id) {
   return request.get(`/api/v1/tenant/roles/${id}/permissions`)
 }
 
+export function getAssignablePermissions(id) {
+  return request.get(`/api/v1/tenant/roles/${id}/assignable-permissions`)
+}
+
 export function setRolePermissions(id, data) {
   return request.put(`/api/v1/tenant/roles/${id}/permissions`, data)
 }

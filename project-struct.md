@@ -7,6 +7,7 @@
 | `frontend/` | 商户平台 | 7100 | 平台管理员 | 管理后台（系统管理、用户角色、租户管理、日志等） |
 | `frontend-tenant/` | 租户平台 | 7200 | 租户商家 | 商家端（门店管理、服务配置、员工管理等） |
 | `backend/MinBok/` | API | 7300 | — | 后端接口 |
+| `minbok-miniapp/` | C 端小程序 | 5173 | 终端用户 | 基于 uni-app 的微信小程序/H5 |
 
 ## 后端结构 (`backend/MinBok/`)
 
@@ -39,6 +40,14 @@
 - `TenantStoreController.cs` — 租户门店管理
 - `TenantUserTenantController.cs` — 租户用户管理
 
+**Client/** — C 端小程序接口
+- `ClientAuthController.cs` — 客户登录/注册/个人资料（路由前缀 `api/v1/client/auth`）
+- `ClientTenantController.cs` — 租户公开信息（`api/v1/client/tenant`）
+- `ClientStoreController.cs` — 门店列表/详情（`api/v1/client/stores`）
+- `ClientServiceController.cs` — 服务分类/项目（`api/v1/client/services`）
+- `ClientStaffController.cs` — 员工列表/排班（`api/v1/client/staff`）
+- `ClientReservationController.cs` — 我的预约/创建/取消（`api/v1/client/reservations`）
+
 ### Services/ 按业务域分三个子目录
 
 **System/** — 平台服务
@@ -66,6 +75,11 @@
 **Tenant/** — 租户服务
 - `TenantAuthService.cs` — 租户认证
 - `TenantRoleService.cs` — 租户角色
+
+**Client/** — C 端服务
+- `ClientAuthService.cs` — 手机号验证码登录、客户信息管理
+- `ClientBizService.cs` — 公开查询（门店/服务/员工/排班）
+- `ClientReservationService.cs` — 预约 CRUD
 
 ### Models/ (21 个模型)
 - `Tenant.cs` — 租户
@@ -156,6 +170,65 @@
 - `layouts/` — AppLayout, Navbar, Sidebar, SidebarMenuItem
 - `utils/request.js` — axios 封装
 - `directives/permission.js` — 权限指令
+
+## 前端结构 — C 端小程序 (`minbok-miniapp/`)
+
+### 技术栈
+- uni-app + Vue 3 + Vite + TypeScript
+- UI 库：uView Plus
+- 状态管理：Pinia
+- 编译目标：微信小程序 (`mp-weixin`) + H5
+
+### 页面路由
+| 路径 | 页面 | 功能 |
+|------|------|------|
+| `/pages/index/index` | 首页 | 门店列表 + 租户头部 |
+| `/pages/login/index` | 登录 | 手机号+验证码登录（60s 倒计时） |
+| `/pages/profile/index` | 个人中心 | 头像昵称、菜单（我的预约/编辑资料/退出） |
+| `/pages/store/detail` | 门店详情 | 门店信息 + 查看服务/预约按钮 |
+| `/pages/service/list` | 服务列表 | 服务项目列表 |
+| `/pages/booking/create` | 创建预约 | 占位页 |
+| `/pages/booking/success` | 预约成功 | 成功页 + 导航按钮 |
+| `/pages/order/list` | 我的预约 | 按状态 Tab 分组的预约列表 |
+| `/pages/order/detail` | 预约详情 | 完整预约信息 + 取消按钮 |
+
+### TabBar 配置
+- 首页 (`pages/index/index`)
+- 预约 (`pages/order/list`)
+- 我的 (`pages/profile/index`)
+
+### 目录结构
+```
+src/
+├── api/                    # 按模块拆分
+│   ├── auth.ts            # sendSmsCode / login / getProfile / updateProfile
+│   ├── tenant.ts          # getInfo
+│   ├── store.ts           # getStores / getStoreDetail
+│   ├── service.ts         # getCategories / getItems
+│   ├── staff.ts           # getStaff / getSchedules
+│   └── reservation.ts     # getMine / getDetail / create / cancel
+├── store/                 # Pinia 状态管理
+│   ├── auth.ts            # token + 客户信息 + 登录/登出
+│   └── tenant.ts          # 租户上下文
+├── utils/
+│   ├── request.ts         # uni.request Promise 封装 + 拦截器
+│   └── format.ts          # 日期/价格/状态格式化
+├── types/
+│   ├── api.d.ts           # ApiResponse<T> 等通用类型
+│   └── models.d.ts        # 业务模型类型
+├── pages/                 # 9 个业务页面
+├── App.vue                # 入口（onLaunch 启动流程）
+├── main.ts                # 注册 Pinia + uView Plus
+├── pages.json             # 页面注册 + tabBar + easycom
+├── manifest.json          # mp-weixin.appid 占位
+└── uni.scss               # 导入 uview-plus 主题变量
+```
+
+### 关键文件
+- `src/utils/request.ts` — 基于 `uni.request` 封装，自动注入 `Authorization` + `X-Tenant-Id` 头；401 跳登录、410 套餐到期弹窗
+- `src/store/auth.ts` — token 持久化、手机号登录、个人资料管理
+- `src/store/tenant.ts` — 租户信息缓存
+- `src/App.vue` — 启动时解析 URL tenantId、拉取租户信息、校验 token
 
 ## 权限体系
 

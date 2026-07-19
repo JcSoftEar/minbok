@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MinBok.Attributes;
 using MinBok.DTOs;
 using MinBok.Services.Biz;
 
@@ -18,12 +19,14 @@ public class ReservationController : ControllerBase
     }
 
     [HttpGet]
+    [TenantPermission("reservation:view")]
     public async Task<ApiResponse> GetList([FromQuery] ReservationQuery query)
     {
         return await _service.GetList(query);
     }
 
     [HttpPost]
+    [TenantPermission("reservation:create")]
     public async Task<ApiResponse> Create([FromBody] CreateReservationRequest request)
     {
         return await _service.Create(request);
@@ -31,6 +34,7 @@ public class ReservationController : ControllerBase
 
     /// <summary>确认预约（分配员工和时间）</summary>
     [HttpPut("{id}/confirm")]
+    [TenantPermission("reservation:edit")]
     public async Task<ApiResponse> Confirm(long id, [FromBody] ConfirmReservationRequest request)
     {
         return await _service.Confirm(id, request);
@@ -38,6 +42,7 @@ public class ReservationController : ControllerBase
 
     /// <summary>标记已上门</summary>
     [HttpPut("{id}/arrive")]
+    [TenantPermission("reservation:edit")]
     public async Task<ApiResponse> MarkArrived(long id)
     {
         return await _service.MarkArrived(id);
@@ -45,6 +50,7 @@ public class ReservationController : ControllerBase
 
     /// <summary>完成服务</summary>
     [HttpPut("{id}/complete")]
+    [TenantPermission("reservation:edit")]
     public async Task<ApiResponse> Complete(long id)
     {
         return await _service.Complete(id);
@@ -52,12 +58,14 @@ public class ReservationController : ControllerBase
 
     /// <summary>取消预约</summary>
     [HttpPut("{id}/cancel")]
+    [TenantPermission("reservation:edit")]
     public async Task<ApiResponse> Cancel(long id, [FromBody] CancelReservationRequest request)
     {
         return await _service.Cancel(id, request);
     }
 
     [HttpDelete("{id}")]
+    [TenantPermission("reservation:delete")]
     public async Task<ApiResponse> Delete(long id)
     {
         return await _service.Delete(id);

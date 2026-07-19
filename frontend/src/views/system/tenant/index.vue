@@ -24,8 +24,15 @@
       </div>
 
       <el-table :data="tenantList" v-loading="loading" stripe style="width: 100%">
-        <el-table-column label="ID" header-align="center" align="center"  width="160">
-          <template #default="{ row }">{{ String(row.id).slice(-8) }}</template>
+        <el-table-column label="ID" header-align="center" align="center"  width="200">
+          <template #default="{ row }">
+            <div style="display: inline-flex; align-items: center; gap: 4px;">
+              <el-tooltip :content="String(row.id)" placement="top" effect="dark">
+                <span style="font-family: monospace; cursor: pointer;">{{ String(row.id).slice(-8) }}</span>
+              </el-tooltip>
+              <el-icon class="copy-icon" @click="copyId(row.id)"><CopyDocument /></el-icon>
+            </div>
+          </template>
         </el-table-column>
         <el-table-column prop="tenantCode" header-align="center" align="center"  label="租户编码" width="80" />
         <el-table-column prop="tenantName" header-align="center" align="center"  label="租户名称" width="250" />
@@ -94,6 +101,12 @@
       <el-form ref="formRef" :model="form" :rules="formRules" label-width="100px">
         <el-tabs v-model="activeTab">
           <el-tab-pane label="基本信息" name="basic">
+            <el-form-item v-if="isEdit" label="租户ID">
+              <div style="display: inline-flex; align-items: center; gap: 8px;">
+                <span style="font-family: monospace; color: #606266;">{{ editId }}</span>
+                <el-icon class="copy-icon" @click="copyId(editId)"><CopyDocument /></el-icon>
+              </div>
+            </el-form-item>
             <el-form-item label="租户名称" prop="tenantName">
               <el-input v-model="form.tenantName" placeholder="租户名称" />
             </el-form-item>
@@ -289,6 +302,15 @@ async function copyCredentials() {
   }
 }
 
+async function copyId(id) {
+  try {
+    await navigator.clipboard.writeText(String(id))
+    ElMessage.success('已复制 ID')
+  } catch {
+    ElMessage.error('复制失败')
+  }
+}
+
 function search() {
   query.page = 1
   fetchData()
@@ -474,3 +496,14 @@ async function handlePackageSubmit() {
 
 onMounted(fetchData)
 </script>
+
+<style scoped>
+.copy-icon {
+  cursor: pointer;
+  color: #909399;
+  transition: color 0.2s;
+}
+.copy-icon:hover {
+  color: #409eff;
+}
+</style>

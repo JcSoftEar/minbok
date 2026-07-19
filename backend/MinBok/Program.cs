@@ -142,6 +142,8 @@ builder.Services.AddScoped<ReservationService>();
 builder.Services.AddScoped<ClientAuthService>();
 builder.Services.AddScoped<ClientBizService>();
 builder.Services.AddScoped<ClientReservationService>();
+builder.Services.AddScoped<TenantPermissionService>();
+builder.Services.AddScoped<PackagePermissionService>();
 
 // Infrastructure
 builder.Services.AddSingleton(new SnowflakeIdGenerator(workerId: 1));
@@ -156,12 +158,14 @@ builder.Services.AddSingleton(sp =>
 // Permission filter as scoped (since it depends on AuthService)
 builder.Services.AddScoped<PermissionAuthorizationFilter>();
 builder.Services.AddScoped<PackagePermissionFilter>();
+builder.Services.AddScoped<TenantPermissionFilter>();
 
 // Controllers
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<PermissionAuthorizationFilter>();
     options.Filters.Add<PackagePermissionFilter>();
+    options.Filters.Add<TenantPermissionFilter>();
 }).AddJsonOptions(options =>
 {
     // Serialize long as string to preserve Snowflake ID precision in JS

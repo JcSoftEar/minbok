@@ -28,31 +28,61 @@
       </el-table>
     </div>
 
-    <!-- Package Edit Dialog -->
-    <el-dialog v-model="dialogVisible" title="编辑套餐" width="550px" :close-on-click-modal="false">
-      <el-form ref="formRef" :model="form" :rules="formRules" label-width="120px">
-        <el-form-item label="套餐名称" prop="name">
-          <el-input v-model="form.name" disabled />
-        </el-form-item>
-        <el-form-item label="价格(元/年)" prop="price">
-          <el-input-number v-model="form.price" :min="0" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="最大员工数" prop="maxStaff">
-          <el-input-number v-model="form.maxStaff" :min="1" :max="99999" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="最大门店数" prop="maxStores">
-          <el-input-number v-model="form.maxStores" :min="1" :max="999" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="最大服务数" prop="maxServices">
-          <el-input-number v-model="form.maxServices" :min="1" :max="99999" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="功能特性" prop="features">
-          <el-input v-model="form.features" type="textarea" :rows="3" placeholder="用逗号分隔功能特性" />
-        </el-form-item>
-        <el-form-item label="描述" prop="description">
-          <el-input v-model="form.description" type="textarea" :rows="2" />
-        </el-form-item>
-      </el-form>
+    <el-dialog v-model="dialogVisible" title="编辑套餐" width="750px" :close-on-click-modal="false">
+      <el-tabs v-model="activeTab">
+        <el-tab-pane label="基本信息" name="basic">
+          <el-form ref="formRef" :model="form" :rules="formRules" label-width="120px">
+            <el-form-item label="套餐名称" prop="name">
+              <el-input v-model="form.name" disabled />
+            </el-form-item>
+            <el-form-item label="价格(元/年)" prop="price">
+              <el-input-number v-model="form.price" :min="0" style="width: 100%" />
+            </el-form-item>
+            <el-form-item label="最大员工数" prop="maxStaff">
+              <el-input-number v-model="form.maxStaff" :min="1" :max="99999" style="width: 100%" />
+            </el-form-item>
+            <el-form-item label="最大门店数" prop="maxStores">
+              <el-input-number v-model="form.maxStores" :min="1" :max="999" style="width: 100%" />
+            </el-form-item>
+            <el-form-item label="最大服务数" prop="maxServices">
+              <el-input-number v-model="form.maxServices" :min="1" :max="99999" style="width: 100%" />
+            </el-form-item>
+            <el-form-item label="功能特性" prop="features">
+              <el-input v-model="form.features" type="textarea" :rows="3" placeholder="用逗号分隔功能特性" />
+            </el-form-item>
+            <el-form-item label="描述" prop="description">
+              <el-input v-model="form.description" type="textarea" :rows="2" />
+            </el-form-item>
+          </el-form>
+        </el-tab-pane>
+
+        <el-tab-pane label="权限绑定" name="permissions">
+          <div class="permission-toolbar">
+            <span class="permission-tip">勾选当前套餐包含的权限。新创建的租户店长角色会自动复制此处所有勾选项。</span>
+            <el-checkbox v-model="permissionExpandAll" @change="handleExpandAll">展开/折叠全部</el-checkbox>
+          </div>
+          <el-tree
+            ref="permTreeRef"
+            :data="permissionTree"
+            node-key="id"
+            show-checkbox
+            :default-expand-all="permissionExpandAll"
+            :props="{ children: 'children', label: 'name' }"
+            :check-strictly="false"
+            v-loading="permLoading"
+          >
+            <template #default="{ data }">
+              <span class="perm-node">
+                <span>{{ data.name }}</span>
+                <el-tag v-if="data.type === 0" type="info" size="small" style="margin-left: 8px">菜单</el-tag>
+                <el-tag v-else-if="data.type === 1" type="success" size="small" style="margin-left: 8px">按钮</el-tag>
+                <el-tag v-else-if="data.type === 2" type="warning" size="small" style="margin-left: 8px">功能</el-tag>
+                <span class="perm-code">{{ data.code }}</span>
+              </span>
+            </template>
+          </el-tree>
+        </el-tab-pane>
+      </el-tabs>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确认</el-button>
@@ -62,8 +92,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { getPackageList, updatePackage } from '@/api/packages'
+import { getPackagePermissions, updatePackagePermissions } from '@/api/package-permission'
 import { ElMessage } from 'element-plus'
 
 const loading = ref(false)
@@ -72,6 +103,13 @@ const dialogVisible = ref(false)
 const submitLoading = ref(false)
 const formRef = ref(null)
 const editId = ref(null)
+const activeTab = ref('basic')
+
+const permTreeRef = ref(null)
+const permissionTree = ref([])
+const permLoading = ref(false)
+const permissionExpandAll = ref(true)
+
 const form = ref({
   name: '',
   price: 0,
@@ -99,18 +137,69 @@ async function fetchData() {
   }
 }
 
-function openEdit(row) {
+async function openEdit(row) {
   editId.value = row.id
   form.value = { ...row, features: row.features || '' }
+  activeTab.value = 'basic'
+  permissionTree.value = []
   dialogVisible.value = true
+  await loadPackagePermissions(row.id)
+}
+
+async function loadPackagePermissions(packageId) {
+  permLoading.value = true
+  try {
+    const res = await getPackagePermissions(packageId)
+    const tree = res.data || []
+    permissionTree.value = tree
+    const checkedIds = collectCheckedIds(tree)
+    await nextTick()
+    permTreeRef.value?.setCheckedKeys(checkedIds)
+  } finally {
+    permLoading.value = false
+  }
+}
+
+function collectCheckedIds(nodes) {
+  const ids = []
+  const walk = (list) => {
+    list.forEach(n => {
+      if (n.isChecked && !n.children?.length) ids.push(n.id)
+      if (n.children?.length) walk(n.children)
+    })
+  }
+  walk(nodes || [])
+  return ids
+}
+
+function handleExpandAll(val) {
+  const tree = permTreeRef.value
+  if (!tree) return
+  const walk = (nodes) => {
+    nodes.forEach(n => {
+      tree.getNode(n.id)?.expand(val)
+      if (n.children?.length) walk(n.children)
+    })
+  }
+  walk(permissionTree.value)
 }
 
 async function handleSubmit() {
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (activeTab.value === 'basic') {
+    const valid = await formRef.value.validate().catch(() => false)
+    if (!valid) return
+  }
+
   submitLoading.value = true
   try {
     await updatePackage(editId.value, { ...form.value, id: editId.value })
+
+    const checkedNodes = permTreeRef.value?.getCheckedNodes() || []
+    const halfChecked = permTreeRef.value?.getHalfCheckedNodes() || []
+    const allChecked = [...checkedNodes, ...halfChecked]
+    const codes = allChecked.map(n => n.code).filter(Boolean)
+    await updatePackagePermissions(editId.value, codes)
+
     ElMessage.success('编辑成功')
     dialogVisible.value = false
     fetchData()
@@ -123,3 +212,29 @@ async function handleSubmit() {
 
 onMounted(fetchData)
 </script>
+
+<style scoped>
+.permission-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.permission-tip {
+  font-size: 13px;
+  color: #64748B;
+}
+
+.perm-node {
+  display: inline-flex;
+  align-items: center;
+}
+
+.perm-code {
+  margin-left: 8px;
+  font-size: 12px;
+  color: #94A3B8;
+  font-family: monospace;
+}
+</style>

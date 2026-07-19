@@ -3,6 +3,7 @@ using MinBok.Common;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
+using MinBok.Services.System;
 
 namespace MinBok.Services.Tenant;
 
@@ -10,11 +11,13 @@ public class TenantRoleService
 {
     private readonly AppDbContext _db;
     private readonly TenantContext _tenantContext;
+    private readonly PackagePermissionService _packagePermissionService;
 
-    public TenantRoleService(AppDbContext db, TenantContext tenantContext)
+    public TenantRoleService(AppDbContext db, TenantContext tenantContext, PackagePermissionService packagePermissionService)
     {
         _db = db;
         _tenantContext = tenantContext;
+        _packagePermissionService = packagePermissionService;
     }
 
     private long TenantId => _tenantContext.GetRequiredTenantId();
@@ -128,6 +131,20 @@ public class TenantRoleService
         if (role == null)
             return ApiResponse.Error("角色不存在", 404);
 
+        if (role.IsSystem)
+            return ApiResponse.Error("系统角色权限由套餐自动管理，不允许手动修改", 400);
+
+        // Filter codes to those allowed by the tenant's package
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        if (tenant == null)
+            return ApiResponse.Error("租户不存在", 400);
+
+        var allowedCodes = await _packagePermissionService.GetAllowedCodes(tenant.PackageId);
+        var validCodes = request.PermissionCodes
+            .Where(c => allowedCodes.Contains(c))
+            .Distinct()
+            .ToList();
+
         // Remove existing permissions
         var existing = await _db.TenantRolePermissions
             .Where(rp => rp.RoleId == roleId)
@@ -135,7 +152,7 @@ public class TenantRoleService
         _db.TenantRolePermissions.RemoveRange(existing);
 
         // Add new permissions
-        foreach (var code in request.PermissionCodes)
+        foreach (var code in validCodes)
         {
             _db.TenantRolePermissions.Add(new TenantRolePermission
             {
@@ -145,20 +162,73 @@ public class TenantRoleService
         }
 
         await _db.SaveChangesAsync();
-        return ApiResponse.Success(null, "权限设置成功");
+        return ApiResponse.Success(new { total = validCodes.Count, skipped = request.PermissionCodes.Count - validCodes.Count }, "权限设置成功");
+    }
+
+    /// <summary>
+    /// 返回该租户可分配的权限树（受套餐约束）+ 当前角色已勾选的项
+    /// </summary>
+    public async Task<ApiResponse> GetAssignablePermissions(long roleId)
+    {
+        var tenantId = TenantId;
+        var role = await _db.TenantRoles.FirstOrDefaultAsync(r => r.Id == roleId && r.TenantId == tenantId);
+        if (role == null)
+            return ApiResponse.Error("角色不存在", 404);
+
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        if (tenant == null)
+            return ApiResponse.Error("租户不存在", 400);
+
+        var allowedCodes = await _packagePermissionService.GetAllowedCodes(tenant.PackageId);
+        var checkedCodes = await _db.TenantRolePermissions
+            .Where(rp => rp.RoleId == roleId)
+            .Select(rp => rp.PermissionCode)
+            .ToListAsync();
+
+        var tree = await _db.TenantPermissions
+            .Where(p => allowedCodes.Contains(p.Code))
+            .OrderBy(p => p.Sort)
+            .ToListAsync();
+
+        var nodeList = tree.Select(p => new
+        {
+            p.Id,
+            p.ParentId,
+            p.Code,
+            p.Name,
+            p.Type,
+            p.Module,
+            p.Action,
+            p.Path,
+            p.Icon,
+            p.Sort,
+            p.Visible,
+            IsChecked = checkedCodes.Contains(p.Code)
+        }).ToList();
+
+        return ApiResponse.Success(nodeList);
     }
 
     public async Task<List<string>> GetUserPermissions(long tenantUserId)
     {
         var tenantUser = await _db.TenantUsers.FindAsync(tenantUserId);
-        if (tenantUser == null || !tenantUser.RoleId.HasValue)
-            return new List<string>();
+        if (tenantUser == null) return new List<string>();
 
-        var permissions = await _db.TenantRolePermissions
+        if (!tenantUser.RoleId.HasValue)
+        {
+            // Tenant admin (RoleId == null) - return all package permissions
+            var tenant = await _db.Tenants.FindAsync(tenantUser.TenantId);
+            if (tenant == null) return new List<string>();
+
+            return await _db.PackagePermissions
+                .Where(pp => pp.PackageId == tenant.PackageId)
+                .Select(pp => pp.PermissionCode)
+                .ToListAsync();
+        }
+
+        return await _db.TenantRolePermissions
             .Where(rp => rp.RoleId == tenantUser.RoleId.Value)
             .Select(rp => rp.PermissionCode)
             .ToListAsync();
-
-        return permissions;
     }
 }

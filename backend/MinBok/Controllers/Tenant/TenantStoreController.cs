@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MinBok.Attributes;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
@@ -24,6 +25,7 @@ public class TenantStoreController : ControllerBase
         long.Parse(User.FindFirstValue("tenant_id")!);
 
     [HttpGet]
+    [TenantPermission("store:view")]
     public async Task<ApiResponse> GetList([FromQuery] StoreQuery query)
     {
         var tenantId = GetTenantId();
@@ -43,6 +45,7 @@ public class TenantStoreController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [TenantPermission("store:view")]
     public async Task<ApiResponse> GetById(long id)
     {
         var tenantId = GetTenantId();
@@ -53,6 +56,7 @@ public class TenantStoreController : ControllerBase
     }
 
     [HttpPost]
+    [TenantPermission("store:create")]
     public async Task<ApiResponse> Create([FromBody] TenantCreateStoreRequest request)
     {
         var tenantId = GetTenantId();
@@ -91,6 +95,7 @@ public class TenantStoreController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [TenantPermission("store:edit")]
     public async Task<ApiResponse> Update(long id, [FromBody] TenantUpdateStoreRequest request)
     {
         var tenantId = GetTenantId();
@@ -121,6 +126,7 @@ public class TenantStoreController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [TenantPermission("store:delete")]
     public async Task<ApiResponse> Delete(long id)
     {
         var tenantId = GetTenantId();

@@ -2,18 +2,22 @@ using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.EntityFrameworkCore;
 using MinBok.Attributes;
 using MinBok.Common;
+using MinBok.Data;
 
 namespace MinBok.Middleware;
 
 public class PackagePermissionFilter : IAsyncAuthorizationFilter
 {
     private readonly TenantContext _tenantContext;
+    private readonly AppDbContext _db;
 
-    public PackagePermissionFilter(TenantContext tenantContext)
+    public PackagePermissionFilter(TenantContext tenantContext, AppDbContext db)
     {
         _tenantContext = tenantContext;
+        _db = db;
     }
 
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
@@ -32,19 +36,21 @@ public class PackagePermissionFilter : IAsyncAuthorizationFilter
 
         if (attr == null) return;
 
-        // If no tenant is set (platform admin), skip package check
         if (!_tenantContext.HasTenant) return;
 
-        // TODO: Resolve tenant's actual package level from TenantService
-        // For now, only basic validation exists — full implementation when TenantService is built
-        var tenantPackageLevel = PackageLevel.Free;
+        var tenantId = _tenantContext.GetRequiredTenantId();
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        if (tenant == null) return;
 
-        if (tenantPackageLevel < attr.MinimumLevel)
+        var hasPermission = await _db.PackagePermissions
+            .AnyAsync(pp => pp.PackageId == tenant.PackageId && pp.PermissionCode == attr.Code);
+
+        if (!hasPermission)
         {
             context.Result = new JsonResult(new
             {
                 Code = 403,
-                Message = $"当前套餐不支持此功能，需升级至 {attr.MinimumLevel} 及以上套餐"
+                Message = $"当前套餐未开通此功能（{attr.Code}）"
             })
             { StatusCode = 403 };
         }

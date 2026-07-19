@@ -8,12 +8,18 @@ public class DataSeeder
 {
     private readonly AppDbContext _db;
 
-    // Fixed IDs for seed permissions (must match AppDbContext.SeedData)
     private const long TenantSystemId = 46;
 
     private static readonly Permission[] SeedPermissions =
     {
         new() { Id = TenantSystemId, ParentId = 0, Name = "租户系统", Code = "tenant", Type = 0, Path = "/tenant", Component = "Layout", Icon = "Avatar", Sort = 7, Visible = 1, CreateTime = Now },
+        new() { Id = 47, ParentId = 1, Name = "租户权限目录", Code = "system:tenant-permission", Type = 0, Path = "/system/tenant-permissions", Component = "system/tenant-permission/index", Icon = "Lock", Sort = 10, Visible = 1, CreateTime = Now },
+        new() { Id = 48, ParentId = 47, Name = "查询租户权限", Code = "system:tenant-permission:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 49, ParentId = 47, Name = "新增租户权限", Code = "system:tenant-permission:add", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 50, ParentId = 47, Name = "编辑租户权限", Code = "system:tenant-permission:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = Now },
+        new() { Id = 51, ParentId = 47, Name = "删除租户权限", Code = "system:tenant-permission:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = Now },
+        new() { Id = 52, ParentId = 47, Name = "同步租户权限", Code = "system:tenant-permission:sync", Type = 1, Sort = 4, Visible = 0, CreateTime = Now },
+        new() { Id = 53, ParentId = 33, Name = "查询套餐权限", Code = "system:package:permission", Type = 1, Sort = 2, Visible = 0, CreateTime = Now }
     };
 
     private static readonly DateTime Now = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -28,12 +34,10 @@ public class DataSeeder
         await SeedPermissionsAsync();
         await FixExistingPermissionsAsync();
         await EnsureRolePermissionsAsync();
+        await EnsureTenantPermissionCatalogAsync();
         await EnsureDefaultTenantRolesAsync();
     }
 
-    /// <summary>
-    /// Insert new seed permissions that don't exist yet (upsert by ID)
-    /// </summary>
     private async Task SeedPermissionsAsync()
     {
         foreach (var perm in SeedPermissions)
@@ -45,7 +49,6 @@ public class DataSeeder
             }
             else
             {
-                // Update fields if already exists
                 existing.Name = perm.Name;
                 existing.Code = perm.Code;
                 existing.Type = perm.Type;
@@ -59,12 +62,9 @@ public class DataSeeder
         await _db.SaveChangesAsync();
     }
 
-    /// <summary>
-    /// Move tenant-related permissions under "租户系统" if not already
-    /// </summary>
     private async Task FixExistingPermissionsAsync()
     {
-        var idsToFix = new[] { 28L, 36L, 41L }; // 租户管理, 租户用户管理, 门店管理
+        var idsToFix = new[] { 28L, 36L, 41L };
         foreach (var id in idsToFix)
         {
             var perm = await _db.Permissions.FindAsync(id);
@@ -77,16 +77,12 @@ public class DataSeeder
         await _db.SaveChangesAsync();
     }
 
-    /// <summary>
-    /// Ensure super_admin role has all permissions up to the latest ID
-    /// </summary>
     private async Task EnsureRolePermissionsAsync()
     {
         var maxExistingId = await _db.RolePermissions
             .Where(rp => rp.RoleId == 1)
             .MaxAsync(rp => (long?)rp.PermissionId) ?? 0;
 
-        // Find any permission IDs > maxExistingId that the role doesn't have
         var missingIds = await _db.Permissions
             .Where(p => p.Id > maxExistingId)
             .Select(p => p.Id)
@@ -108,7 +104,46 @@ public class DataSeeder
     }
 
     /// <summary>
-    /// Backfill missing default tenant roles (店长, 员工) for existing tenants
+    /// Seed tenant permission catalog (47 entries) and package-permission bindings
+    /// </summary>
+    private async Task EnsureTenantPermissionCatalogAsync()
+    {
+        await EnsureTenantPermissionsAsync();
+        await EnsurePackagePermissionsAsync();
+    }
+
+    private async Task EnsureTenantPermissionsAsync()
+    {
+        var seedCatalog = BuildTenantPermissionCatalog();
+        var existingCodes = await _db.TenantPermissions.Select(p => p.Code).ToListAsync();
+
+        var toAdd = seedCatalog.Where(p => !existingCodes.Contains(p.Code)).ToList();
+        if (toAdd.Count > 0)
+        {
+            _db.TenantPermissions.AddRange(toAdd);
+            await _db.SaveChangesAsync();
+        }
+    }
+
+    private async Task EnsurePackagePermissionsAsync()
+    {
+        var seedBindings = BuildPackagePermissionBindings();
+        var existing = await _db.PackagePermissions.ToListAsync();
+
+        var toAdd = seedBindings
+            .Where(b => !existing.Any(e => e.PackageId == b.PackageId && e.PermissionCode == b.PermissionCode))
+            .ToList();
+
+        if (toAdd.Count > 0)
+        {
+            _db.PackagePermissions.AddRange(toAdd);
+            await _db.SaveChangesAsync();
+        }
+    }
+
+    /// <summary>
+    /// Backfill missing default tenant roles (店长, 员工) for existing tenants.
+    /// 店长角色不补权限，由租户管理员手动分配。
     /// </summary>
     private async Task EnsureDefaultTenantRolesAsync()
     {
@@ -127,39 +162,21 @@ public class DataSeeder
 
             if (!hasManager)
             {
-                var managerRole = new TenantRole
+                _db.TenantRoles.Add(new TenantRole
                 {
                     TenantId = tenant.Id,
                     Name = "店长",
-                    Description = "系统默认角色，拥有服务管理相关权限",
+                    Description = "系统默认角色",
                     Status = 1,
                     IsSystem = true,
                     CreateTime = DateTime.UtcNow
-                };
-                _db.TenantRoles.Add(managerRole);
-                await _db.SaveChangesAsync();
-
-                var servicePermissions = new[]
-                {
-                    "category:view", "category:create", "category:edit", "category:delete",
-                    "service:view", "service:create", "service:edit", "service:delete",
-                    "staff:view", "staff:create", "staff:edit", "staff:delete",
-                    "schedule:view", "schedule:create", "schedule:edit", "schedule:delete"
-                };
-                foreach (var code in servicePermissions)
-                {
-                    _db.TenantRolePermissions.Add(new TenantRolePermission
-                    {
-                        RoleId = managerRole.Id,
-                        PermissionCode = code
-                    });
-                }
+                });
                 await _db.SaveChangesAsync();
             }
 
             if (!hasStaff)
             {
-                var staffRole = new TenantRole
+                _db.TenantRoles.Add(new TenantRole
                 {
                     TenantId = tenant.Id,
                     Name = "员工",
@@ -167,10 +184,196 @@ public class DataSeeder
                     Status = 1,
                     IsSystem = true,
                     CreateTime = DateTime.UtcNow
-                };
-                _db.TenantRoles.Add(staffRole);
+                });
                 await _db.SaveChangesAsync();
             }
         }
+    }
+
+    private static List<TenantPermission> BuildTenantPermissionCatalog()
+    {
+        var list = new List<TenantPermission>();
+        long id = 1;
+
+        void AddModule(string code, string name, string path, string icon, int sort, string[] actions)
+        {
+            var parentId = id;
+            list.Add(new TenantPermission
+            {
+                Id = id++, ParentId = 0, Code = code, Name = name,
+                Type = 0, Module = code, Action = null,
+                Path = path, Icon = icon, Sort = sort, Visible = 1, Status = 1,
+                CreateTime = Now
+            });
+            var actionNames = new Dictionary<string, string>
+            {
+                { "view", "查看" }, { "create", "新增" }, { "edit", "编辑" }, { "delete", "删除" }
+            };
+            for (int i = 0; i < actions.Length; i++)
+            {
+                var act = actions[i];
+                list.Add(new TenantPermission
+                {
+                    Id = id++, ParentId = parentId, Code = $"{code}:{act}",
+                    Name = actionNames.GetValueOrDefault(act, act),
+                    Type = 1, Module = code, Action = act,
+                    Path = null, Icon = null, Sort = i, Visible = 0, Status = 1,
+                    CreateTime = Now
+                });
+            }
+        }
+
+        // Feature toggles root
+        var featureRootId = id;
+        list.Add(new TenantPermission
+        {
+            Id = id++, ParentId = 0, Code = "feature", Name = "功能开关",
+            Type = 0, Module = "feature", Action = null,
+            Path = null, Icon = "Switch", Sort = 0, Visible = 1, Status = 1,
+            CreateTime = Now
+        });
+        var features = new[]
+        {
+            ("feature:schedule", "排班功能", 0),
+            ("feature:member", "会员功能", 1),
+            ("feature:card", "会员卡功能", 2),
+            ("feature:marketing", "营销功能", 3),
+            ("feature:report", "报表功能", 4),
+            ("feature:multi-store", "多门店功能", 5)
+        };
+        foreach (var (code, name, sort) in features)
+        {
+            var parts = code.Split(':');
+            list.Add(new TenantPermission
+            {
+                Id = id++, ParentId = featureRootId, Code = code, Name = name,
+                Type = 2, Module = parts[0], Action = parts[1],
+                Path = null, Icon = null, Sort = sort, Visible = 1, Status = 1,
+                CreateTime = Now
+            });
+        }
+
+        // Module permissions
+        AddModule("category", "分类管理", "/tenant/services/categories", "Menu", 1, new[] { "view", "create", "edit", "delete" });
+        AddModule("service", "服务项目", "/tenant/services/items", "ShoppingCart", 2, new[] { "view", "create", "edit", "delete" });
+        AddModule("staff", "员工管理", "/tenant/services/staff", "User", 3, new[] { "view", "create", "edit", "delete" });
+        AddModule("schedule", "排班管理", "/tenant/services/schedule", "Calendar", 4, new[] { "view", "create", "edit", "delete" });
+        AddModule("store", "门店管理", "/tenant/stores", "Shop", 5, new[] { "view", "create", "edit", "delete" });
+        AddModule("reservation", "预约管理", "/tenant/reservations", "Calendar", 6, new[] { "view", "create", "edit", "delete" });
+        AddModule("customer", "客户管理", "/tenant/customers", "User", 7, new[] { "view", "create", "edit", "delete" });
+        AddModule("member", "会员管理", "/tenant/members", "Avatar", 8, new[] { "view", "create", "edit", "delete" });
+        AddModule("card", "会员卡", "/tenant/cards", "CreditCard", 9, new[] { "view", "create", "edit", "delete" });
+        AddModule("marketing", "营销活动", "/tenant/marketing", "Promotion", 10, new[] { "view", "create", "edit", "delete" });
+
+        // report module (view only)
+        var reportParentId = id;
+        list.Add(new TenantPermission
+        {
+            Id = id++, ParentId = 0, Code = "report", Name = "报表",
+            Type = 0, Module = "report", Action = null,
+            Path = "/tenant/reports", Icon = "DataAnalysis", Sort = 11, Visible = 1, Status = 1,
+            CreateTime = Now
+        });
+        list.Add(new TenantPermission
+        {
+            Id = id++, ParentId = reportParentId, Code = "report:view",
+            Name = "查看报表",
+            Type = 1, Module = "report", Action = "view",
+            Path = null, Icon = null, Sort = 0, Visible = 0, Status = 1,
+            CreateTime = Now
+        });
+
+        // System permissions for tenant (user/role/settings)
+        AddModule("user", "用户管理", "/tenant/users", "User", 12, new[] { "view", "create", "edit", "delete" });
+        AddModule("role", "角色管理", "/tenant/roles", "Avatar", 13, new[] { "view", "create", "edit", "delete" });
+        AddModule("settings", "设置", "/tenant/settings", "Tools", 14, new[] { "view", "edit" });
+
+        return list;
+    }
+
+    private static List<PackagePermission> BuildPackagePermissionBindings()
+    {
+        var bindings = new List<PackagePermission>();
+        DateTime now = DateTime.UtcNow;
+        long id = 1;
+
+        void Add(long packageId, string code)
+        {
+            bindings.Add(new PackagePermission { Id = id++, PackageId = packageId, PermissionCode = code, CreateTime = now });
+        }
+
+        void AddMany(long packageId, string[] codes)
+        {
+            foreach (var c in codes) Add(packageId, c);
+        }
+
+        // Free (PackageId=1): basic view + create/edit on category/service
+        AddMany(1, new[] {
+            "feature:schedule",
+            "category:view", "category:create", "category:edit",
+            "service:view", "service:create", "service:edit",
+            "staff:view",
+            "store:view",
+            "reservation:view", "reservation:create",
+            "customer:view"
+        });
+
+        // Basic (PackageId=2): + delete, staff CRUD, schedule CRUD
+        AddMany(2, new[] {
+            "feature:schedule",
+            "category:view", "category:create", "category:edit", "category:delete",
+            "service:view", "service:create", "service:edit", "service:delete",
+            "staff:view", "staff:create", "staff:edit",
+            "schedule:view", "schedule:create", "schedule:edit", "schedule:delete",
+            "store:view",
+            "reservation:view", "reservation:create",
+            "customer:view"
+        });
+
+        // Standard (PackageId=3): + staff delete, reservation/customer CRUD, report
+        AddMany(3, new[] {
+            "feature:schedule", "feature:report",
+            "category:view", "category:create", "category:edit", "category:delete",
+            "service:view", "service:create", "service:edit", "service:delete",
+            "staff:view", "staff:create", "staff:edit", "staff:delete",
+            "schedule:view", "schedule:create", "schedule:edit", "schedule:delete",
+            "store:view", "store:create", "store:edit",
+            "reservation:view", "reservation:create", "reservation:edit", "reservation:delete",
+            "customer:view", "customer:create", "customer:edit",
+            "report:view"
+        });
+
+        // Business (PackageId=4): + member/card, multi-store
+        AddMany(4, new[] {
+            "feature:schedule", "feature:report", "feature:member", "feature:card",
+            "category:view", "category:create", "category:edit", "category:delete",
+            "service:view", "service:create", "service:edit", "service:delete",
+            "staff:view", "staff:create", "staff:edit", "staff:delete",
+            "schedule:view", "schedule:create", "schedule:edit", "schedule:delete",
+            "store:view", "store:create", "store:edit", "store:delete",
+            "reservation:view", "reservation:create", "reservation:edit", "reservation:delete",
+            "customer:view", "customer:create", "customer:edit", "customer:delete",
+            "member:view", "member:create", "member:edit", "member:delete",
+            "card:view", "card:create", "card:edit", "card:delete",
+            "report:view"
+        });
+
+        // Enterprise (PackageId=5): + marketing, multi-store feature
+        AddMany(5, new[] {
+            "feature:schedule", "feature:report", "feature:member", "feature:card", "feature:marketing", "feature:multi-store",
+            "category:view", "category:create", "category:edit", "category:delete",
+            "service:view", "service:create", "service:edit", "service:delete",
+            "staff:view", "staff:create", "staff:edit", "staff:delete",
+            "schedule:view", "schedule:create", "schedule:edit", "schedule:delete",
+            "store:view", "store:create", "store:edit", "store:delete",
+            "reservation:view", "reservation:create", "reservation:edit", "reservation:delete",
+            "customer:view", "customer:create", "customer:edit", "customer:delete",
+            "member:view", "member:create", "member:edit", "member:delete",
+            "card:view", "card:create", "card:edit", "card:delete",
+            "marketing:view", "marketing:create", "marketing:edit", "marketing:delete",
+            "report:view"
+        });
+
+        return bindings;
     }
 }

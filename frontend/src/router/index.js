@@ -54,6 +54,12 @@ const routes = [
         meta: { title: '权限管理', icon: 'Lock', permission: 'system:permission:query' }
       },
       {
+        path: 'system/tenant-permissions',
+        name: 'TenantPermissions',
+        component: () => import('../views/system/tenant-permission/index.vue'),
+        meta: { title: '租户权限', icon: 'Lock', permission: 'system:tenant-permission:query' }
+      },
+      {
         path: 'system/settings',
         name: 'Settings',
         component: () => import('../views/system/settings/index.vue'),

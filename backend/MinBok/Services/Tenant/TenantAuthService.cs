@@ -85,7 +85,8 @@ public class TenantAuthService
             ? await _roleService.GetUserPermissions(tenantUserId.Value)
             : new List<string>();
 
-        bool HasPerm(string code) => permissions.Count == 0 || permissions.Contains(code);
+        bool HasPerm(string code) => permissions.Contains(code);
+        bool HasFeature(string code) => permissions.Contains(code);
 
         var menus = new List<object>();
 
@@ -94,7 +95,7 @@ public class TenantAuthService
         if (HasPerm("store:view"))
             menus.Add(new { name = "门店管理", path = "/tenant/stores", icon = "Shop" });
 
-        bool hasServiceMenu = HasPerm("category:view") || HasPerm("service:view") || (tenant.HasSchedule && HasPerm("staff:view"));
+        bool hasServiceMenu = HasPerm("category:view") || HasPerm("service:view") || (HasFeature("feature:schedule") && HasPerm("staff:view"));
         if (hasServiceMenu)
         {
             var serviceChildren = new List<object>();
@@ -102,9 +103,9 @@ public class TenantAuthService
                 serviceChildren.Add(new { name = "服务分类", path = "/tenant/services/categories", icon = "Menu" });
             if (HasPerm("service:view"))
                 serviceChildren.Add(new { name = "服务项目", path = "/tenant/services/items", icon = "ShoppingCart" });
-            if (tenant.HasSchedule && HasPerm("staff:view"))
+            if (HasFeature("feature:schedule") && HasPerm("staff:view"))
                 serviceChildren.Add(new { name = "员工管理", path = "/tenant/services/staff", icon = "User" });
-            if (tenant.HasSchedule && HasPerm("schedule:view"))
+            if (HasFeature("feature:schedule") && HasPerm("schedule:view"))
                 serviceChildren.Add(new { name = "排班管理", path = "/tenant/services/schedule", icon = "Calendar" });
 
             if (serviceChildren.Count > 0)
@@ -127,19 +128,18 @@ public class TenantAuthService
         if (HasPerm("settings:view"))
             menus.Add(new { name = "设置", path = "/tenant/settings", icon = "Tools" });
 
-        // Conditional menus based on tenant feature flags
-        if (tenant.HasSchedule)
+        if (HasFeature("feature:schedule"))
         {
             if (HasPerm("reservation:view"))
                 menus.Add(new { name = "预约管理", path = "/tenant/reservations", icon = "Calendar" });
             if (HasPerm("customer:view"))
                 menus.Add(new { name = "客户管理", path = "/tenant/customers", icon = "User" });
         }
-        if (tenant.HasMember && HasPerm("member:view"))
+        if (HasFeature("feature:member") && HasPerm("member:view"))
             menus.Add(new { name = "会员管理", path = "/tenant/members", icon = "Avatar" });
-        if (tenant.HasMarketing && HasPerm("marketing:view"))
+        if (HasFeature("feature:marketing") && HasPerm("marketing:view"))
             menus.Add(new { name = "营销", path = "/tenant/marketing", icon = "Promotion" });
-        if (tenant.HasReport && HasPerm("report:view"))
+        if (HasFeature("feature:report") && HasPerm("report:view"))
             menus.Add(new { name = "报表", path = "/tenant/reports", icon = "DataAnalysis" });
 
         return menus;
