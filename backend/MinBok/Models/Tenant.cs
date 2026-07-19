@@ -4,7 +4,7 @@ using MinBok.Common;
 
 namespace MinBok.Models;
 
-[Table("sys_tenant_info")]
+[Table("biz_tenant")]
 public class Tenant : ISnowflakeEntity, IMultiTenantEntity
 {
     [Key]

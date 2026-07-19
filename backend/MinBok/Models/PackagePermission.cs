@@ -4,7 +4,7 @@ using MinBok.Common;
 
 namespace MinBok.Models;
 
-[Table("sys_package_permission")]
+[Table("biz_package_permission")]
 public class PackagePermission : ISnowflakeEntity
 {
     [Key]

@@ -4,13 +4,15 @@ using MinBok.Common;
 
 namespace MinBok.Models;
 
-[Table("sys_tenant_role_permission")]
+[Table("tenant_role_permission")]
 public class TenantRolePermission : ISnowflakeEntity
 {
     [Key]
     public long Id { get; set; }
 
     public long RoleId { get; set; }
+
+    public long TenantId { get; set; }
 
     [Required, MaxLength(100)]
     public string PermissionCode { get; set; } = string.Empty;

@@ -4,7 +4,7 @@ using MinBok.Common;
 
 namespace MinBok.Models;
 
-[Table("sys_member_level")]
+[Table("tenant_member_level")]
 public class MemberLevel : ISnowflakeEntity, IMultiTenantEntity
 {
     [Key]

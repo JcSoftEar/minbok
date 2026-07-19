@@ -4,7 +4,7 @@ using MinBok.Common;
 
 namespace MinBok.Models;
 
-[Table("sys_staff_schedule")]
+[Table("tenant_staff_schedule")]
 public class StaffSchedule : ISnowflakeEntity, IMultiTenantEntity
 {
     [Key]
