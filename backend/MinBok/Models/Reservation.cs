@@ -53,4 +53,10 @@ public class Reservation : ISnowflakeEntity, IMultiTenantEntity
     public DateTime? CompleteTime { get; set; }
 
     public DateTime? CancelTime { get; set; }
+
+    /// <summary>预约项目明细</summary>
+    public ICollection<ReservationItem>? ReservationItems { get; set; }
+
+    /// <summary>是否已发送微信提醒</summary>
+    public bool ReminderSent { get; set; }
 }

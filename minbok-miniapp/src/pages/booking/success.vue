@@ -14,14 +14,37 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
+import { subscribeBookingSuccess, subscribeBookingRemind } from '@/utils/notify'
 
 const reservationId = ref('')
 
 onLoad((q) => {
   reservationId.value = String(q?.id || '')
 })
+
+onMounted(() => {
+  subscribeTemplates()
+})
+
+async function subscribeTemplates() {
+  const successTmpl = import.meta.env.VITE_TMPL_BOOKING_SUCCESS as string
+  const remindTmpl = import.meta.env.VITE_TMPL_BOOKING_REMIND as string
+
+  if (!successTmpl) return
+
+  const successAccepted = await subscribeBookingSuccess(successTmpl)
+
+  if (successAccepted && remindTmpl) {
+    await subscribeBookingRemind(remindTmpl)
+    uni.showToast({ title: '已订阅通知，预约状态变化时将提醒您', icon: 'none' })
+  } else if (successAccepted) {
+    uni.showToast({ title: '已订阅预约成功通知', icon: 'none' })
+  } else {
+    uni.showToast({ title: '订阅通知后可及时获取预约状态变化', icon: 'none' })
+  }
+}
 
 function goOrders() {
   uni.switchTab({ url: '/pages/order/list' })

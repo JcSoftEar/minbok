@@ -30,6 +30,7 @@ using MinBok.Services.System;
 using MinBok.Services.Biz;
 using MinBok.Services.Tenant;
 using MinBok.Services.Client;
+using MinBok.BackgroundServices;
 
 // DatabaseProvider extension
 static string GetDatabaseProvider(WebApplicationBuilder builder)
@@ -162,6 +163,9 @@ builder.Services.AddSingleton(sp =>
 });
 
 // Permission filter as scoped (since it depends on AuthService)
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<WechatNotifyService>();
+builder.Services.AddHostedService<ReminderBackgroundService>();
 builder.Services.AddScoped<PermissionAuthorizationFilter>();
 builder.Services.AddScoped<PackagePermissionFilter>();
 builder.Services.AddScoped<TenantPermissionFilter>();
