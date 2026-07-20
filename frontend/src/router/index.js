@@ -19,18 +19,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
   {
-    path: '/pricing',
-    name: 'Pricing',
-    component: () => import('../views/pricing/index.vue'),
-    meta: { title: '定价', noAuth: true }
-  },
-  {
-    path: '/register',
-    name: 'Register',
-    component: () => import('../views/register/index.vue'),
-    meta: { title: '注册', noAuth: true }
-  },
-  {
     path: '/login',
     name: 'Login',
     component: () => import('../views/login/index.vue'),

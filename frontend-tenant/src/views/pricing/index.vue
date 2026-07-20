@@ -3,7 +3,7 @@
     <!-- Hero -->
     <section class="hero">
       <div class="container">
-        <div class="hero-badge">🚀 个体服务者的私域经营工具</div>
+        <div class="hero-badge">个体服务者的私域经营工具</div>
         <h1 class="hero-title">高效经营你的生意，从 MinBok 开始</h1>
         <p class="hero-desc">免费版满足基础经营需求，专业版解锁全部增长能力</p>
         <div class="hero-price-anchor">
