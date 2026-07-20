@@ -26,7 +26,7 @@
       <div class="container hero-content">
         <div class="hero-text">
           <h1 class="hero-title">
-            <span class="hero-title-line">让每位手艺人</span>
+            <span class="hero-title-line">让每家小微企业和个体户</span>
             <span class="hero-title-gradient">拥有自己的预约系统</span>
           </h1>
           <p class="hero-desc">
@@ -40,7 +40,7 @@
             <el-button size="large" class="btn-outline-lg" @click="$router.push('/login')">登录</el-button>
           </div>
           <div class="hero-stats">
-            <span class="hero-stat">已服务 <strong>1000+</strong> 手艺人</span>
+            <span class="hero-stat">已服务 <strong>1000+</strong> 小微企业和个体户</span>
             <span class="hero-stat-dot"></span>
             <span class="hero-stat">累计预约 <strong>50,000+</strong> 次</span>
           </div>
@@ -125,6 +125,247 @@
       </div>
     </section>
 
+    <!-- Screenshots Carousel -->
+    <section class="section section-screenshots">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">看看产品长什么样</h2>
+          <p class="section-desc">简洁易用的界面，专为小微企业和个体户打造</p>
+        </div>
+        <div class="carousel-wrapper">
+          <el-carousel :interval="5000" height="460px" indicator-position="outside" arrow="always">
+            <el-carousel-item v-for="slide in screenshots" :key="slide.id">
+              <div class="screenshot-frame">
+                <div class="screenshot-header">
+                  <div class="screenshot-dots">
+                    <span class="screenshot-dot red"></span>
+                    <span class="screenshot-dot yellow"></span>
+                    <span class="screenshot-dot green"></span>
+                  </div>
+                  <div class="screenshot-url">MinBok · {{ slide.title }}</div>
+                </div>
+                <div class="screenshot-body">
+                  <!-- 预约看板 -->
+                  <template v-if="slide.id === 'booking'">
+                    <div class="sc-booking">
+                      <div class="sc-booking-header">
+                        <div class="sc-booking-title">今日预约</div>
+                        <div class="sc-booking-date">2026年7月20日 星期一</div>
+                      </div>
+                      <div class="sc-booking-cal">
+                        <div class="sc-booking-cal-header">
+                          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                        </div>
+                        <div class="sc-booking-cal-body">
+                          <div class="sc-booking-row">
+                            <span></span><span></span><span></span><span></span><span></span><span>1</span><span>2</span>
+                          </div>
+                          <div class="sc-booking-row">
+                            <span>3</span><span>4</span><span>5</span><span class="sc-event">6</span><span>7</span><span>8</span><span>9</span>
+                          </div>
+                          <div class="sc-booking-row">
+                            <span class="sc-event">10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span>
+                          </div>
+                          <div class="sc-booking-row">
+                            <span>17</span><span>18</span><span class="sc-event">19</span><span class="sc-today">20</span><span>21</span><span>22</span><span>23</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="sc-booking-list">
+                        <div class="sc-booking-item">
+                          <span class="sc-booking-dot" style="background:#6366f1"></span>
+                          <div class="sc-booking-info">
+                            <span class="sc-booking-name">剪发 · 张师傅</span>
+                            <span class="sc-booking-time">14:00 - 15:00</span>
+                          </div>
+                          <span class="sc-booking-status status-confirmed">已确认</span>
+                        </div>
+                        <div class="sc-booking-item">
+                          <span class="sc-booking-dot" style="background:#f59e0b"></span>
+                          <div class="sc-booking-info">
+                            <span class="sc-booking-name">染发 · 李女士</span>
+                            <span class="sc-booking-time">15:30 - 17:00</span>
+                          </div>
+                          <span class="sc-booking-status status-pending">待确认</span>
+                        </div>
+                        <div class="sc-booking-item">
+                          <span class="sc-booking-dot" style="background:#10b981"></span>
+                          <div class="sc-booking-info">
+                            <span class="sc-booking-name">护理 · 王先生</span>
+                            <span class="sc-booking-time">17:30 - 18:30</span>
+                          </div>
+                          <span class="sc-booking-status status-confirmed">已确认</span>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+
+                  <!-- 客户管理 -->
+                  <template v-if="slide.id === 'customers'">
+                    <div class="sc-customers">
+                      <div class="sc-customers-header">
+                        <div class="sc-customers-search">
+                          <span class="sc-search-icon">Q</span>
+                          <span class="sc-search-text">搜索客户姓名、手机号...</span>
+                        </div>
+                        <div class="sc-customers-add">+ 添加</div>
+                      </div>
+                      <div class="sc-customers-tags">
+                        <span class="sc-tag sc-tag-active">全部</span>
+                        <span class="sc-tag">高活跃</span>
+                        <span class="sc-tag">沉睡</span>
+                        <span class="sc-tag">新客</span>
+                        <span class="sc-tag">会员</span>
+                      </div>
+                      <div class="sc-customers-list">
+                        <div class="sc-customer-item">
+                          <div class="sc-customer-avatar" style="background:#6366f1">张</div>
+                          <div class="sc-customer-info">
+                            <span class="sc-customer-name">张伟</span>
+                            <span class="sc-customer-meta">消费 12 次 · 会员</span>
+                          </div>
+                          <span class="sc-customer-phone">138****5678</span>
+                        </div>
+                        <div class="sc-customer-item">
+                          <div class="sc-customer-avatar" style="background:#f59e0b">李</div>
+                          <div class="sc-customer-info">
+                            <span class="sc-customer-name">李婷</span>
+                            <span class="sc-customer-meta">消费 8 次 · 新客</span>
+                          </div>
+                          <span class="sc-customer-phone">139****2345</span>
+                        </div>
+                        <div class="sc-customer-item">
+                          <div class="sc-customer-avatar" style="background:#10b981">王</div>
+                          <div class="sc-customer-info">
+                            <span class="sc-customer-name">王强</span>
+                            <span class="sc-customer-meta">消费 24 次 · 会员</span>
+                          </div>
+                          <span class="sc-customer-phone">136****8901</span>
+                        </div>
+                        <div class="sc-customer-item">
+                          <div class="sc-customer-avatar" style="background:#ec4899">陈</div>
+                          <div class="sc-customer-info">
+                            <span class="sc-customer-name">陈芳</span>
+                            <span class="sc-customer-meta">消费 3 次 · 沉睡</span>
+                          </div>
+                          <span class="sc-customer-phone">137****4567</span>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+
+                  <!-- 数据报表 -->
+                  <template v-if="slide.id === 'reports'">
+                    <div class="sc-reports">
+                      <div class="sc-reports-header">
+                        <div class="sc-reports-period">本月经营数据</div>
+                        <div class="sc-reports-export">导出报表</div>
+                      </div>
+                      <div class="sc-reports-cards">
+                        <div class="sc-report-card" style="border-left-color:#6366f1">
+                          <span class="sc-report-label">营业额</span>
+                          <span class="sc-report-value">&yen;28,560</span>
+                          <span class="sc-report-change up">+12.5%</span>
+                        </div>
+                        <div class="sc-report-card" style="border-left-color:#f59e0b">
+                          <span class="sc-report-label">预约单数</span>
+                          <span class="sc-report-value">186</span>
+                          <span class="sc-report-change up">+8.3%</span>
+                        </div>
+                        <div class="sc-report-card" style="border-left-color:#10b981">
+                          <span class="sc-report-label">新客数</span>
+                          <span class="sc-report-value">42</span>
+                          <span class="sc-report-change up">+23.1%</span>
+                        </div>
+                        <div class="sc-report-card" style="border-left-color:#ec4899">
+                          <span class="sc-report-label">客单价</span>
+                          <span class="sc-report-value">&yen;153</span>
+                          <span class="sc-report-change down">-2.1%</span>
+                        </div>
+                      </div>
+                      <div class="sc-reports-chart">
+                        <div class="sc-chart-title">近7日营业额趋势</div>
+                        <div class="sc-chart-bars">
+                          <div class="sc-bar-item">
+                            <div class="sc-bar" style="height:60%"></div>
+                            <span class="sc-bar-label">周一</span>
+                          </div>
+                          <div class="sc-bar-item">
+                            <div class="sc-bar" style="height:45%"></div>
+                            <span class="sc-bar-label">周二</span>
+                          </div>
+                          <div class="sc-bar-item">
+                            <div class="sc-bar" style="height:75%"></div>
+                            <span class="sc-bar-label">周三</span>
+                          </div>
+                          <div class="sc-bar-item">
+                            <div class="sc-bar" style="height:90%"></div>
+                            <span class="sc-bar-label">周四</span>
+                          </div>
+                          <div class="sc-bar-item">
+                            <div class="sc-bar" style="height:55%"></div>
+                            <span class="sc-bar-label">周五</span>
+                          </div>
+                          <div class="sc-bar-item">
+                            <div class="sc-bar" style="height:80%"></div>
+                            <span class="sc-bar-label">周六</span>
+                          </div>
+                          <div class="sc-bar-item">
+                            <div class="sc-bar" style="height:70%"></div>
+                            <span class="sc-bar-label">周日</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+
+                  <!-- 定价套餐 -->
+                  <template v-if="slide.id === 'pricing'">
+                    <div class="sc-pricing">
+                      <div class="sc-pricing-cards">
+                        <div class="sc-pricing-card sc-pricing-free">
+                          <div class="sc-pricing-card-name">免费版</div>
+                          <div class="sc-pricing-card-price">¥0</div>
+                          <div class="sc-pricing-card-features">
+                            <span>基础预约</span>
+                            <span>客户管理</span>
+                            <span>5名员工</span>
+                          </div>
+                        </div>
+                        <div class="sc-pricing-card sc-pricing-rec">
+                          <div class="sc-pricing-card-name">标准版</div>
+                          <div class="sc-pricing-card-price">¥199<span class="sc-pricing-unit">/年</span></div>
+                          <div class="sc-pricing-card-badge">推荐</div>
+                          <div class="sc-pricing-card-features">
+                            <span>全部功能</span>
+                            <span>50名员工</span>
+                            <span>数据报表</span>
+                          </div>
+                        </div>
+                        <div class="sc-pricing-card sc-pricing-pro">
+                          <div class="sc-pricing-card-name">企业版</div>
+                          <div class="sc-pricing-card-price">¥599<span class="sc-pricing-unit">/年</span></div>
+                          <div class="sc-pricing-card-features">
+                            <span>不限员工</span>
+                            <span>专属客服</span>
+                            <span>私有部署</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+              <div class="screenshot-caption">
+                <h3 class="screenshot-caption-title" :style="{ color: slide.color }">{{ slide.title }}</h3>
+                <p class="screenshot-caption-desc">{{ slide.desc }}</p>
+              </div>
+            </el-carousel-item>
+          </el-carousel>
+        </div>
+      </div>
+    </section>
+
     <!-- Pricing -->
     <section id="packages" class="section section-pricing">
       <div class="container">
@@ -199,7 +440,7 @@
     <section id="reviews" class="section section-reviews">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">手艺人们都在用</h2>
+          <h2 class="section-title">小微企业和个体户都在用</h2>
           <p class="section-desc">听听真实用户怎么说</p>
         </div>
         <div class="review-grid">
@@ -286,7 +527,7 @@
         <div class="footer-inner">
           <div class="footer-brand">
             <span class="footer-logo">MinBok</span>
-            <p class="footer-tagline">让每位手艺人拥有自己的预约系统</p>
+            <p class="footer-tagline">让每家小微企业和个体户拥有自己的预约系统</p>
           </div>
           <div class="footer-links">
             <div class="footer-col">
@@ -359,6 +600,33 @@ const faqItems = [
 
 const faqLeft = ref(faqItems.slice(0, 4))
 const faqRight = ref(faqItems.slice(4))
+
+const screenshots = [
+  {
+    id: 'booking',
+    title: '预约看板',
+    desc: '直观的日历与列表视图，预约状态一目了然',
+    color: '#6366f1'
+  },
+  {
+    id: 'customers',
+    title: '客户管理',
+    desc: '完整客户档案，搜索筛选、标签分组，精准营销',
+    color: '#f59e0b'
+  },
+  {
+    id: 'reports',
+    title: '数据报表',
+    desc: '经营数据可视化，多维度分析辅助决策',
+    color: '#10b981'
+  },
+  {
+    id: 'pricing',
+    title: '定价套餐',
+    desc: '灵活套餐方案，按需选择，随时升级',
+    color: '#ec4899'
+  }
+]
 
 const planMeta = [
   { level: 0, badge: '推荐', recommended: true, subtitle: '基础经营工具', priceNote: '永久免费', ctaText: '免费注册' },
@@ -567,11 +835,11 @@ onUnmounted(() => {
 /* ===== Hero ===== */
 .hero {
   position: relative;
-  min-height: 88vh;
+  min-height: 70vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 100px 0 60px;
+  padding: 80px 0 60px;
   overflow: hidden;
   background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 30%, #faf5ff 60%, #fff 100%);
 }
@@ -1445,7 +1713,592 @@ onUnmounted(() => {
   color: #475569;
 }
 
-/* ===== Responsive ===== */
+/* ===== Screenshots Carousel ===== */
+.section-screenshots {
+  background: #fff;
+  padding: 80px 0 60px;
+}
+
+.carousel-wrapper {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.carousel-wrapper :deep(.el-carousel__container) {
+  margin-bottom: 8px;
+}
+
+.carousel-wrapper :deep(.el-carousel__button) {
+  background: #cbd5e1;
+  width: 32px;
+  height: 6px;
+  border-radius: 3px;
+  opacity: 1;
+}
+
+.carousel-wrapper :deep(.el-carousel__indicator.is-active .el-carousel__button) {
+  background: #6366f1;
+  width: 40px;
+}
+
+.carousel-wrapper :deep(.el-carousel__arrow) {
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  color: #475569;
+  font-size: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.carousel-wrapper :deep(.el-carousel__arrow:hover) {
+  background: #f8fafc;
+  color: #6366f1;
+}
+
+.carousel-wrapper :deep(.el-carousel__indicators--outside) {
+  position: static;
+  margin-top: 16px;
+}
+
+/* Screenshot browser frame */
+.screenshot-frame {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.06),
+    0 12px 24px -4px rgba(0, 0, 0, 0.08),
+    0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+.screenshot-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.screenshot-dots {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.screenshot-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.screenshot-dot.red { background: #ef4444; }
+.screenshot-dot.yellow { background: #f59e0b; }
+.screenshot-dot.green { background: #22c55e; }
+
+.screenshot-url {
+  flex: 1;
+  padding: 4px 12px;
+  background: #fff;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #94a3b8;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+}
+
+.screenshot-body {
+  height: 360px;
+  padding: 20px;
+  background: #fafbfc;
+  overflow: hidden;
+}
+
+/* Caption below each frame */
+.screenshot-caption {
+  text-align: center;
+  padding: 20px 0 0;
+}
+
+.screenshot-caption-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.screenshot-caption-desc {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* === Slide: Booking === */
+.sc-booking {
+  display: flex;
+  gap: 20px;
+  height: 100%;
+}
+
+.sc-booking-header {
+  margin-bottom: 12px;
+}
+
+.sc-booking-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.sc-booking-date {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.sc-booking-cal {
+  flex: 1;
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #f1f5f9;
+}
+
+.sc-booking-cal-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+  padding: 0 0 8px;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 6px;
+}
+
+.sc-booking-cal-body {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.sc-booking-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  padding: 3px 0;
+}
+
+.sc-booking-row span {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.sc-event {
+  background: #eef2ff;
+  color: #6366f1 !important;
+  font-weight: 600;
+  position: relative;
+}
+
+.sc-event::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #6366f1;
+}
+
+.sc-today {
+  background: #6366f1;
+  color: #fff !important;
+  font-weight: 700;
+}
+
+.sc-booking-list {
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sc-booking-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #f1f5f9;
+}
+
+.sc-booking-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sc-booking-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-booking-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.sc-booking-time {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.sc-booking-status {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.status-confirmed {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.status-pending {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+/* === Slide: Customers === */
+.sc-customers {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+.sc-customers-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.sc-customers-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.sc-search-icon {
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.sc-customers-add {
+  padding: 8px 18px;
+  background: #6366f1;
+  color: #fff;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: default;
+}
+
+.sc-customers-tags {
+  display: flex;
+  gap: 8px;
+}
+
+.sc-tag {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #64748b;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  cursor: default;
+}
+
+.sc-tag-active {
+  background: #6366f1;
+  color: #fff;
+  border-color: #6366f1;
+}
+
+.sc-customers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.sc-customer-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #f1f5f9;
+}
+
+.sc-customer-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.sc-customer-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sc-customer-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.sc-customer-meta {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.sc-customer-phone {
+  font-size: 12px;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+/* === Slide: Reports === */
+.sc-reports {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+.sc-reports-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sc-reports-period {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.sc-reports-export {
+  font-size: 12px;
+  color: #6366f1;
+  font-weight: 600;
+  padding: 4px 12px;
+  border: 1px solid #e0e7ff;
+  border-radius: 6px;
+  cursor: default;
+}
+
+.sc-reports-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.sc-report-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px 16px;
+  border: 1px solid #f1f5f9;
+  border-left: 3px solid;
+}
+
+.sc-report-label {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.sc-report-value {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.sc-report-change {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sc-report-change.up { color: #059669; }
+.sc-report-change.down { color: #dc2626; }
+
+.sc-reports-chart {
+  flex: 1;
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px 20px;
+  border: 1px solid #f1f5f9;
+}
+
+.sc-chart-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 16px;
+}
+
+.sc-chart-bars {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 120px;
+  gap: 12px;
+}
+
+.sc-bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.sc-bar {
+  width: 100%;
+  max-width: 36px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #6366f1, #8b5cf6);
+  opacity: 0.8;
+  min-height: 8px;
+  transition: height 0.3s;
+}
+
+.sc-bar-label {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+/* === Slide: Pricing === */
+.sc-pricing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.sc-pricing-cards {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.sc-pricing-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px 20px;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+  width: 160px;
+  position: relative;
+}
+
+.sc-pricing-rec {
+  border-color: #6366f1;
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.12);
+  transform: scale(1.05);
+}
+
+.sc-pricing-card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.sc-pricing-card-price {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 12px;
+}
+
+.sc-pricing-unit {
+  font-size: 12px;
+  font-weight: 400;
+  color: #94a3b8;
+}
+
+.sc-pricing-card-badge {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #6366f1;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 12px;
+  border-radius: 10px;
+}
+
+.sc-pricing-card-features {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sc-pricing-card-features span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+/* ===== Responsive: Carousel ===== */
+@media (max-width: 768px) {
+  .screenshot-body { height: auto; padding: 12px; }
+  .sc-booking { flex-direction: column; }
+  .sc-booking-list { width: 100%; }
+  .sc-reports-cards { grid-template-columns: repeat(2, 1fr); }
+  .sc-pricing-cards { flex-direction: column; }
+  .sc-pricing-card { width: 100%; max-width: 200px; }
+  .sc-pricing-rec { transform: none; }
+  .screenshot-caption-title { font-size: 18px; }
+}
 @media (max-width: 1024px) {
   .hero-content { gap: 40px; }
   .hero-title { font-size: 40px; }
