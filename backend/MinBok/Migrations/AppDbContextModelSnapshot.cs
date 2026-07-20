@@ -1374,6 +1374,9 @@ namespace MinBok.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<bool>("ReminderSent")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<byte>("Status")
                         .HasColumnType("tinyint unsigned");
 
@@ -1447,6 +1450,8 @@ namespace MinBok.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ReservationId");
 
                     b.HasIndex("TenantId", "StaffId", "StartTime");
 
@@ -2475,7 +2480,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$IOHtQZRi0dgUtUZCMFlayuWqzEqL/jupv8hnC.UaAn75YHuMtT0HG",
+                            Password = "$2a$11$pto/.EVmIQzILwiVcsDXvOedfq..zTuh3YnsGCv2JLefVOLDXD6T6",
                             Status = (byte)1,
                             Username = "admin"
                         });
@@ -2511,6 +2516,15 @@ namespace MinBok.Migrations
                             RoleId = 1L,
                             UserId = 1L
                         });
+                });
+
+            modelBuilder.Entity("MinBok.Models.ReservationItem", b =>
+                {
+                    b.HasOne("MinBok.Models.Reservation", null)
+                        .WithMany("ReservationItems")
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MinBok.Models.RolePermission", b =>
@@ -2554,6 +2568,11 @@ namespace MinBok.Migrations
             modelBuilder.Entity("MinBok.Models.Permission", b =>
                 {
                     b.Navigation("RolePermissions");
+                });
+
+            modelBuilder.Entity("MinBok.Models.Reservation", b =>
+                {
+                    b.Navigation("ReservationItems");
                 });
 
             modelBuilder.Entity("MinBok.Models.Role", b =>
