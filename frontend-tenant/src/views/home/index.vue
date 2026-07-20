@@ -893,25 +893,25 @@ onUnmounted(() => {
 
 .hero-text {
   flex: 1;
-  max-width: 520px;
+  max-width: 720px;
   text-align: center;
 }
 
 .hero-title {
   margin: 0 0 12px;
-  font-size: 52px;
+  font-size: 44px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -1px;
 }
 
 .hero-title-line {
-  display: inline;
+  display: block;
   color: #0f172a;
 }
 
 .hero-title-gradient {
-  display: inline;
+  display: block;
   background: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
