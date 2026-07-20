@@ -3,6 +3,12 @@ import { createRouter, createWebHistory } from 'vue-router'
 const routes = [
   {
     path: '/',
+    name: 'Home',
+    component: () => import('../views/home/index.vue'),
+    meta: { title: '首页', noAuth: true }
+  },
+  {
+    path: '/pricing',
     name: 'Pricing',
     component: () => import('../views/pricing/index.vue'),
     meta: { title: '定价', noAuth: true }
