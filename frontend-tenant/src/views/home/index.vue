@@ -1,112 +1,175 @@
 <template>
   <div class="home-page">
     <!-- Navbar -->
-    <header class="navbar" :class="{ scrolled: scrolled }">
+    <header class="navbar" :class="{ 'navbar-scrolled': scrolled }">
       <div class="container nav-inner">
         <span class="logo">MinBok</span>
         <div class="nav-links">
           <a href="#packages" class="nav-link">套餐</a>
           <a href="#features" class="nav-link">功能</a>
           <a href="#reviews" class="nav-link">评价</a>
-          <a href="#faq" class="nav-link">常见问题</a>
+          <a href="#faq" class="nav-link">帮助</a>
         </div>
         <div class="nav-actions">
-          <el-button class="btn-login" @click="$router.push('/login')">登录</el-button>
-          <el-button type="primary" class="btn-register" @click="$router.push('/register')">免费注册</el-button>
+          <el-button class="nav-btn-login" @click="$router.push('/login')">登录</el-button>
+          <el-button type="primary" class="nav-btn-register" @click="$router.push('/register')">免费注册</el-button>
         </div>
       </div>
     </header>
 
     <!-- Hero -->
     <section class="hero">
-      <div class="hero-bg-shapes">
-        <div class="shape shape-1"></div>
-        <div class="shape shape-2"></div>
-        <div class="shape shape-3"></div>
+      <div class="hero-bg">
+        <div class="hero-glow hero-glow-1"></div>
+        <div class="hero-glow hero-glow-2"></div>
       </div>
       <div class="container hero-content">
-        <div class="hero-badge">个体服务者的私域经营工具</div>
-        <h1 class="hero-title">
-          <span class="title-line">让每一位手艺人</span>
-          <span class="title-gradient">都拥有自己的预约系统</span>
-        </h1>
-        <p class="hero-desc">
-          从独立手艺人到连锁品牌，MinBok 提供一站式预约管理、客户经营与数据分析工具，助你轻松经营。
-        </p>
-        <div class="hero-social">
-          <div class="social-stars">⭐⭐⭐⭐⭐</div>
-          <span class="social-text">已有 <strong>1000+</strong> 手艺人选择</span>
-        </div>
-        <div class="hero-actions">
-          <el-button type="primary" size="large" class="btn-cta" @click="$router.push('/register')">
-            免费开始使用
-            <span class="btn-arrow">→</span>
-          </el-button>
-          <el-button size="large" class="btn-ghost" @click="scrollTo('packages')">
-            查看套餐
-          </el-button>
-        </div>
-        <div class="hero-stats">
-          <div class="hero-stat">
-            <span class="hero-stat-num">50,000+</span>
-            <span class="hero-stat-label">累计预约</span>
+        <div class="hero-text">
+          <h1 class="hero-title">
+            <span class="hero-title-line">让每位手艺人</span>
+            <span class="hero-title-gradient">拥有自己的预约系统</span>
+          </h1>
+          <p class="hero-desc">
+            免费注册即用，支持微信预约、客户管理、会员卡，一年省下&yen;12,000
+          </p>
+          <div class="hero-actions">
+            <el-button type="primary" size="large" class="btn-primary-lg" @click="$router.push('/register')">
+              免费注册
+              <el-icon class="btn-icon-right"><ArrowRight /></el-icon>
+            </el-button>
+            <el-button size="large" class="btn-outline-lg" @click="$router.push('/login')">登录</el-button>
           </div>
-          <div class="hero-stat-dot"></div>
-          <div class="hero-stat">
-            <span class="hero-stat-num">98%</span>
-            <span class="hero-stat-label">满意度</span>
+          <div class="hero-stats">
+            <span class="hero-stat">已服务 <strong>1000+</strong> 手艺人</span>
+            <span class="hero-stat-dot"></span>
+            <span class="hero-stat">累计预约 <strong>50,000+</strong> 次</span>
           </div>
-          <div class="hero-stat-dot"></div>
-          <div class="hero-stat">
-            <span class="hero-stat-num">300+</span>
-            <span class="hero-stat-label">覆盖城市</span>
+        </div>
+        <div class="hero-mockup">
+          <div class="mockup-frame">
+            <div class="mockup-header">
+              <div class="mockup-dots">
+                <span class="mockup-dot dot-red"></span>
+                <span class="mockup-dot dot-yellow"></span>
+                <span class="mockup-dot dot-green"></span>
+              </div>
+              <div class="mockup-url-bar">
+                <span class="mockup-url-icon">🔒</span>
+                <span>仪表板 · MinBok</span>
+              </div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-sidebar">
+                <div class="mockup-sidebar-item active"></div>
+                <div class="mockup-sidebar-item"></div>
+                <div class="mockup-sidebar-item"></div>
+                <div class="mockup-sidebar-item"></div>
+              </div>
+              <div class="mockup-main">
+                <div class="mockup-toolbar">
+                  <div class="mockup-toolbar-title">预约看板</div>
+                  <div class="mockup-toolbar-actions">
+                    <span class="mockup-toolbar-btn"></span>
+                    <span class="mockup-toolbar-btn"></span>
+                  </div>
+                </div>
+                <div class="mockup-calendar">
+                  <div class="mockup-cal-header">
+                    <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                  </div>
+                  <div class="mockup-cal-body">
+                    <div class="mockup-cal-row">
+                      <span></span><span></span><span></span><span></span><span></span><span class="cal-day cal-today">1</span><span class="cal-day">2</span>
+                    </div>
+                    <div class="mockup-cal-row">
+                      <span class="cal-day">3</span><span class="cal-day">4</span><span class="cal-day">5</span><span class="cal-day cal-has-event">6</span><span class="cal-day">7</span><span class="cal-day">8</span><span class="cal-day">9</span>
+                    </div>
+                    <div class="mockup-cal-row">
+                      <span class="cal-day">10</span><span class="cal-day cal-has-event">11</span><span class="cal-day">12</span><span class="cal-day">13</span><span class="cal-day">14</span><span class="cal-day">15</span><span class="cal-day">16</span>
+                    </div>
+                    <div class="mockup-cal-row">
+                      <span class="cal-day">17</span><span class="cal-day">18</span><span class="cal-day cal-has-event">19</span><span class="cal-day">20</span><span class="cal-day">21</span><span class="cal-day">22</span><span class="cal-day">23</span>
+                    </div>
+                    <div class="mockup-cal-row">
+                      <span class="cal-day">24</span><span class="cal-day">25</span><span class="cal-day">26</span><span class="cal-day">27</span><span class="cal-day">28</span><span class="cal-day">29</span><span class="cal-day">30</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mockup-list">
+                  <div class="mockup-list-item">
+                    <div class="mockup-list-dot" style="background: #6366f1;"></div>
+                    <div class="mockup-list-info">
+                      <div class="mockup-list-name">剪发 · 张师傅</div>
+                      <div class="mockup-list-time">14:00 - 15:00</div>
+                    </div>
+                  </div>
+                  <div class="mockup-list-item">
+                    <div class="mockup-list-dot" style="background: #f59e0b;"></div>
+                    <div class="mockup-list-info">
+                      <div class="mockup-list-name">染发 · 李女士</div>
+                      <div class="mockup-list-time">15:30 - 17:00</div>
+                    </div>
+                  </div>
+                  <div class="mockup-list-item">
+                    <div class="mockup-list-dot" style="background: #10b981;"></div>
+                    <div class="mockup-list-info">
+                      <div class="mockup-list-name">护理 · 王先生</div>
+                      <div class="mockup-list-time">17:30 - 18:30</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Pricing Cards -->
-    <section id="packages" class="section packages-section">
+    <!-- Pricing -->
+    <section id="packages" class="section section-pricing">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">选择适合你的套餐</h2>
-          <p class="section-desc">所有套餐均为年付，随时升级，永不丢失数据</p>
+          <h2 class="section-title">简单透明的定价</h2>
+          <p class="section-desc">按需选择，随时升级</p>
         </div>
         <div v-if="loading" class="loading-state">
           <span class="loading-text">加载中...</span>
         </div>
-        <div v-else class="card-row">
+        <div v-else class="pricing-row">
           <div
             v-for="pkg in packages"
             :key="pkg.id"
-            class="price-card"
-            :class="{ 'price-card-rec': pkg.recommended }"
+            class="pricing-card"
+            :class="{ 'pricing-card-rec': pkg.recommended }"
           >
-            <div v-if="pkg.badge" class="card-badge">{{ pkg.badge }}</div>
-            <div class="card-header">
-              <h3 class="card-title">{{ pkg.name }}</h3>
-              <p class="card-subtitle">{{ pkg.subtitle }}</p>
+            <div v-if="pkg.badge" class="pricing-badge">{{ pkg.badge }}</div>
+            <div class="pricing-card-header">
+              <h3 class="pricing-name">{{ pkg.name }}</h3>
+              <p class="pricing-subtitle">{{ pkg.subtitle }}</p>
             </div>
-            <div class="card-price">
-              <span class="price-symbol">¥</span>
-              <span class="price-num">{{ pkg.price > 0 ? pkg.price : 0 }}</span>
-              <span class="price-period">/年</span>
+            <div class="pricing-price">
+              <span class="pricing-symbol">¥</span>
+              <span class="pricing-amount">{{ pkg.price > 0 ? pkg.price : 0 }}</span>
+              <span class="pricing-period">/年</span>
             </div>
-            <p class="card-price-note">{{ pkg.priceNote }}</p>
+            <p class="pricing-note">{{ pkg.priceNote }}</p>
             <el-button
               :type="pkg.recommended ? 'primary' : 'default'"
               size="large"
-              class="card-btn"
-              :class="{ 'card-btn-ghost': !pkg.recommended }"
+              class="pricing-btn"
+              :class="{ 'pricing-btn-ghost': !pkg.recommended }"
               @click="goRegister(pkg.level)"
             >
               {{ pkg.ctaText }}
             </el-button>
-            <ul class="card-features">
-              <li v-for="f in pkg.featureList" :key="f">{{ f }}</li>
+            <ul class="pricing-features">
+              <li v-for="f in pkg.featureList" :key="f">
+                <el-icon class="feat-check"><Check /></el-icon>
+                {{ f }}
+              </li>
             </ul>
-            <div class="card-permission-info">
-              <span class="perm-count">{{ pkg.permissionCount }}+ 项功能权限</span>
+            <div class="pricing-perm">
+              <span>{{ pkg.permissionCount }}+ 项功能权限</span>
             </div>
           </div>
         </div>
@@ -114,41 +177,40 @@
     </section>
 
     <!-- Features -->
-    <section id="features" class="section features-section">
+    <section id="features" class="section section-features">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">全方位的经营工具</h2>
-          <p class="section-desc">从预约到数据分析，覆盖经营全链路</p>
+          <h2 class="section-title">强大而简约的功能</h2>
+          <p class="section-desc">覆盖经营全链路，让生意更简单</p>
         </div>
         <div class="feature-grid">
           <div v-for="(feat, i) in features" :key="i" class="feature-card">
             <div class="feature-icon" :style="{ background: feat.iconBg }">
-              <span class="feature-emoji">{{ feat.icon }}</span>
+              <el-icon class="feature-svg"><component :is="feat.iconComponent" /></el-icon>
             </div>
             <h3 class="feature-title">{{ feat.title }}</h3>
             <p class="feature-desc">{{ feat.desc }}</p>
-            <ul class="feature-points">
-              <li v-for="(pt, j) in feat.points" :key="j">{{ pt }}</li>
-            </ul>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Reviews -->
-    <section id="reviews" class="section reviews-section">
+    <section id="reviews" class="section section-reviews">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">他们都在用 MinBok</h2>
+          <h2 class="section-title">手艺人们都在用</h2>
           <p class="section-desc">听听真实用户怎么说</p>
         </div>
         <div class="review-grid">
           <div v-for="(r, i) in reviews" :key="i" class="review-card">
-            <div class="review-stars">⭐⭐⭐⭐⭐</div>
+            <div class="review-stars">
+              <el-icon v-for="s in 5" :key="s" class="star-icon"><StarFilled /></el-icon>
+            </div>
             <p class="review-text">{{ r.text }}</p>
             <div class="review-author">
               <div class="review-avatar">{{ r.avatar }}</div>
-              <div class="review-info">
+              <div>
                 <div class="review-name">{{ r.name }}</div>
                 <div class="review-role">{{ r.role }}</div>
               </div>
@@ -159,26 +221,45 @@
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="section faq-section">
+    <section id="faq" class="section section-faq">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">常见问题</h2>
           <p class="section-desc">你想知道的，都在这里</p>
         </div>
-        <div class="faq-list">
-          <div
-            v-for="(item, i) in faqItems"
-            :key="i"
-            class="faq-item"
-            :class="{ active: activeFaq === i }"
-            @click="toggleFaq(i)"
-          >
-            <div class="faq-question">
-              <span>{{ item.q }}</span>
-              <span class="faq-icon">{{ activeFaq === i ? '−' : '+' }}</span>
+        <div class="faq-grid">
+          <div class="faq-col">
+            <div
+              v-for="(item, i) in faqLeft"
+              :key="i"
+              class="faq-item"
+              :class="{ 'faq-active': activeFaq === 'l' + i }"
+              @click="toggleFaq('l' + i)"
+            >
+              <div class="faq-q">
+                <span>{{ item.q }}</span>
+                <el-icon class="faq-chevron"><ArrowDown /></el-icon>
+              </div>
+              <div class="faq-a" :class="{ 'faq-a-open': activeFaq === 'l' + i }">
+                <p>{{ item.a }}</p>
+              </div>
             </div>
-            <div class="faq-answer" :class="{ open: activeFaq === i }">
-              <p>{{ item.a }}</p>
+          </div>
+          <div class="faq-col">
+            <div
+              v-for="(item, i) in faqRight"
+              :key="i"
+              class="faq-item"
+              :class="{ 'faq-active': activeFaq === 'r' + i }"
+              @click="toggleFaq('r' + i)"
+            >
+              <div class="faq-q">
+                <span>{{ item.q }}</span>
+                <el-icon class="faq-chevron"><ArrowDown /></el-icon>
+              </div>
+              <div class="faq-a" :class="{ 'faq-a-open': activeFaq === 'r' + i }">
+                <p>{{ item.a }}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -186,14 +267,14 @@
     </section>
 
     <!-- Bottom CTA -->
-    <section class="cta-section">
+    <section class="section-cta">
       <div class="container">
-        <div class="cta-content">
-          <h2 class="cta-title">准备好了吗？</h2>
-          <p class="cta-desc">免费使用，无需信用卡，随时升级</p>
-          <el-button type="primary" size="large" class="btn-cta btn-cta-lg" @click="$router.push('/register')">
-            立即免费使用
-            <span class="btn-arrow">→</span>
+        <div class="cta-inner">
+          <h2 class="cta-title">开始你的生意，从敏博开始</h2>
+          <p class="cta-desc">永久免费版可用，无需信用卡</p>
+          <el-button type="primary" size="large" class="btn-cta-final" @click="$router.push('/register')">
+            免费注册
+            <el-icon class="btn-icon-right"><ArrowRight /></el-icon>
           </el-button>
         </div>
       </div>
@@ -205,7 +286,7 @@
         <div class="footer-inner">
           <div class="footer-brand">
             <span class="footer-logo">MinBok</span>
-            <p class="footer-desc">让每一位手艺人拥有自己的预约系统</p>
+            <p class="footer-tagline">让每位手艺人拥有自己的预约系统</p>
           </div>
           <div class="footer-links">
             <div class="footer-col">
@@ -226,7 +307,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <span>&copy; {{ year }} MinBok. All rights reserved.</span>
+          &copy; {{ year }} MinBok. All rights reserved.
         </div>
       </div>
     </footer>
@@ -234,9 +315,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getPublicPackages } from '../../api/packages'
+import {
+  ArrowRight, Check, StarFilled, ArrowDown,
+  Calendar, User, CreditCard, DataAnalysis, Promotion, Clock
+} from '@element-plus/icons-vue'
 
 const router = useRouter()
 const year = ref(new Date().getFullYear())
@@ -246,54 +331,19 @@ const packages = ref([])
 const activeFaq = ref(null)
 
 const features = [
-  {
-    icon: '📅',
-    iconBg: 'linear-gradient(135deg, #667eea, #764ba2)',
-    title: '预约管理',
-    desc: '智能预约系统，让客户随时随地在线预约',
-    points: ['在线预约，24小时自动接单', '排班管理，避免时间冲突', '预约提醒，减少爽约率', '多门店统一管理']
-  },
-  {
-    icon: '👥',
-    iconBg: 'linear-gradient(135deg, #f093fb, #f5576c)',
-    title: '客户经营',
-    desc: '完善的客户管理体系，提升复购率与客单价',
-    points: ['客户档案管理，消费记录一目了然', '会员等级与储值卡体系', '次卡/套餐卡，锁定长期客户', '营销活动，精准触达']
-  },
-  {
-    icon: '📊',
-    iconBg: 'linear-gradient(135deg, #4facfe, #00f2fe)',
-    title: '数据报表',
-    desc: '实时数据看板，用数据驱动经营决策',
-    points: ['经营数据总览，实时掌握', '员工业绩统计，公平考核', '服务项目分析，优化产品', '客户消费分析，精准营销']
-  }
+  { iconComponent: Calendar, iconBg: 'linear-gradient(135deg, #6366f1, #8b5cf6)', title: '预约管理', desc: '智能在线预约系统，24小时自动接单，排班管理避免冲突，预约提醒减少爽约' },
+  { iconComponent: User, iconBg: 'linear-gradient(135deg, #f59e0b, #ef4444)', title: '客户经营', desc: '完善客户档案，消费记录一目了然，精准营销触达，提升复购率与客单价' },
+  { iconComponent: CreditCard, iconBg: 'linear-gradient(135deg, #06b6d4, #3b82f6)', title: '会员体系', desc: '会员等级、储值卡、次卡/套餐卡，锁定长期客户，让客户主动回头' },
+  { iconComponent: DataAnalysis, iconBg: 'linear-gradient(135deg, #10b981, #059669)', title: '数据报表', desc: '经营数据总览，员工业绩统计，服务项目分析，用数据驱动经营决策' },
+  { iconComponent: Promotion, iconBg: 'linear-gradient(135deg, #ec4899, #f43f5e)', title: '营销工具', desc: '优惠券、满减活动、新客立减，多种营销玩法助力门店拉新促活' },
+  { iconComponent: Clock, iconBg: 'linear-gradient(135deg, #8b5cf6, #6366f1)', title: '排班管理', desc: '灵活的排班工具，支持按周/月排班，员工换班申请，避免时间冲突' }
 ]
 
 const reviews = [
-  {
-    text: '从美团转到 MinBok，客户终于归我自己了！现在每次剪完发都能约下次，回头客多了不少。',
-    name: '张师傅',
-    role: '美发师 · 北京',
-    avatar: '张'
-  },
-  {
-    text: '一年省下 ¥12,000，功能该有的都有，私教排课太方便了，学员自己就能约时间。',
-    name: '李教练',
-    role: '健身私教 · 上海',
-    avatar: '李'
-  },
-  {
-    text: '以前用微信接单乱七八糟的，现在客户自己约，系统自动提醒，省心多了。',
-    name: '小王',
-    role: '美甲师 · 深圳',
-    avatar: '王'
-  },
-  {
-    text: '次卡功能太实用了，家长直接在线买课时包，不用再手动记账，节省了大量时间。',
-    name: '陈老师',
-    role: '钢琴家教 · 广州',
-    avatar: '陈'
-  }
+  { text: '从美团转到 MinBok，客户终于归我自己了！现在每次剪完发都能约下次，回头客多了不少。', name: '张师傅', role: '美发师 · 北京', avatar: '张' },
+  { text: '一年省下 ¥12,000，功能该有的都有，私教排课太方便了，学员自己就能约时间。', name: '李教练', role: '健身私教 · 上海', avatar: '李' },
+  { text: '以前用微信接单乱七八糟的，现在客户自己约，系统自动提醒，省心多了。', name: '小王', role: '美甲师 · 深圳', avatar: '王' },
+  { text: '次卡功能太实用了，家长直接在线买课时包，不用再手动记账，节省了大量时间。', name: '陈老师', role: '钢琴家教 · 广州', avatar: '陈' }
 ]
 
 const faqItems = [
@@ -307,8 +357,11 @@ const faqItems = [
   { q: '如何从当前套餐升级？', a: '登录后台 → 设置 → 套餐管理 → 选择目标套餐 → 完成支付即可。升级即时生效。' }
 ]
 
+const faqLeft = ref(faqItems.slice(0, 4))
+const faqRight = ref(faqItems.slice(4))
+
 const planMeta = [
-  { level: 0, badge: '', recommended: false, subtitle: '基础经营工具', priceNote: '永久免费', ctaText: '免费注册' },
+  { level: 0, badge: '推荐', recommended: true, subtitle: '基础经营工具', priceNote: '永久免费', ctaText: '免费注册' },
   { level: 1, badge: '', recommended: false, subtitle: '适合小型店铺', priceNote: '仅 ¥99/年', ctaText: '立即购买' },
   { level: 2, badge: '最受欢迎', recommended: true, subtitle: '适合中型连锁', priceNote: '仅 ¥199/年', ctaText: '立即购买' },
   { level: 3, badge: '', recommended: false, subtitle: '适合大型连锁', priceNote: '仅 ¥399/年', ctaText: '立即购买' },
@@ -363,12 +416,8 @@ function goRegister(level) {
   router.push(plan === 'free' ? '/register' : `/register?plan=${plan}`)
 }
 
-function toggleFaq(i) {
-  activeFaq.value = activeFaq.value === i ? null : i
-}
-
-function scrollTo(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+function toggleFaq(key) {
+  activeFaq.value = activeFaq.value === key ? null : key
 }
 
 function handleScroll() {
@@ -379,14 +428,18 @@ onMounted(() => {
   fetchPackages()
   window.addEventListener('scroll', handleScroll)
 })
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
 </script>
 
 <style scoped>
-/* ===== Reset & Base ===== */
+/* ===== Reset ===== */
 .home-page {
-  background: #0a0a1a;
-  color: #e2e8f0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  color: #1e293b;
+  background: #fff;
   overflow-x: hidden;
 }
 
@@ -408,13 +461,14 @@ onMounted(() => {
 .section-title {
   font-size: 36px;
   font-weight: 800;
-  color: #fff;
+  color: #0f172a;
   margin: 0 0 12px;
+  letter-spacing: -0.5px;
 }
 
 .section-desc {
   font-size: 16px;
-  color: #94a3b8;
+  color: #64748b;
   margin: 0;
 }
 
@@ -428,14 +482,16 @@ onMounted(() => {
   height: 64px;
   display: flex;
   align-items: center;
-  transition: background 0.3s, box-shadow 0.3s;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.navbar.scrolled {
-  background: rgba(10, 10, 26, 0.92);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 1px 20px rgba(0, 0, 0, 0.3);
+.navbar-scrolled {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 12px rgba(0, 0, 0, 0.04);
 }
 
 .nav-inner {
@@ -449,10 +505,11 @@ onMounted(() => {
 .logo {
   font-size: 22px;
   font-weight: 800;
-  background: linear-gradient(135deg, #a78bfa, #6366f1);
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  cursor: default;
 }
 
 .nav-links {
@@ -461,136 +518,124 @@ onMounted(() => {
 }
 
 .nav-link {
-  color: #94a3b8;
+  color: #475569;
   text-decoration: none;
   font-size: 14px;
+  font-weight: 500;
   transition: color 0.2s;
 }
 
 .nav-link:hover {
-  color: #a78bfa;
+  color: #6366f1;
 }
 
 .nav-actions {
   display: flex;
-  gap: 12px;
+  gap: 10px;
+  align-items: center;
 }
 
-.nav-actions :deep(.btn-login) {
+.nav-actions :deep(.nav-btn-login) {
   background: transparent !important;
-  border-color: #334155 !important;
-  color: #e2e8f0 !important;
+  border: 1.5px solid #e2e8f0 !important;
+  color: #475569 !important;
   font-weight: 600;
   border-radius: 8px;
+  padding: 8px 20px;
+  font-size: 14px;
 }
 
-.nav-actions :deep(.btn-login:hover) {
+.nav-actions :deep(.nav-btn-login:hover) {
   border-color: #6366f1 !important;
-  color: #a78bfa !important;
+  color: #6366f1 !important;
 }
 
-.nav-actions :deep(.btn-register) {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+.nav-actions :deep(.nav-btn-register) {
+  background: #6366f1 !important;
   border: none !important;
   color: #fff !important;
   font-weight: 600;
   border-radius: 8px;
+  padding: 8px 20px;
+  font-size: 14px;
 }
 
-.nav-actions :deep(.btn-register:hover) {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+.nav-actions :deep(.nav-btn-register:hover) {
+  background: #4f46e5 !important;
 }
 
 /* ===== Hero ===== */
 .hero {
   position: relative;
-  min-height: 100vh;
+  min-height: 88vh;
   display: flex;
   align-items: center;
-  padding: 120px 0 80px;
+  justify-content: center;
+  padding: 100px 0 60px;
   overflow: hidden;
-  background: linear-gradient(180deg, #0a0a1a 0%, #1a0a2e 40%, #0f0a2a 70%, #0a0a1a 100%);
+  background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 30%, #faf5ff 60%, #fff 100%);
 }
 
-.hero-bg-shapes {
+.hero-bg {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   pointer-events: none;
+  overflow: hidden;
 }
 
-.shape {
+.hero-glow {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.15;
+  filter: blur(100px);
+  opacity: 0.4;
 }
 
-.shape-1 {
+.hero-glow-1 {
   width: 600px;
   height: 600px;
-  background: #6366f1;
+  background: #a78bfa;
   top: -200px;
-  right: -200px;
-  animation: float 8s ease-in-out infinite;
+  right: -150px;
 }
 
-.shape-2 {
-  width: 400px;
-  height: 400px;
-  background: #8b5cf6;
-  bottom: -100px;
-  left: -100px;
-  animation: float 10s ease-in-out infinite reverse;
-}
-
-.shape-3 {
-  width: 300px;
-  height: 300px;
-  background: #ec4899;
-  top: 40%;
-  left: 50%;
-  animation: float 12s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-40px) scale(1.05); }
+.hero-glow-2 {
+  width: 500px;
+  height: 500px;
+  background: #818cf8;
+  bottom: -200px;
+  left: -150px;
 }
 
 .hero-content {
   position: relative;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 60px;
+}
+
+.hero-text {
+  flex: 1;
+  max-width: 520px;
   text-align: center;
 }
 
-.hero-badge {
-  display: inline-block;
-  padding: 8px 20px;
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  color: #a78bfa;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 32px;
-}
-
 .hero-title {
+  margin: 0 0 24px;
   font-size: 52px;
   font-weight: 800;
-  line-height: 1.15;
-  margin: 0 0 24px;
+  line-height: 1.2;
+  letter-spacing: -1px;
 }
 
-.title-line {
+.hero-title-line {
   display: block;
-  color: #fff;
+  color: #0f172a;
 }
 
-.title-gradient {
+.hero-title-gradient {
   display: block;
-  background: linear-gradient(135deg, #a78bfa, #6366f1, #ec4899);
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -598,116 +643,316 @@ onMounted(() => {
 
 .hero-desc {
   font-size: 18px;
-  color: #94a3b8;
+  color: #64748b;
   max-width: 600px;
-  margin: 0 auto 32px;
+  margin: 0 auto 36px;
   line-height: 1.7;
-}
-
-.hero-social {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 40px;
-}
-
-.social-stars {
-  font-size: 18px;
-  letter-spacing: 3px;
-}
-
-.social-text {
-  font-size: 15px;
-  color: #94a3b8;
-}
-
-.social-text strong {
-  color: #a78bfa;
 }
 
 .hero-actions {
   display: flex;
   justify-content: center;
   gap: 16px;
-  margin-bottom: 60px;
+  margin-bottom: 48px;
 }
 
-.hero-actions :deep(.btn-cta) {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+.hero-actions :deep(.btn-primary-lg) {
+  background: #6366f1 !important;
   border: none !important;
   color: #fff !important;
   font-weight: 600;
-  padding: 14px 32px;
+  padding: 14px 36px;
   font-size: 16px;
-  border-radius: 12px;
+  border-radius: 10px;
   transition: transform 0.2s, box-shadow 0.2s !important;
 }
 
-.hero-actions :deep(.btn-cta:hover) {
+.hero-actions :deep(.btn-primary-lg:hover) {
+  background: #4f46e5 !important;
   transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(99, 102, 241, 0.35) !important;
+  box-shadow: 0 8px 30px rgba(99, 102, 241, 0.3) !important;
 }
 
-.btn-arrow {
-  display: inline-block;
-  margin-left: 8px;
-  transition: transform 0.2s;
+.btn-icon-right {
+  margin-left: 6px;
 }
 
-.hero-actions :deep(.btn-cta:hover) .btn-arrow {
-  transform: translateX(4px);
-}
-
-.hero-actions :deep(.btn-ghost) {
-  background: transparent !important;
-  border-color: #334155 !important;
-  color: #e2e8f0 !important;
+.hero-actions :deep(.btn-outline-lg) {
+  background: #fff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  color: #475569 !important;
   font-weight: 600;
-  padding: 14px 28px;
+  padding: 14px 36px;
   font-size: 16px;
-  border-radius: 12px;
+  border-radius: 10px;
+  transition: border-color 0.2s, color 0.2s !important;
 }
 
-.hero-actions :deep(.btn-ghost:hover) {
+.hero-actions :deep(.btn-outline-lg:hover) {
   border-color: #6366f1 !important;
-  color: #a78bfa !important;
+  color: #6366f1 !important;
 }
 
 .hero-stats {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 40px;
-}
-
-.hero-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.hero-stat-num {
-  font-size: 28px;
-  font-weight: 800;
-  color: #fff;
-}
-
-.hero-stat-label {
-  font-size: 13px;
+  gap: 16px;
+  font-size: 15px;
   color: #64748b;
+}
+
+.hero-stat strong {
+  color: #6366f1;
+  font-weight: 700;
 }
 
 .hero-stat-dot {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #334155;
+  background: #cbd5e1;
 }
 
-/* ===== Pricing Cards ===== */
-.packages-section {
-  background: #0a0a1a;
+/* ===== Hero Mockup ===== */
+.hero-mockup {
+  flex: 1;
+  min-width: 0;
+  perspective: 1000px;
+}
+
+.mockup-frame {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.06),
+    0 12px 24px -4px rgba(0, 0, 0, 0.08),
+    0 0 0 1px rgba(0, 0, 0, 0.04);
+  transform: rotateY(-2deg) rotateX(2deg);
+  transition: transform 0.4s ease;
+}
+
+.mockup-frame:hover {
+  transform: rotateY(0deg) rotateX(0deg);
+}
+
+.mockup-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.mockup-dots {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mockup-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot-red { background: #ef4444; }
+.dot-yellow { background: #f59e0b; }
+.dot-green { background: #22c55e; }
+
+.mockup-url-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: #fff;
+  border-radius: 6px;
+  font-size: 11px;
+  color: #94a3b8;
+  border: 1px solid #e2e8f0;
+}
+
+.mockup-url-icon {
+  font-size: 10px;
+}
+
+.mockup-body {
+  display: flex;
+  height: 320px;
+}
+
+.mockup-sidebar {
+  width: 48px;
+  flex-shrink: 0;
+  background: #f8fafc;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-right: 1px solid #f1f5f9;
+}
+
+.mockup-sidebar-item {
+  height: 28px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  transition: background 0.2s;
+}
+
+.mockup-sidebar-item.active {
+  background: #6366f1;
+}
+
+.mockup-sidebar-item:not(.active) {
+  background: #e2e8f0;
+  opacity: 0.5;
+}
+
+.mockup-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.mockup-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mockup-toolbar-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.mockup-toolbar-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.mockup-toolbar-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #e2e8f0;
+}
+
+.mockup-calendar {
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mockup-cal-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 600;
+  padding: 6px 0;
+  background: #f8fafc;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.mockup-cal-body {
+  padding: 4px;
+}
+
+.mockup-cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+
+.cal-day {
+  font-size: 10px;
+  color: #64748b;
+  padding: 3px 0;
+  border-radius: 4px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1px auto;
+}
+
+.cal-today {
+  background: #6366f1;
+  color: #fff;
+  font-weight: 600;
+}
+
+.cal-has-event {
+  position: relative;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.cal-has-event::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #6366f1;
+}
+
+.mockup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mockup-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #f8fafc;
+  border-radius: 6px;
+  border: 1px solid #f1f5f9;
+}
+
+.mockup-list-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mockup-list-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mockup-list-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.mockup-list-time {
+  font-size: 10px;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+/* ===== Pricing ===== */
+.section-pricing {
+  background: #fff;
 }
 
 .loading-state {
@@ -720,41 +965,45 @@ onMounted(() => {
   font-size: 16px;
 }
 
-.card-row {
+.pricing-row {
   display: flex;
   gap: 20px;
   justify-content: center;
   flex-wrap: wrap;
 }
 
-.price-card {
+.pricing-card {
   flex: 1;
   min-width: 200px;
   max-width: 224px;
   padding: 36px 24px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #fff;
+  border: 1px solid #f1f5f9;
   position: relative;
   display: flex;
   flex-direction: column;
-  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
-  backdrop-filter: blur(12px);
+  transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
-.price-card:hover {
+.pricing-card:hover {
   transform: translateY(-6px);
-  border-color: rgba(99, 102, 241, 0.3);
-  box-shadow: 0 12px 40px rgba(99, 102, 241, 0.1);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+  border-color: #e2e8f0;
 }
 
-.price-card-rec {
-  border-color: rgba(99, 102, 241, 0.4);
-  background: rgba(99, 102, 241, 0.08);
-  box-shadow: 0 0 30px rgba(99, 102, 241, 0.08);
+.pricing-card-rec {
+  border-color: #e0e7ff;
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.08);
 }
 
-.card-badge {
+.pricing-card-rec:hover {
+  border-color: #6366f1;
+  box-shadow: 0 12px 40px rgba(99, 102, 241, 0.12);
+}
+
+.pricing-badge {
   position: absolute;
   top: -12px;
   left: 50%;
@@ -768,53 +1017,53 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-.card-header {
+.pricing-card-header {
   margin-bottom: 24px;
 }
 
-.card-title {
+.pricing-name {
   font-size: 20px;
   font-weight: 700;
-  color: #fff;
+  color: #0f172a;
   margin: 0 0 4px;
 }
 
-.card-subtitle {
+.pricing-subtitle {
   font-size: 13px;
-  color: #64748b;
+  color: #94a3b8;
   margin: 0;
 }
 
-.card-price {
+.pricing-price {
   margin-bottom: 4px;
 }
 
-.price-symbol {
+.pricing-symbol {
   font-size: 18px;
   font-weight: 600;
-  color: #a78bfa;
+  color: #6366f1;
   vertical-align: top;
 }
 
-.price-num {
+.pricing-amount {
   font-size: 40px;
   font-weight: 800;
-  color: #fff;
+  color: #0f172a;
   line-height: 1;
 }
 
-.price-period {
+.pricing-period {
   font-size: 14px;
-  color: #64748b;
+  color: #94a3b8;
 }
 
-.card-price-note {
+.pricing-note {
   font-size: 13px;
-  color: #64748b;
+  color: #94a3b8;
   margin: 0 0 24px;
 }
 
-.card-btn {
+.pricing-btn {
   width: 100%;
   margin-bottom: 24px;
   font-weight: 600;
@@ -822,57 +1071,57 @@ onMounted(() => {
   font-size: 14px;
 }
 
-.card-btn-ghost {
+.pricing-btn-ghost {
   background: transparent !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  color: #e2e8f0 !important;
+  border-color: #e2e8f0 !important;
+  color: #475569 !important;
 }
 
-.card-btn-ghost:hover {
+.pricing-btn-ghost:hover {
   border-color: #6366f1 !important;
-  color: #a78bfa !important;
+  color: #6366f1 !important;
 }
 
-.card-features {
+.pricing-features {
   list-style: none;
   padding: 0;
   margin: 0;
   flex: 1;
 }
 
-.card-features li {
+.pricing-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 0;
   font-size: 13px;
-  color: #94a3b8;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #64748b;
+  border-bottom: 1px solid #f8fafc;
 }
 
-.card-features li:last-child {
+.pricing-features li:last-child {
   border-bottom: none;
 }
 
-.card-features li::before {
-  content: '✓ ';
+.feat-check {
   color: #22c55e;
-  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
 }
 
-.card-permission-info {
+.pricing-perm {
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid #f1f5f9;
   text-align: center;
-}
-
-.perm-count {
   font-size: 12px;
   color: #6366f1;
   font-weight: 500;
 }
 
 /* ===== Features ===== */
-.features-section {
-  background: linear-gradient(180deg, #0a0a1a 0%, #0d0d22 100%);
+.section-features {
+  background: #f8fafc;
 }
 
 .feature-grid {
@@ -882,102 +1131,91 @@ onMounted(() => {
 }
 
 .feature-card {
-  padding: 40px 32px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: transform 0.3s, border-color 0.3s;
+  padding: 36px 32px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  transition: transform 0.3s, box-shadow 0.3s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .feature-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(99, 102, 241, 0.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
 }
 
 .feature-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 20px;
 }
 
-.feature-emoji {
-  font-size: 24px;
+.feature-svg {
+  font-size: 22px;
+  color: #fff;
 }
 
 .feature-title {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
-  color: #fff;
-  margin: 0 0 12px;
+  color: #0f172a;
+  margin: 0 0 10px;
 }
 
 .feature-desc {
   font-size: 14px;
-  color: #94a3b8;
+  color: #64748b;
   line-height: 1.7;
-  margin: 0 0 20px;
-}
-
-.feature-points {
-  list-style: none;
-  padding: 0;
   margin: 0;
 }
 
-.feature-points li {
-  padding: 6px 0;
-  font-size: 13px;
-  color: #64748b;
-  position: relative;
-  padding-left: 18px;
-}
-
-.feature-points li::before {
-  content: '→';
-  position: absolute;
-  left: 0;
-  color: #6366f1;
-}
-
 /* ===== Reviews ===== */
-.reviews-section {
-  background: #0a0a1a;
+.section-reviews {
+  background: #fff;
 }
 
 .review-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 20px;
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 .review-card {
-  padding: 28px 24px;
+  padding: 28px 28px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #fff;
+  border: 1px solid #f1f5f9;
   display: flex;
   flex-direction: column;
-  transition: transform 0.3s, border-color 0.3s;
+  transition: transform 0.3s, box-shadow 0.3s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .review-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(99, 102, 241, 0.2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
 }
 
 .review-stars {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+
+.star-icon {
+  color: #f59e0b;
   font-size: 14px;
-  letter-spacing: 2px;
-  margin-bottom: 16px;
 }
 
 .review-text {
   font-size: 14px;
-  color: #cbd5e1;
+  color: #475569;
   line-height: 1.7;
   margin: 0 0 20px;
   flex: 1;
@@ -988,7 +1226,7 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
   padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid #f1f5f9;
 }
 
 .review-avatar {
@@ -1005,128 +1243,149 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
-.review-info {
-  min-width: 0;
-}
-
 .review-name {
   font-size: 14px;
   font-weight: 600;
-  color: #fff;
+  color: #0f172a;
 }
 
 .review-role {
   font-size: 12px;
-  color: #64748b;
+  color: #94a3b8;
 }
 
 /* ===== FAQ ===== */
-.faq-section {
-  background: linear-gradient(180deg, #0d0d22 0%, #0a0a1a 100%);
+.section-faq {
+  background: #f8fafc;
 }
 
-.faq-list {
-  max-width: 700px;
+.faq-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  max-width: 900px;
   margin: 0 auto;
+}
+
+.faq-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .faq-item {
   padding: 20px 24px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #f1f5f9;
   cursor: pointer;
-  transition: border-color 0.3s, background 0.3s;
+  transition: border-color 0.3s, box-shadow 0.3s;
 }
 
 .faq-item:hover {
-  border-color: rgba(99, 102, 241, 0.2);
+  border-color: #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.faq-item.active {
-  border-color: rgba(99, 102, 241, 0.3);
-  background: rgba(99, 102, 241, 0.05);
+.faq-active {
+  border-color: #e0e7ff !important;
+  box-shadow: 0 2px 12px rgba(99, 102, 241, 0.06) !important;
 }
 
-.faq-question {
+.faq-q {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 15px;
-  font-weight: 500;
-  color: #e2e8f0;
+  font-weight: 600;
+  color: #0f172a;
+  gap: 12px;
 }
 
-.faq-icon {
-  font-size: 20px;
-  color: #6366f1;
-  font-weight: 300;
+.faq-chevron {
+  font-size: 16px;
+  color: #94a3b8;
   transition: transform 0.3s;
+  flex-shrink: 0;
 }
 
-.faq-answer {
+.faq-active .faq-chevron {
+  transform: rotate(180deg);
+  color: #6366f1;
+}
+
+.faq-a {
   overflow: hidden;
   max-height: 0;
   transition: max-height 0.3s ease, padding 0.3s ease;
 }
 
-.faq-answer.open {
+.faq-a-open {
   max-height: 300px;
-  padding-top: 16px;
+  padding-top: 14px;
 }
 
-.faq-answer p {
+.faq-a p {
   font-size: 14px;
   color: #64748b;
   line-height: 1.8;
   margin: 0;
 }
 
-/* ===== CTA ===== */
-.cta-section {
+/* ===== Bottom CTA ===== */
+.section-cta {
   padding: 100px 0;
-  background: linear-gradient(135deg, #0a0a1a, #1a0a2e);
+  background: linear-gradient(135deg, #6366f1, #7c3aed, #8b5cf6);
   position: relative;
   overflow: hidden;
 }
 
-.cta-section::before {
+.section-cta::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at center, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+  background: radial-gradient(ellipse at 30% 50%, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
 }
 
-.cta-content {
+.cta-inner {
   position: relative;
   text-align: center;
 }
 
 .cta-title {
-  font-size: 40px;
+  font-size: 38px;
   font-weight: 800;
   color: #fff;
   margin: 0 0 12px;
+  letter-spacing: -0.5px;
 }
 
 .cta-desc {
-  font-size: 18px;
-  color: #94a3b8;
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.8);
   margin: 0 0 36px;
 }
 
-.cta-section :deep(.btn-cta-lg) {
-  font-size: 18px !important;
-  padding: 16px 40px !important;
-  border-radius: 14px !important;
+.section-cta :deep(.btn-cta-final) {
+  background: #fff !important;
+  border: none !important;
+  color: #6366f1 !important;
+  font-weight: 700;
+  font-size: 17px;
+  padding: 16px 44px;
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s !important;
+}
+
+.section-cta :deep(.btn-cta-final:hover) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15) !important;
 }
 
 /* ===== Footer ===== */
 .footer {
   padding: 60px 0 24px;
-  background: #06060f;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: #0f172a;
 }
 
 .footer-inner {
@@ -1145,7 +1404,7 @@ onMounted(() => {
   background-clip: text;
 }
 
-.footer-desc {
+.footer-tagline {
   font-size: 14px;
   color: #64748b;
   margin: 8px 0 0;
@@ -1180,25 +1439,40 @@ onMounted(() => {
 
 .footer-bottom {
   padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   text-align: center;
   font-size: 13px;
   color: #475569;
 }
 
 /* ===== Responsive ===== */
+@media (max-width: 1024px) {
+  .hero-content { gap: 40px; }
+  .hero-title { font-size: 40px; }
+  .mockup-body { height: 280px; }
+  .mockup-frame { transform: none; }
+}
+
 @media (max-width: 768px) {
+  .hero-content { flex-direction: column; gap: 40px; }
+  .hero-text { max-width: 100%; }
   .hero-title { font-size: 32px; }
+  .hero-desc { font-size: 16px; }
   .nav-links { display: none; }
-  .card-row { flex-direction: column; align-items: center; }
-  .price-card { max-width: 360px; width: 100%; }
+  .nav-actions :deep(.nav-btn-register) { display: none; }
+  .hero-mockup { width: 100%; }
+  .mockup-frame { transform: none; }
+  .mockup-body { height: 280px; }
+  .pricing-row { flex-direction: column; align-items: center; }
+  .pricing-card { max-width: 360px; width: 100%; }
   .feature-grid { grid-template-columns: 1fr; }
   .review-grid { grid-template-columns: 1fr; }
-  .hero-stats { flex-wrap: wrap; gap: 20px; }
+  .faq-grid { grid-template-columns: 1fr; }
+  .hero-stats { flex-direction: column; gap: 8px; }
   .hero-stat-dot { display: none; }
   .footer-inner { flex-direction: column; gap: 32px; }
   .footer-links { gap: 32px; }
-  .nav-actions .btn-register { display: none; }
   .section-title { font-size: 28px; }
+  .cta-title { font-size: 28px; }
 }
 </style>
