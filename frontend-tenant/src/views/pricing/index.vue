@@ -21,6 +21,10 @@
         <div class="hero-badge">个体服务者的私域经营工具</div>
         <h1 class="hero-title">高效经营你的生意，从 MinBok 开始</h1>
         <p class="hero-desc">从免费到企业级，找到适合你规模的套餐</p>
+        <div class="hero-social-proof">
+          <span class="social-proof-stars">⭐⭐⭐⭐⭐</span>
+          <span class="social-proof-text">已有 1000+ 美业个体户选择 MinBok</span>
+        </div>
         <div class="hero-actions">
           <el-button type="primary" size="large" class="btn-primary" @click="$router.push('/register')">
             免费使用 · 无需信用卡
@@ -64,6 +68,46 @@
             <ul class="card-features">
               <li v-for="f in p.features" :key="f">{{ f }}</li>
             </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Reviews -->
+    <section class="review-section">
+      <div class="container">
+        <h2 class="section-title">他们都在用 MinBok</h2>
+        <p class="section-desc">听听真实用户怎么说</p>
+        <div class="review-row">
+          <div v-for="(r, i) in reviews" :key="i" class="review-card">
+            <div class="review-stars">⭐⭐⭐⭐⭐</div>
+            <p class="review-text">{{ r.text }}</p>
+            <div class="review-author">
+              <span class="review-avatar">{{ r.avatar }}</span>
+              <div>
+                <div class="review-name">{{ r.name }}</div>
+                <div class="review-role">{{ r.role }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-icon">🏆</span>
+            <span class="stat-number">50,000+</span>
+            <span class="stat-label">累计预约</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-icon">⭐</span>
+            <span class="stat-number">98%</span>
+            <span class="stat-label">客户满意度</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-icon">🏪</span>
+            <span class="stat-number">300+</span>
+            <span class="stat-label">覆盖城市</span>
           </div>
         </div>
       </div>
@@ -140,6 +184,33 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { pricingPlans, featureRows, faqItems } from '../../config/pricing'
+
+const reviews = [
+  {
+    text: '从美团转到 MinBok，客户终于归我自己了！现在每次剪完发都能约下次。',
+    name: '张师傅',
+    role: '美发师',
+    avatar: '张',
+  },
+  {
+    text: '一年省下 ¥12,000，功能该有的都有，私教排课太方便了。',
+    name: '李教练',
+    role: '健身私教',
+    avatar: '李',
+  },
+  {
+    text: '以前用微信接单乱七八糟的，现在客户自己约，省心多了。',
+    name: '小王',
+    role: '美甲师',
+    avatar: '王',
+  },
+  {
+    text: '次卡功能太实用了，家长直接在线买课时包，不用再手动记账。',
+    name: '陈老师',
+    role: '钢琴家教',
+    avatar: '陈',
+  },
+]
 
 const plan = ref('annual')
 const activeFaq = ref(0)
@@ -495,5 +566,128 @@ function isDisabled(val) {
 }
 .cta-section .btn-primary:hover {
   background: #F8F9FF !important;
+}
+
+/* Hero Social Proof */
+.hero-social-proof {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 36px;
+}
+.social-proof-stars {
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+.social-proof-text {
+  font-size: 14px;
+  color: #6366F1;
+  font-weight: 600;
+}
+
+/* Reviews */
+.review-section {
+  padding: 60px 0;
+  background: #fff;
+}
+.review-row {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 48px;
+}
+.review-card {
+  flex: 1;
+  min-width: 240px;
+  max-width: 280px;
+  padding: 28px 24px;
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  background: #FAFBFF;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.review-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+}
+.review-stars {
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+.review-text {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.7;
+  margin: 0 0 20px;
+  flex: 1;
+}
+.review-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #E2E8F0;
+}
+.review-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #6366F1;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.review-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0F172A;
+}
+.review-role {
+  font-size: 12px;
+  color: #94A3B8;
+}
+
+/* Stats */
+.stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 32px 40px;
+  background: linear-gradient(135deg, #EEF2FF, #F8F9FF);
+  border-radius: 16px;
+  border: 1px solid #E0E7FF;
+}
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.stat-icon {
+  font-size: 28px;
+}
+.stat-number {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0F172A;
+}
+.stat-label {
+  font-size: 13px;
+  color: #64748B;
+}
+.stat-divider {
+  width: 1px;
+  height: 48px;
+  background: #CBD5E1;
 }
 </style>

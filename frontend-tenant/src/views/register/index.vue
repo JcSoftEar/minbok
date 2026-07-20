@@ -60,11 +60,12 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import { register as registerApi, checkPhone, checkUsername } from '../../api/auth'
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 const formRef = ref(null)
 const loading = ref(false)
@@ -76,7 +77,18 @@ const form = reactive({
   username: '',
   password: '',
   confirmPassword: '',
-  agreement: false
+  agreement: false,
+  plan: ''
+})
+
+onMounted(() => {
+  if (authStore.isLoggedIn) {
+    router.replace('/app/dashboard')
+  }
+  // Get plan from query params
+  if (route.query.plan) {
+    form.plan = route.query.plan
+  }
 })
 
 // Password strength
@@ -197,12 +209,6 @@ const rules = {
   ]
 }
 
-onMounted(() => {
-  if (authStore.isLoggedIn) {
-    router.replace('/app/dashboard')
-  }
-})
-
 async function handleRegister() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
@@ -213,7 +219,8 @@ async function handleRegister() {
       realName: form.realName,
       phone: form.phone,
       username: form.username,
-      password: form.password
+      password: form.password,
+      plan: form.plan || undefined
     })
     const { token } = res.data
     authStore.token = token
