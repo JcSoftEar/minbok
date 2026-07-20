@@ -8,10 +8,11 @@ export const pricingPlans = [
     badge: '',
     recommended: false,
     features: [
-      '基础预约服务',
-      '客户管理（上限 50 人）',
+      '基础预约服务（查看/创建）',
+      '客户管理（查看）',
       '员工管理（查看）',
       '门店管理（查看）',
+      '服务分类/项目（查看/创建/编辑）',
       '排班功能'
     ],
     cta: { text: '免费注册', route: '/register' }
@@ -47,6 +48,7 @@ export const pricingPlans = [
       '预约完整管理（增删改）',
       '客户完整管理（增删改）',
       '门店管理（增删改）',
+      '员工完整管理（增删改）',
       '数据报表',
       '最多 10 个门店',
       '最多 50 名员工'
@@ -65,7 +67,8 @@ export const pricingPlans = [
       '标准版全部功能',
       '会员管理',
       '会员卡（含储值）',
-      '多门店管理',
+      '门店完整管理（增删改）',
+      '多门店功能',
       '最多 50 个门店',
       '最多 200 名员工'
     ],
@@ -95,20 +98,14 @@ export const featureRows = [
   {
     category: '预约管理',
     items: [
-      { name: '在线预约', free: '✅ 基础预约', basic: '✅ 基础预约', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
-      { name: '预约日历', free: '✅', basic: '✅', standard: '✅', business: '✅', enterprise: '✅' },
-      { name: '预约提醒', free: '✅', basic: '✅', standard: '✅', business: '✅', enterprise: '✅' },
-      { name: '多人排班', free: '✅ 基础', basic: '✅ 完整', standard: '✅ 完整', business: '✅ 完整', enterprise: '✅ 完整' },
-      { name: '自动确认/取消', free: '✅', basic: '✅', standard: '✅', business: '✅', enterprise: '✅' }
+      { name: '在线预约', free: '✅ 查看/创建', basic: '✅ 查看/创建', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
+      { name: '排班管理', free: '✅ 基础', basic: '✅ 完整', standard: '✅ 完整', business: '✅ 完整', enterprise: '✅ 完整' }
     ]
   },
   {
     category: '客户管理',
     items: [
-      { name: '客户档案', free: '✅ 查看', basic: '✅ 查看', standard: '✅ 增改', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
-      { name: '标签分组', free: '❌', basic: '❌', standard: '✅', business: '✅', enterprise: '✅' },
-      { name: '消费记录', free: '✅', basic: '✅', standard: '✅', business: '✅', enterprise: '✅' },
-      { name: '导入导出', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' }
+      { name: '客户档案', free: '✅ 查看', basic: '✅ 查看', standard: '✅ 增改', business: '✅ 完整管理', enterprise: '✅ 完整管理' }
     ]
   },
   {
@@ -116,39 +113,34 @@ export const featureRows = [
     items: [
       { name: '服务分类', free: '✅ 增改', basic: '✅ 完整管理', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
       { name: '服务项目', free: '✅ 增改', basic: '✅ 完整管理', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
-      { name: '员工管理', free: '✅ 查看', basic: '✅ 增改', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
-      { name: '排班管理', free: '❌', basic: '✅ 完整管理', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' }
+      { name: '员工管理', free: '✅ 查看', basic: '✅ 增改', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' }
     ]
   },
   {
     category: '门店管理',
     items: [
       { name: '门店信息', free: '✅ 查看', basic: '✅ 查看', standard: '✅ 增改', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
-      { name: '多门店支持', free: '❌', basic: '❌', standard: '❌', business: '✅ 最多 50 个', enterprise: '✅ 不限' }
+      { name: '多门店功能', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' }
     ]
   },
   {
     category: '会员体系',
     items: [
+      { name: '会员管理', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' },
       { name: '会员卡', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' },
-      { name: '储值管理', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' },
-      { name: '积分系统', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' },
       { name: '会员等级', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' }
     ]
   },
   {
     category: '营销工具',
     items: [
-      { name: '优惠券', free: '❌', basic: '❌', standard: '❌', business: '❌', enterprise: '✅' },
-      { name: '拼团活动', free: '❌', basic: '❌', standard: '❌', business: '❌', enterprise: '✅' },
-      { name: '转介绍裂变', free: '❌', basic: '❌', standard: '❌', business: '❌', enterprise: '✅' }
+      { name: '营销活动', free: '❌', basic: '❌', standard: '❌', business: '❌', enterprise: '✅' }
     ]
   },
   {
     category: '数据报表',
     items: [
-      { name: '经营看板', free: '❌', basic: '❌', standard: '✅', business: '✅', enterprise: '✅' },
-      { name: '营收分析', free: '❌', basic: '❌', standard: '✅', business: '✅', enterprise: '✅' }
+      { name: '报表功能', free: '❌', basic: '❌', standard: '✅', business: '✅', enterprise: '✅' }
     ]
   }
 ]

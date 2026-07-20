@@ -169,16 +169,38 @@ public class AuthController : ControllerBase
         if (!string.IsNullOrEmpty(maxCode) && maxCode.Length == 5 && int.TryParse(maxCode, out var num))
             tenantCode = (num + 1).ToString("D5");
 
+        // Determine package ID from request
+        long packageId = 1; // Default to free
+        string planName = "free";
+        var planMap = new Dictionary<string, (long id, string name)>
+        {
+            { "free", (1, "free") },
+            { "basic", (2, "basic") },
+            { "standard", (3, "standard") },
+            { "business", (4, "business") },
+            { "enterprise", (5, "enterprise") }
+        };
+        if (!string.IsNullOrEmpty(request.Plan) && planMap.TryGetValue(request.Plan.ToLower(), out var plan))
+        {
+            packageId = plan.id;
+            planName = plan.name;
+        }
+
+        // Get package limits
+        var pkg = await _db.Packages.FindAsync(packageId);
+        int staffLimit = pkg?.MaxStaff ?? 10;
+        int storeLimit = pkg?.MaxStores ?? 1;
+
         var tenant = new Models.Tenant
         {
             TenantName = $"{request.RealName}的店铺",
             TenantCode = tenantCode,
             ContactName = request.RealName,
             ContactPhone = request.Phone,
-            PackageId = 1,
+            PackageId = packageId,
             Status = 1,
-            StaffLimit = 0,
-            StoreLimit = 1,
+            StaffLimit = staffLimit,
+            StoreLimit = storeLimit,
             MonthOrderLimit = 0,
             SmsBalance = 0,
             CreateTime = ChinaTime.Now
@@ -230,7 +252,7 @@ public class AuthController : ControllerBase
 
         // Copy package permissions to 店长 role
         var packageCodes = await _db.PackagePermissions
-            .Where(pp => pp.PackageId == 1)
+            .Where(pp => pp.PackageId == packageId)
             .Select(pp => pp.PermissionCode)
             .ToListAsync();
 
@@ -278,7 +300,7 @@ public class AuthController : ControllerBase
             {
                 Id = tenant.Id,
                 Name = tenant.TenantName,
-                Plan = "free",
+                Plan = planName,
                 Status = "active"
             }
         }, "注册成功");

@@ -313,6 +313,7 @@ public class RegisterRequest
     public string RealName { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
+    public string? Plan { get; set; } // "free", "basic", "standard", "business", "enterprise"
 }
 
 public class RegisterResponse
