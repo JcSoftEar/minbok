@@ -199,7 +199,7 @@ const rules = {
 
 onMounted(() => {
   if (authStore.isLoggedIn) {
-    router.replace('/dashboard')
+    router.replace('/app/dashboard')
   }
 })
 
@@ -220,7 +220,7 @@ async function handleRegister() {
     localStorage.setItem('token', token)
     registered.value = true
     setTimeout(() => {
-      router.push('/dashboard')
+      router.push('/app/dashboard')
     }, 1500)
   } catch {
     // error handled by interceptor

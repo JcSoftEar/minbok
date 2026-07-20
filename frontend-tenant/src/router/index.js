@@ -1,25 +1,8 @@
-/**
- * ____________/\\\____        ______/\\\_        __/\\\\\\\\\\\\\\\_
- * __________/\\\\\____        __/\\\\\\\_        _\/////////////\\\_
- *  ________/\\\/\\\____        _\/////\\\_        ____________/\\\/__
- *   ______/\\\/\/\\\____        _____\/\\\_        __________/\\\/____
- *    ____/\\\/__\/\\\____        _____\/\\\_        ________/\\\/______
- *     __/\\\\\\\\\\\\\\\\_        _____\/\\\_        ______/\\\/________
- *      _\///////////\\\//__        _____\/\\\_        ____/\\\/__________
- *       ___________\/\\\____        _____\/\\\_        __/\\\/____________
- *        ___________\///_____        _____\///_         _\///______________
- *
- * @Author  : James YinG
- * @Email   : james@taogame.com
- * 业务：软件开发 | 功能定制 | Bug修复 | 项目部署
- * 专业接单，品质保障，欢迎合作！
- */
-
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
   {
-    path: '/pricing',
+    path: '/',
     name: 'Pricing',
     component: () => import('../views/pricing/index.vue'),
     meta: { title: '定价', noAuth: true }
@@ -37,9 +20,9 @@ const routes = [
     meta: { title: '登录', noAuth: true }
   },
   {
-    path: '/',
+    path: '/app',
     component: () => import('../layouts/AppLayout.vue'),
-    redirect: '/dashboard',
+    redirect: '/app/dashboard',
     children: [
       {
         path: 'dashboard',

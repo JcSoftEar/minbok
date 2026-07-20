@@ -35,10 +35,10 @@
         <div class="card">
           <h3 class="card-title">快捷操作</h3>
           <div class="quick-actions">
-            <el-button @click="$router.push('/tenant/stores')">门店管理</el-button>
-            <el-button @click="$router.push('/tenant/services/items')">服务项目</el-button>
-            <el-button @click="$router.push('/tenant/services/staff')">员工管理</el-button>
-            <el-button @click="$router.push('/profile')">个人中心</el-button>
+            <el-button @click="$router.push('/app/tenant/stores')">门店管理</el-button>
+            <el-button @click="$router.push('/app/tenant/services/items')">服务项目</el-button>
+            <el-button @click="$router.push('/app/tenant/services/staff')">员工管理</el-button>
+            <el-button @click="$router.push('/app/profile')">个人中心</el-button>
           </div>
         </div>
       </el-col>

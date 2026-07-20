@@ -68,7 +68,7 @@ async function handleLogin() {
   loading.value = true
   try {
     await authStore.tenantLogin({ username: form.username, password: form.password })
-    router.push('/dashboard')
+    router.push('/app/dashboard')
   } catch {
     // error handled by interceptor
   } finally {

@@ -34,7 +34,7 @@ const authStore = useAuthStore()
 const appStore = useAppStore()
 
 function goProfile() {
-  router.push('/profile')
+  router.push('/app/profile')
 }
 
 async function handleLogout() {

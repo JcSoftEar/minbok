@@ -6,7 +6,7 @@
     class="sidebar-menu"
   >
     <!-- 首页 - 始终显示 -->
-    <el-menu-item index="/dashboard">
+    <el-menu-item index="/app/dashboard">
       <el-icon><HomeFilled /></el-icon>
       <template #title>首页</template>
     </el-menu-item>
@@ -14,13 +14,13 @@
     <!-- 动态菜单 - 根据权限加载 -->
     <template v-for="item in authStore.menus" :key="item.path">
       <SidebarMenuItem
-        v-if="item.path !== '/dashboard'"
+        v-if="item.path !== '/app/dashboard'"
         :item="item"
       />
     </template>
 
     <!-- 个人中心 - 始终显示 -->
-    <el-menu-item index="/profile">
+    <el-menu-item index="/app/profile">
       <el-icon><UserFilled /></el-icon>
       <template #title>个人中心</template>
     </el-menu-item>

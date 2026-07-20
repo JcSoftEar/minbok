@@ -1,24 +1,26 @@
 <template>
   <div class="pricing-page">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <span class="site-logo">MinBok</span>
+        <div class="header-nav">
+          <a href="#price-cards" class="header-link">套餐</a>
+          <a href="#features" class="header-link">功能</a>
+          <a href="#faq" class="header-link">常见问题</a>
+        </div>
+        <el-button type="primary" class="btn-login" @click="$router.push('/login')">
+          登录
+        </el-button>
+      </div>
+    </header>
+
     <!-- Hero -->
     <section class="hero">
       <div class="container">
         <div class="hero-badge">个体服务者的私域经营工具</div>
         <h1 class="hero-title">高效经营你的生意，从 MinBok 开始</h1>
-        <p class="hero-desc">免费版满足基础经营需求，专业版解锁全部增长能力</p>
-        <div class="hero-price-anchor">
-          <div class="price-tag">
-            <span class="price-label">免费版</span>
-            <span class="price-value">¥0</span>
-            <span class="price-note">永久免费</span>
-          </div>
-          <div class="price-divider"></div>
-          <div class="price-tag pro">
-            <span class="price-label">专业版</span>
-            <span class="price-value">¥365/年起</span>
-            <span class="price-note">日均不到 ¥1</span>
-          </div>
-        </div>
+        <p class="hero-desc">从免费到企业级，找到适合你规模的套餐</p>
         <div class="hero-actions">
           <el-button type="primary" size="large" class="btn-primary" @click="$router.push('/register')">
             免费使用 · 无需信用卡
@@ -33,12 +35,8 @@
     <!-- Price Cards -->
     <section id="price-cards" class="price-section" ref="cardsSection">
       <div class="container">
-        <div class="billing-toggle">
-          <span :class="{ active: plan === 'annual' }" @click="plan = 'annual'">年付</span>
-          <span class="toggle-badge" v-if="plan === 'annual'">省 ¥334</span>
-          <el-switch v-model="isMonthly" active-text="" inactive-text="" />
-          <span :class="{ active: plan === 'monthly' }" @click="plan = 'monthly'">月付</span>
-        </div>
+        <h2 class="section-title">选择适合你的套餐</h2>
+        <p class="section-desc">所有套餐均为年付，随时升级</p>
         <div class="card-row">
           <div
             v-for="p in pricingPlans"
@@ -51,8 +49,8 @@
             <p class="card-subtitle">{{ p.subtitle }}</p>
             <div class="card-price">
               <span class="price-symbol">¥</span>
-              <span class="price-number">{{ plan === 'annual' ? p.prices.annual : p.prices.monthly }}</span>
-              <span class="price-period">/{{ plan === 'annual' ? '年' : '月' }}</span>
+              <span class="price-number">{{ p.price }}</span>
+              <span class="price-period">/年</span>
             </div>
             <p class="card-price-note">{{ p.priceNote }}</p>
             <el-button
@@ -72,32 +70,37 @@
     </section>
 
     <!-- Feature Table -->
-    <section class="feature-section">
+    <section id="features" class="feature-section">
       <div class="container">
         <h2 class="section-title">功能对比</h2>
-        <p class="section-desc">详细了解免费版与专业版的功能差异</p>
+        <p class="section-desc">详细了解各套餐的功能差异</p>
         <div class="table-wrapper">
           <table class="feature-table">
             <thead>
               <tr>
                 <th class="col-name">功能模块</th>
-                <th class="col-free">免费版</th>
-                <th class="col-pro">专业版</th>
+                <th class="col-plan">免费版</th>
+                <th class="col-plan">基础版</th>
+                <th class="col-plan col-rec">标准版</th>
+                <th class="col-plan">商务版</th>
+                <th class="col-plan">企业版</th>
               </tr>
             </thead>
             <tbody>
               <template v-for="group in featureRows" :key="group.category">
                 <tr class="group-header">
-                  <td colspan="3">{{ group.category }}</td>
+                  <td colspan="6">{{ group.category }}</td>
                 </tr>
                 <tr
                   v-for="item in group.items"
                   :key="item.name"
-                  :class="{ 'diff-row': item.free.startsWith('❌') }"
                 >
                   <td class="col-name">{{ item.name }}</td>
-                  <td class="col-free" :class="{ disabled: item.free.startsWith('❌') }">{{ item.free }}</td>
-                  <td class="col-pro">{{ item.pro }}</td>
+                  <td class="col-plan" :class="{ disabled: isDisabled(item.free) }">{{ item.free }}</td>
+                  <td class="col-plan" :class="{ disabled: isDisabled(item.basic) }">{{ item.basic }}</td>
+                  <td class="col-plan col-rec" :class="{ disabled: isDisabled(item.standard) }">{{ item.standard }}</td>
+                  <td class="col-plan" :class="{ disabled: isDisabled(item.business) }">{{ item.business }}</td>
+                  <td class="col-plan" :class="{ disabled: isDisabled(item.enterprise) }">{{ item.enterprise }}</td>
                 </tr>
               </template>
             </tbody>
@@ -107,7 +110,7 @@
     </section>
 
     <!-- FAQ -->
-    <section class="faq-section">
+    <section id="faq" class="faq-section">
       <div class="container">
         <h2 class="section-title">常见问题</h2>
         <el-collapse v-model="activeFaq" accordion>
@@ -124,10 +127,10 @@
     <!-- CTA -->
     <section class="cta-section">
       <div class="container">
-        <h2 class="cta-title">还在犹豫？先免费试用 14 天</h2>
+        <h2 class="cta-title">还在犹豫？先免费试用</h2>
         <p class="cta-desc">无需信用卡 · 无隐藏费用 · 随时取消</p>
         <el-button type="primary" size="large" class="btn-primary btn-lg" @click="$router.push('/register')">
-          立即免费试用
+          立即免费使用
         </el-button>
       </div>
     </section>
@@ -139,15 +142,15 @@ import { ref, computed } from 'vue'
 import { pricingPlans, featureRows, faqItems } from '../../config/pricing'
 
 const plan = ref('annual')
-const isMonthly = computed({
-  get: () => plan.value === 'monthly',
-  set: (v) => { plan.value = v ? 'monthly' : 'annual' }
-})
 const activeFaq = ref(0)
 const cardsSection = ref(null)
 
 function scrollToCards() {
   document.getElementById('price-cards')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+function isDisabled(val) {
+  return val === '❌' || val?.startsWith('❌')
 }
 </script>
 
@@ -157,15 +160,61 @@ function scrollToCards() {
   color: #1E293B;
 }
 .container {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
+}
+
+/* Header */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 64px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #F1F5F9;
+  display: flex;
+  align-items: center;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+}
+.site-logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: #6366F1;
+}
+.header-nav {
+  display: flex;
+  gap: 32px;
+}
+.header-link {
+  font-size: 14px;
+  color: #64748B;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.header-link:hover {
+  color: #6366F1;
+}
+.btn-login {
+  background: #6366F1 !important;
+  border-color: #6366F1 !important;
+  font-weight: 600;
+  border-radius: 8px;
 }
 
 /* Hero */
 .hero {
   text-align: center;
-  padding: 80px 0 60px;
+  padding: 140px 0 60px;
   background: linear-gradient(180deg, #F8F9FF 0%, #fff 100%);
 }
 .hero-badge {
@@ -189,42 +238,6 @@ function scrollToCards() {
   font-size: 18px;
   color: #64748B;
   margin: 0 0 40px;
-}
-.hero-price-anchor {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 32px;
-  margin-bottom: 40px;
-}
-.price-tag {
-  text-align: center;
-}
-.price-tag .price-label {
-  display: block;
-  font-size: 14px;
-  color: #94A3B8;
-  margin-bottom: 4px;
-}
-.price-tag .price-value {
-  display: block;
-  font-size: 32px;
-  font-weight: 700;
-  color: #0F172A;
-}
-.price-tag.pro .price-value {
-  color: #6366F1;
-}
-.price-tag .price-note {
-  display: block;
-  font-size: 13px;
-  color: #94A3B8;
-  margin-top: 2px;
-}
-.price-divider {
-  width: 1px;
-  height: 60px;
-  background: #E2E8F0;
 }
 .hero-actions {
   display: flex;
@@ -260,43 +273,40 @@ function scrollToCards() {
 .price-section {
   padding: 60px 0;
 }
-.billing-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 40px;
-  font-size: 15px;
+.section-title {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.section-desc {
+  text-align: center;
   color: #94A3B8;
-}
-.billing-toggle span.active {
-  color: #6366F1;
-  font-weight: 600;
-}
-.toggle-badge {
-  background: #FEF3C7;
-  color: #D97706;
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: 600;
+  margin: 0 0 40px;
 }
 .card-row {
   display: flex;
-  gap: 32px;
+  gap: 16px;
   justify-content: center;
   align-items: stretch;
+  flex-wrap: wrap;
 }
 .price-card {
   flex: 1;
-  max-width: 400px;
-  padding: 40px 32px;
+  min-width: 180px;
+  max-width: 220px;
+  padding: 32px 20px;
   border-radius: 16px;
   border: 1px solid #E2E8F0;
   background: #fff;
   position: relative;
   display: flex;
   flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.price-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
 }
 .price-card.recommended {
   border-color: #6366F1;
@@ -309,48 +319,50 @@ function scrollToCards() {
   transform: translateX(-50%);
   background: #6366F1;
   color: #fff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 4px 16px;
+  padding: 4px 14px;
   border-radius: 20px;
+  white-space: nowrap;
 }
 .card-title {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
-  margin: 0 0 4px;
+  margin: 0 0 2px;
 }
 .card-subtitle {
-  font-size: 14px;
+  font-size: 12px;
   color: #94A3B8;
-  margin: 0 0 24px;
+  margin: 0 0 20px;
 }
 .card-price {
   margin-bottom: 4px;
 }
 .price-symbol {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
   vertical-align: top;
 }
 .price-number {
-  font-size: 42px;
+  font-size: 36px;
   font-weight: 800;
   line-height: 1;
 }
 .price-period {
-  font-size: 16px;
+  font-size: 14px;
   color: #94A3B8;
 }
 .card-price-note {
-  font-size: 13px;
+  font-size: 12px;
   color: #94A3B8;
-  margin: 0 0 24px;
+  margin: 0 0 20px;
 }
 .card-btn {
   width: 100%;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   font-weight: 600;
   border-radius: 10px;
+  font-size: 14px;
 }
 .card-features {
   list-style: none;
@@ -359,8 +371,8 @@ function scrollToCards() {
   flex: 1;
 }
 .card-features li {
-  padding: 8px 0;
-  font-size: 14px;
+  padding: 6px 0;
+  font-size: 13px;
   color: #475569;
   border-bottom: 1px solid #F1F5F9;
 }
@@ -378,17 +390,6 @@ function scrollToCards() {
   padding: 60px 0;
   background: #F8F9FF;
 }
-.section-title {
-  text-align: center;
-  font-size: 28px;
-  font-weight: 700;
-  margin: 0 0 8px;
-}
-.section-desc {
-  text-align: center;
-  color: #94A3B8;
-  margin: 0 0 40px;
-}
 .table-wrapper {
   overflow-x: auto;
   border-radius: 12px;
@@ -398,41 +399,46 @@ function scrollToCards() {
 .feature-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 13px;
+  min-width: 700px;
 }
 .feature-table th {
-  padding: 14px 20px;
+  padding: 12px 16px;
   text-align: left;
   font-weight: 600;
   background: #F8FAFC;
   border-bottom: 1px solid #E2E8F0;
+  white-space: nowrap;
 }
-.feature-table th.col-name { width: 40%; }
-.feature-table th.col-free { width: 30%; }
-.feature-table th.col-pro { width: 30%; }
+.feature-table th.col-name { width: 22%; }
+.feature-table th.col-plan { width: 15.6%; }
+.feature-table th.col-rec {
+  background: #EEF2FF;
+  color: #6366F1;
+}
 .feature-table td {
-  padding: 12px 20px;
+  padding: 10px 16px;
   border-bottom: 1px solid #F1F5F9;
 }
 .feature-table .group-header td {
   background: #F1F5F9;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12px;
   color: #475569;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
-.feature-table .col-free.disabled {
-  color: #94A3B8;
+.feature-table .col-plan.disabled {
+  color: #CBD5E1;
 }
-.feature-table .diff-row {
-  background: #FFFBEB;
+.feature-table td.col-rec {
+  background: #FAFBFF;
 }
-.feature-table .diff-row .col-free {
-  color: #F59E0B;
-}
-.feature-table tbody tr:hover {
+.feature-table tbody tr:hover td {
   background: #FAFBFC;
+}
+.feature-table tbody tr:hover td.col-rec {
+  background: #F4F6FF;
 }
 
 /* FAQ */

@@ -1,6 +1,19 @@
 import { defineStore } from 'pinia'
 import { tenantLogin as tenantLoginApi, getProfile, logout as logoutApi, getUserMenus } from '../api/auth'
 
+function transformMenuPaths(menus) {
+  return menus.map(m => {
+    const item = { ...m }
+    if (item.path && !item.path.startsWith('/app')) {
+      item.path = '/app' + item.path
+    }
+    if (item.children?.length) {
+      item.children = transformMenuPaths(item.children)
+    }
+    return item
+  })
+}
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     token: localStorage.getItem('token') || '',
@@ -40,7 +53,9 @@ export const useAuthStore = defineStore('auth', {
     async fetchMenus() {
       try {
         const res = await getUserMenus()
-        this.menus = res.data || []
+        const menus = res.data || []
+        // Transform backend paths (/xxx -> /app/xxx) to match new route structure
+        this.menus = transformMenuPaths(menus)
       } catch {
         this.menus = []
       }
