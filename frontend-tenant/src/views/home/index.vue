@@ -8,6 +8,7 @@
           <a href="#hero" class="nav-link" @click.prevent="scrollTo('hero')">首页</a>
           <a href="#packages" class="nav-link" @click.prevent="scrollTo('packages')">套餐</a>
           <a href="#features" class="nav-link" @click.prevent="scrollTo('features')">功能</a>
+          <a href="#compare" class="nav-link" @click.prevent="scrollTo('compare')">对比</a>
           <a href="#reviews" class="nav-link" @click.prevent="scrollTo('reviews')">评价</a>
           <a href="#faq" class="nav-link" @click.prevent="scrollTo('faq')">帮助</a>
         </div>
@@ -438,6 +439,46 @@
       </div>
     </section>
 
+    <!-- Feature Comparison Table -->
+    <section id="compare" class="section section-compare">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">完整功能对比</h2>
+          <p class="section-desc">来看看每个套餐都有什么</p>
+        </div>
+        <div class="compare-wrapper">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th class="compare-th compare-th-label">功能模块</th>
+                <th v-for="plan in pricingPlans" :key="plan.id" class="compare-th compare-th-plan">
+                  <div class="compare-plan-name">{{ plan.title }}</div>
+                  <div class="compare-plan-price">
+                    ¥{{ plan.price }}<span class="compare-plan-period">/年</span>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <template v-for="group in featureRows" :key="group.category">
+                <tr class="compare-group-row">
+                  <td colspan="6" class="compare-group-label">{{ group.category }}</td>
+                </tr>
+                <tr v-for="item in group.items" :key="item.name" class="compare-row">
+                  <td class="compare-td compare-td-label">{{ item.name }}</td>
+                  <td class="compare-td" v-html="item.free"></td>
+                  <td class="compare-td" v-html="item.basic"></td>
+                  <td class="compare-td" v-html="item.standard"></td>
+                  <td class="compare-td" v-html="item.business"></td>
+                  <td class="compare-td" v-html="item.enterprise"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- Reviews -->
     <section id="reviews" class="section section-reviews">
       <div class="container">
@@ -536,6 +577,7 @@
               <h4>产品</h4>
               <a href="#packages">套餐</a>
               <a href="#features">功能</a>
+              <a href="#compare">对比</a>
             </div>
             <div class="footer-col">
               <h4>支持</h4>
@@ -561,6 +603,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getPublicPackages } from '../../api/packages'
+import { featureRows, pricingPlans } from '../../config/pricing'
 import {
   ArrowRight, Check, StarFilled, ArrowDown,
   Calendar, User, CreditCard, DataAnalysis, Promotion, Clock
@@ -727,7 +770,7 @@ onUnmounted(() => {
 }
 
 .section {
-  padding: 100px 0;
+  padding: 80px 0;
 }
 
 .section-header {
@@ -844,7 +887,7 @@ onUnmounted(() => {
 /* ===== Hero ===== */
 .hero {
   position: relative;
-  min-height: 85vh;
+  min-height: 60vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -893,13 +936,13 @@ onUnmounted(() => {
 
 .hero-text {
   flex: 1;
-  max-width: 720px;
+  width: 720px;
   text-align: center;
 }
 
 .hero-title {
   margin: 0 0 12px;
-  font-size: 44px;
+  font-size: 38px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -1px;
@@ -908,6 +951,7 @@ onUnmounted(() => {
 .hero-title-line {
   display: block;
   color: #0f172a;
+  font-size: 44px;
 }
 
 .hero-title-gradient {
@@ -2301,7 +2345,132 @@ onUnmounted(() => {
   color: #64748b;
 }
 
-/* ===== Responsive: Carousel ===== */
+/* ===== Feature Comparison Table ===== */
+.section-compare {
+  background: #f8fafc;
+}
+
+.compare-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -12px;
+  padding: 0 12px;
+}
+
+.compare-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+.compare-th {
+  padding: 20px 16px;
+  text-align: center;
+  font-weight: 600;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.compare-th:first-child {
+  text-align: left;
+  padding-left: 24px;
+  border-radius: 16px 0 0 0;
+}
+
+.compare-th:last-child {
+  border-radius: 0 16px 0 0;
+}
+
+.compare-th-label {
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.compare-plan-name {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.compare-plan-price {
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+.compare-plan-period {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.compare-group-row {
+  background: #f1f5f9;
+}
+
+.compare-group-label {
+  padding: 10px 24px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  letter-spacing: 0.5px;
+}
+
+.compare-row:nth-child(even) {
+  background: #fafbfc;
+}
+
+.compare-row:hover {
+  background: #eef2ff;
+}
+
+.compare-td {
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+.compare-td:first-child {
+  text-align: left;
+  padding-left: 24px;
+  font-weight: 500;
+  color: #0f172a;
+  white-space: normal;
+}
+
+.compare-row:last-child .compare-td {
+  border-bottom: none;
+}
+
+/* ===== Responsive: Comparison Table ===== */
+@media (max-width: 768px) {
+  .compare-th {
+    padding: 14px 10px;
+  }
+  .compare-th:first-child {
+    padding-left: 16px;
+  }
+  .compare-td {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+  .compare-td:first-child {
+    padding-left: 16px;
+    font-size: 12px;
+  }
+  .compare-plan-name {
+    font-size: 14px;
+  }
+}
+
+/* ===== Responsive ===== */
 @media (max-width: 768px) {
   .screenshot-body { height: 420px; padding: 16px; }
   .sc-booking { flex-direction: column; }
