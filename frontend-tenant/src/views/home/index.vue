@@ -905,12 +905,12 @@ onUnmounted(() => {
 }
 
 .hero-title-line {
-  display: block;
+  display: inline;
   color: #0f172a;
 }
 
 .hero-title-gradient {
-  display: block;
+  display: inline;
   background: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -976,6 +976,10 @@ onUnmounted(() => {
   gap: 16px;
   font-size: 15px;
   color: #64748b;
+}
+
+.hero-stat {
+  white-space: nowrap;
 }
 
 .hero-stat strong {
