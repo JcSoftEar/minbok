@@ -307,6 +307,38 @@ public class UpdateTenantProfileRequest
     public string? Email { get; set; }
 }
 
+public class RegisterRequest
+{
+    public string Username { get; set; } = string.Empty;
+    public string RealName { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+}
+
+public class RegisterResponse
+{
+    public string Token { get; set; } = string.Empty;
+    public long ExpiresIn { get; set; }
+    public RegisterUserInfo User { get; set; } = null!;
+    public RegisterTenantInfo Tenant { get; set; } = null!;
+}
+
+public class RegisterUserInfo
+{
+    public long Id { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string RealName { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+}
+
+public class RegisterTenantInfo
+{
+    public long Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Plan { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+}
+
 public class StoreQuery : PagedRequest
 {
     public long? TenantId { get; set; }

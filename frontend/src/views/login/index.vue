@@ -23,6 +23,9 @@
             登 录
           </el-button>
         </el-form-item>
+        <div class="login-register-link">
+          还没有账号？<router-link to="/register">立即注册</router-link>
+        </div>
       </el-form>
       <div class="login-footer">
         <span v-if="appStore.config.site_copyright" class="copyright">{{ appStore.config.site_copyright }}</span>
@@ -187,5 +190,22 @@ async function handleLogin() {
 
 .login-footer .icp:hover {
   color: var(--brand-primary);
+}
+
+.login-register-link {
+  text-align: center;
+  font-size: 14px;
+  color: #94A3B8;
+  margin-top: -8px;
+}
+
+.login-register-link a {
+  color: #6366F1;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.login-register-link a:hover {
+  text-decoration: underline;
 }
 </style>
