@@ -5,10 +5,11 @@
       <div class="container nav-inner">
         <span class="logo">MinBok</span>
         <div class="nav-links">
-          <a href="#packages" class="nav-link">套餐</a>
-          <a href="#features" class="nav-link">功能</a>
-          <a href="#reviews" class="nav-link">评价</a>
-          <a href="#faq" class="nav-link">帮助</a>
+          <a href="#hero" class="nav-link" @click.prevent="scrollTo('hero')">首页</a>
+          <a href="#packages" class="nav-link" @click.prevent="scrollTo('packages')">套餐</a>
+          <a href="#features" class="nav-link" @click.prevent="scrollTo('features')">功能</a>
+          <a href="#reviews" class="nav-link" @click.prevent="scrollTo('reviews')">评价</a>
+          <a href="#faq" class="nav-link" @click.prevent="scrollTo('faq')">帮助</a>
         </div>
         <div class="nav-actions">
           <el-button class="nav-btn-login" @click="$router.push('/login')">登录</el-button>
@@ -18,7 +19,7 @@
     </header>
 
     <!-- Hero -->
-    <section class="hero">
+    <section id="hero" class="hero">
       <div class="hero-bg">
         <div class="hero-glow hero-glow-1"></div>
         <div class="hero-glow hero-glow-2"></div>
@@ -125,7 +126,58 @@
       </div>
     </section>
 
-    <!-- Screenshots Carousel -->
+    <!-- Pricing -->
+    <section id="packages" class="section section-pricing">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">简单透明的定价</h2>
+          <p class="section-desc">按需选择，随时升级</p>
+        </div>
+        <div v-if="loading" class="loading-state">
+          <span class="loading-text">加载中...</span>
+        </div>
+        <div v-else class="pricing-row">
+          <div
+            v-for="pkg in packages"
+            :key="pkg.id"
+            class="pricing-card"
+            :class="{ 'pricing-card-rec': pkg.recommended }"
+          >
+            <div v-if="pkg.badge" class="pricing-badge">{{ pkg.badge }}</div>
+            <div class="pricing-card-header">
+              <h3 class="pricing-name">{{ pkg.name }}</h3>
+              <p class="pricing-subtitle">{{ pkg.subtitle }}</p>
+            </div>
+            <div class="pricing-price">
+              <span class="pricing-symbol">¥</span>
+              <span class="pricing-amount">{{ pkg.price > 0 ? pkg.price : 0 }}</span>
+              <span class="pricing-period">/年</span>
+            </div>
+            <p class="pricing-note">{{ pkg.priceNote }}</p>
+            <el-button
+              :type="pkg.recommended ? 'primary' : 'default'"
+              size="large"
+              class="pricing-btn"
+              :class="{ 'pricing-btn-ghost': !pkg.recommended }"
+              @click="goRegister(pkg.level)"
+            >
+              {{ pkg.ctaText }}
+            </el-button>
+            <ul class="pricing-features">
+              <li v-for="f in pkg.featureList" :key="f">
+                <el-icon class="feat-check"><Check /></el-icon>
+                {{ f }}
+              </li>
+            </ul>
+            <div class="pricing-perm">
+              <span>{{ pkg.permissionCount }}+ 项功能权限</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<!-- Screenshots Carousel -->
     <section class="section section-screenshots">
       <div class="container">
         <div class="section-header">
@@ -204,10 +256,10 @@
                   <template v-if="slide.id === 'customers'">
                     <div class="sc-customers">
                       <div class="sc-customers-header">
-                        <div class="sc-customers-search">
-                          <span class="sc-search-icon">Q</span>
-                          <span class="sc-search-text">搜索客户姓名、手机号...</span>
-                        </div>
+        <div class="sc-customers-search">
+          <span class="sc-search-icon">🔍</span>
+          <span class="sc-search-text">搜索客户姓名、手机号...</span>
+        </div>
                         <div class="sc-customers-add">+ 添加</div>
                       </div>
                       <div class="sc-customers-tags">
@@ -362,57 +414,6 @@
               </div>
             </el-carousel-item>
           </el-carousel>
-        </div>
-      </div>
-    </section>
-
-    <!-- Pricing -->
-    <section id="packages" class="section section-pricing">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">简单透明的定价</h2>
-          <p class="section-desc">按需选择，随时升级</p>
-        </div>
-        <div v-if="loading" class="loading-state">
-          <span class="loading-text">加载中...</span>
-        </div>
-        <div v-else class="pricing-row">
-          <div
-            v-for="pkg in packages"
-            :key="pkg.id"
-            class="pricing-card"
-            :class="{ 'pricing-card-rec': pkg.recommended }"
-          >
-            <div v-if="pkg.badge" class="pricing-badge">{{ pkg.badge }}</div>
-            <div class="pricing-card-header">
-              <h3 class="pricing-name">{{ pkg.name }}</h3>
-              <p class="pricing-subtitle">{{ pkg.subtitle }}</p>
-            </div>
-            <div class="pricing-price">
-              <span class="pricing-symbol">¥</span>
-              <span class="pricing-amount">{{ pkg.price > 0 ? pkg.price : 0 }}</span>
-              <span class="pricing-period">/年</span>
-            </div>
-            <p class="pricing-note">{{ pkg.priceNote }}</p>
-            <el-button
-              :type="pkg.recommended ? 'primary' : 'default'"
-              size="large"
-              class="pricing-btn"
-              :class="{ 'pricing-btn-ghost': !pkg.recommended }"
-              @click="goRegister(pkg.level)"
-            >
-              {{ pkg.ctaText }}
-            </el-button>
-            <ul class="pricing-features">
-              <li v-for="f in pkg.featureList" :key="f">
-                <el-icon class="feat-check"><Check /></el-icon>
-                {{ f }}
-              </li>
-            </ul>
-            <div class="pricing-perm">
-              <span>{{ pkg.permissionCount }}+ 项功能权限</span>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -688,6 +689,13 @@ function toggleFaq(key) {
   activeFaq.value = activeFaq.value === key ? null : key
 }
 
+function scrollTo(id) {
+  const el = document.getElementById(id)
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth' })
+  }
+}
+
 function handleScroll() {
   scrolled.value = window.scrollY > 40
 }
@@ -835,11 +843,11 @@ onUnmounted(() => {
 /* ===== Hero ===== */
 .hero {
   position: relative;
-  min-height: 70vh;
+  min-height: 85vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 80px 0 60px;
+  padding: 80px 0 40px;
   overflow: hidden;
   background: linear-gradient(180deg, #f5f3ff 0%, #ede9fe 30%, #faf5ff 60%, #fff 100%);
 }
@@ -889,7 +897,7 @@ onUnmounted(() => {
 }
 
 .hero-title {
-  margin: 0 0 24px;
+  margin: 0 0 12px;
   font-size: 52px;
   font-weight: 800;
   line-height: 1.2;
@@ -913,7 +921,7 @@ onUnmounted(() => {
   font-size: 18px;
   color: #64748b;
   max-width: 600px;
-  margin: 0 auto 36px;
+  margin: 0 auto 20px;
   line-height: 1.7;
 }
 
@@ -921,7 +929,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   gap: 16px;
-  margin-bottom: 48px;
+  margin-bottom: 32px;
 }
 
 .hero-actions :deep(.btn-primary-lg) {
@@ -1716,7 +1724,7 @@ onUnmounted(() => {
 /* ===== Screenshots Carousel ===== */
 .section-screenshots {
   background: #fff;
-  padding: 80px 0 60px;
+  padding: 60px 0 40px;
 }
 
 .carousel-wrapper {
@@ -1809,7 +1817,7 @@ onUnmounted(() => {
 }
 
 .screenshot-body {
-  height: 360px;
+  height: 380px;
   padding: 20px;
   background: #fafbfc;
   overflow: hidden;
@@ -2290,7 +2298,7 @@ onUnmounted(() => {
 
 /* ===== Responsive: Carousel ===== */
 @media (max-width: 768px) {
-  .screenshot-body { height: auto; padding: 12px; }
+  .screenshot-body { height: 420px; padding: 16px; }
   .sc-booking { flex-direction: column; }
   .sc-booking-list { width: 100%; }
   .sc-reports-cards { grid-template-columns: repeat(2, 1fr); }
