@@ -26,12 +26,13 @@
       </div>
       <div class="container hero-content">
         <div class="hero-text">
+          <div class="hero-tagline">个体服务者的私域经营工具</div>
           <h1 class="hero-title">
             <span class="hero-title-line">让每家小微企业和个体户</span>
             <span class="hero-title-gradient">拥有自己的预约系统</span>
           </h1>
           <p class="hero-desc">
-            免费注册即用，支持微信预约、客户管理、会员卡，一年省下&yen;12,000
+            高效经营你的生意，从 MinBok 开始
           </p>
           <div class="hero-actions">
             <el-button type="primary" size="large" class="btn-primary-lg" @click="$router.push('/register')">
