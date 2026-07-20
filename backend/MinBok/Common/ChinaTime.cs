@@ -6,5 +6,5 @@ public static class ChinaTime
         TimeZoneInfo.FindSystemTimeZoneById("China Standard Time");
 
     public static DateTime Now =>
-        TimeZoneInfo.ConvertTimeFromUtc(ChinaTime.Now, ChinaZone);
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, ChinaZone);
 }
