@@ -33,7 +33,10 @@ public class PagedRequest
 
 public class LoginRequest
 {
+    [Required(ErrorMessage = "用户名不能为空")]
     public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "密码不能为空")]
     public string Password { get; set; } = string.Empty;
 }
 
@@ -64,18 +67,36 @@ public class UpdateProfileRequest
 
 public class ChangePasswordRequest
 {
+    [Required(ErrorMessage = "旧密码不能为空")]
     public string OldPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "新密码不能为空")]
+    [StringLength(100, MinimumLength = 6, ErrorMessage = "密码长度至少6位")]
     public string NewPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "确认密码不能为空")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
 
 public class CreateUserRequest
 {
+    [Required(ErrorMessage = "用户名不能为空")]
+    [StringLength(50, MinimumLength = 2)]
     public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "密码不能为空")]
+    [StringLength(100, MinimumLength = 6)]
     public string Password { get; set; } = string.Empty;
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "昵称不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string Nickname { get; set; } = string.Empty;
+
+    [MaxLength(100)]
     public string? Email { get; set; }
+
+    [MaxLength(20)]
     public string? Phone { get; set; }
     public List<long> RoleIds { get; set; } = new();
     public byte Status { get; set; } = 1;
@@ -93,8 +114,15 @@ public class UpdateUserRequest
 
 public class CreateRoleRequest
 {
+    [Required(ErrorMessage = "角色名称不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "角色编码不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string Code { get; set; } = string.Empty;
+
+    [MaxLength(200)]
     public string? Description { get; set; }
 }
 
@@ -204,15 +232,31 @@ public class TenantQuery : PagedRequest
 
 public class CreateTenantRequest
 {
+    [Required(ErrorMessage = "租户名称不能为空")]
+    [StringLength(100, MinimumLength = 1)]
     public string TenantName { get; set; } = string.Empty;
+
+    [MaxLength(50)]
     public string? TenantCode { get; set; }
+
+    [Required(ErrorMessage = "联系人不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string ContactName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "联系电话不能为空")]
+    [StringLength(20, MinimumLength = 1)]
     public string ContactPhone { get; set; } = string.Empty;
+
+    [MaxLength(100)]
     public string? Email { get; set; }
     public byte IndustryType { get; set; } = 1;
     public long? PackageId { get; set; }
     public DateTime? PackageExpireTime { get; set; }
+
+    [StringLength(50, MinimumLength = 2)]
     public string? AdminUsername { get; set; }
+
+    [StringLength(100, MinimumLength = 6)]
     public string? AdminPassword { get; set; }
 }
 
@@ -244,10 +288,23 @@ public class TenantUserQuery : PagedRequest
 public class CreateTenantUserRequest
 {
     public long TenantId { get; set; }
+
+    [Required(ErrorMessage = "用户名不能为空")]
+    [StringLength(50, MinimumLength = 2)]
     public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "密码不能为空")]
+    [StringLength(100, MinimumLength = 6)]
     public string Password { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "姓名不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string RealName { get; set; } = string.Empty;
+
+    [MaxLength(20)]
     public string? Phone { get; set; }
+
+    [MaxLength(100)]
     public string? Email { get; set; }
     public long? RoleId { get; set; }
 }
@@ -277,7 +334,10 @@ public class UpdateTenantUserRequest
 
 public class TenantLoginRequest
 {
+    [Required(ErrorMessage = "用户名不能为空")]
     public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "密码不能为空")]
     public string Password { get; set; } = string.Empty;
 }
 
@@ -309,10 +369,23 @@ public class UpdateTenantProfileRequest
 
 public class RegisterRequest
 {
+    [Required(ErrorMessage = "用户名不能为空")]
+    [StringLength(50, MinimumLength = 2, ErrorMessage = "用户名长度2-50个字符")]
     public string Username { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "姓名不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string RealName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "手机号不能为空")]
+    [StringLength(20, MinimumLength = 11)]
     public string Phone { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "密码不能为空")]
+    [StringLength(100, MinimumLength = 6, ErrorMessage = "密码长度至少6位")]
     public string Password { get; set; } = string.Empty;
+
+    [MaxLength(20)]
     public string? Plan { get; set; } // "free", "basic", "standard", "business", "enterprise"
 }
 
@@ -349,10 +422,23 @@ public class StoreQuery : PagedRequest
 public class CreateStoreRequest
 {
     public long TenantId { get; set; }
+
+    [Required(ErrorMessage = "门店名称不能为空")]
+    [StringLength(100, MinimumLength = 1)]
     public string StoreName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "联系人不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string ContactName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "联系电话不能为空")]
+    [StringLength(20, MinimumLength = 1)]
     public string ContactPhone { get; set; } = string.Empty;
+
+    [MaxLength(200)]
     public string? Address { get; set; }
+
+    [MaxLength(50)]
     public string? BusinessHours { get; set; }
 }
 
@@ -375,6 +461,8 @@ public class ServiceCategoryQuery : PagedRequest
 
 public class CreateServiceCategoryRequest
 {
+    [Required(ErrorMessage = "分类名称不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
     public int Sort { get; set; } = 0;
 }
@@ -397,11 +485,24 @@ public class ServiceItemQuery : PagedRequest
 public class CreateServiceItemRequest
 {
     public long CategoryId { get; set; }
+
+    [Required(ErrorMessage = "服务项目名称不能为空")]
+    [StringLength(100, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
+
+    [Range(1, 1440, ErrorMessage = "服务时长范围1-1440分钟")]
     public int Duration { get; set; } = 30;
+
+    [Range(0, 999999)]
     public decimal Price { get; set; }
+
+    [Range(0, 999999)]
     public decimal? OriginalPrice { get; set; }
+
+    [MaxLength(500)]
     public string? Description { get; set; }
+
+    [MaxLength(500)]
     public string? ImageUrl { get; set; }
 }
 
@@ -428,10 +529,21 @@ public class StaffQuery : PagedRequest
 public class CreateStaffRequest
 {
     public long StoreId { get; set; }
+
+    [Required(ErrorMessage = "员工姓名不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
+
+    [MaxLength(20)]
     public string? Phone { get; set; }
+
+    [MaxLength(500)]
     public string? Avatar { get; set; }
+
+    [MaxLength(50)]
     public string? Title { get; set; }
+
+    [MaxLength(500)]
     public string? Description { get; set; }
 }
 
@@ -531,8 +643,15 @@ public class CustomerQuery : PagedRequest
 
 public class CreateCustomerRequest
 {
+    [Required(ErrorMessage = "客户姓名不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "联系电话不能为空")]
+    [StringLength(20, MinimumLength = 1)]
     public string Phone { get; set; } = string.Empty;
+
+    [MaxLength(500)]
     public string? Remark { get; set; }
 }
 
@@ -558,9 +677,18 @@ public class CreateReservationRequest
 {
     public long StoreId { get; set; }
     public long? CustomerId { get; set; }
+
+    [Required(ErrorMessage = "客户姓名不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string CustomerName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "联系电话不能为空")]
+    [StringLength(20, MinimumLength = 1)]
     public string CustomerPhone { get; set; } = string.Empty;
+
     public DateTime AppointmentDate { get; set; }
+
+    [MaxLength(500)]
     public string? Remark { get; set; }
     public List<CreateReservationItemRequest> Items { get; set; } = new();
 }
@@ -586,9 +714,12 @@ public class ConfirmItemRequest
 
 public class CancelReservationRequest
 {
+    [Required(ErrorMessage = "取消原因不能为空")]
     [MaxLength(200)]
     public string Reason { get; set; } = string.Empty;
+
     /// <summary>customer=客户取消 merchant=商家取消</summary>
+    [MaxLength(20)]
     public string CancelBy { get; set; } = "merchant";
 }
 
@@ -596,12 +727,19 @@ public class CancelReservationRequest
 
 public class SendSmsCodeRequest
 {
+    [Required(ErrorMessage = "手机号不能为空")]
+    [StringLength(20, MinimumLength = 11)]
     public string Phone { get; set; } = string.Empty;
 }
 
 public class ClientLoginRequest
 {
+    [Required(ErrorMessage = "手机号不能为空")]
+    [StringLength(20, MinimumLength = 11)]
     public string Phone { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "验证码不能为空")]
+    [StringLength(10, MinimumLength = 1)]
     public string Code { get; set; } = string.Empty;
 }
 
@@ -707,12 +845,22 @@ public class MemberQuery : PagedRequest
 public class CreateMemberRequest
 {
     public long? CustomerId { get; set; }
+
+    [Required(ErrorMessage = "会员姓名不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "联系电话不能为空")]
+    [StringLength(20, MinimumLength = 1)]
     public string Phone { get; set; } = string.Empty;
+
+    [MaxLength(500)]
     public string? Avatar { get; set; }
     public byte? Gender { get; set; }
     public int Level { get; set; } = 1;
     public long Points { get; set; }
+
+    [MaxLength(500)]
     public string? Remark { get; set; }
 }
 
@@ -758,13 +906,26 @@ public class CardQuery : PagedRequest
 public class CreateCardRequest
 {
     public long MemberId { get; set; }
+
+    [Required(ErrorMessage = "卡号不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string CardNo { get; set; } = string.Empty;
+
+    [Range(0, 255)]
     public byte CardType { get; set; }
+
+    [Range(0, 9999999)]
     public decimal Balance { get; set; }
+
+    [Range(0, 99999)]
     public int RemainCount { get; set; }
+
+    [Range(0, 1)]
     public decimal Discount { get; set; } = 1.00m;
     public DateTime? ExpireTime { get; set; }
     public long GiftPoints { get; set; }
+
+    [MaxLength(500)]
     public string? Remark { get; set; }
 }
 
@@ -819,11 +980,17 @@ public class MemberLevelQuery : PagedRequest
 
 public class CreateMemberLevelRequest
 {
+    [Required(ErrorMessage = "等级名称不能为空")]
+    [StringLength(50, MinimumLength = 1)]
     public string Name { get; set; } = string.Empty;
     public int Sort { get; set; }
     public long MinPoints { get; set; }
+
+    [Range(0, 1)]
     public decimal Discount { get; set; } = 1.00m;
     public long GiftPoints { get; set; }
+
+    [MaxLength(500)]
     public string? Remark { get; set; }
 }
 
@@ -835,5 +1002,258 @@ public class UpdateMemberLevelRequest
     public decimal? Discount { get; set; }
     public long? GiftPoints { get; set; }
     public string? Remark { get; set; }
+    public byte? Status { get; set; }
+}
+
+// ===== Schedule Shift =====
+
+public class ScheduleShiftQuery : PagedRequest
+{
+    public string? ShiftType { get; set; }
+}
+
+public class CreateScheduleShiftRequest
+{
+    [Required(ErrorMessage = "班次名称不能为空")]
+    [StringLength(50, MinimumLength = 1)]
+    public string Name { get; set; } = string.Empty;
+
+    [MaxLength(20)]
+    public string ShiftType { get; set; } = "custom";
+
+    [Required(ErrorMessage = "开始时间不能为空")]
+    [MaxLength(10)]
+    public string StartTime { get; set; } = "09:00";
+
+    [Required(ErrorMessage = "结束时间不能为空")]
+    [MaxLength(10)]
+    public string EndTime { get; set; } = "18:00";
+
+    [MaxLength(20)]
+    public string? Color { get; set; }
+    public int Sort { get; set; } = 0;
+}
+
+public class UpdateScheduleShiftRequest
+{
+    [StringLength(50, MinimumLength = 1)]
+    public string? Name { get; set; }
+
+    [MaxLength(20)]
+    public string? ShiftType { get; set; }
+
+    [MaxLength(10)]
+    public string? StartTime { get; set; }
+
+    [MaxLength(10)]
+    public string? EndTime { get; set; }
+
+    [MaxLength(20)]
+    public string? Color { get; set; }
+    public int? Sort { get; set; }
+    public byte? Status { get; set; }
+}
+
+// ===== Staff Shift =====
+
+public class StaffShiftQuery : PagedRequest
+{
+    public long? StaffId { get; set; }
+    public long? ShiftId { get; set; }
+    public DateTime? DateFrom { get; set; }
+    public DateTime? DateTo { get; set; }
+}
+
+public class CreateStaffShiftRequest
+{
+    public long StaffId { get; set; }
+    public long ShiftId { get; set; }
+    public DateTime WorkDate { get; set; }
+
+    [MaxLength(200)]
+    public string? Remark { get; set; }
+}
+
+public class UpdateStaffShiftRequest
+{
+    public long? ShiftId { get; set; }
+    public byte? Status { get; set; }
+
+    [MaxLength(200)]
+    public string? Remark { get; set; }
+}
+
+public class BatchCreateStaffShiftRequest
+{
+    [Required(ErrorMessage = "员工列表不能为空")]
+    [MinLength(1, ErrorMessage = "至少选择一名员工")]
+    public List<long> StaffIds { get; set; } = new();
+    public DateTime DateFrom { get; set; }
+    public DateTime DateTo { get; set; }
+    /// <summary>排班模式: fixed=固定班次 rotation=轮班制 custom=自定义</summary>
+    [MaxLength(20)]
+    public string Mode { get; set; } = "fixed";
+    /// <summary>固定班次时使用的ShiftId</summary>
+    public long? FixedShiftId { get; set; }
+    /// <summary>轮班制班次ID列表</summary>
+    public List<long> RotationShiftIds { get; set; } = new();
+    /// <summary>休息日 (0=周日 1=周一 ... 6=周六)</summary>
+    public List<int> RestDays { get; set; } = new();
+}
+
+// ===== Swap Request =====
+
+public class SwapRequestQuery : PagedRequest
+{
+    public byte? Status { get; set; }
+}
+
+public class CreateSwapRequestRequest
+{
+    public long ApplicantId { get; set; }
+    public long ApplicantShiftId { get; set; }
+    public DateTime ApplicantDate { get; set; }
+    public long? TargetId { get; set; }
+    public long? TargetShiftId { get; set; }
+    public DateTime? TargetDate { get; set; }
+
+    [MaxLength(500)]
+    public string? Reason { get; set; }
+}
+
+public class ApproveSwapRequest
+{
+    [Range(0, 2)]
+    public byte Status { get; set; } = 1;
+
+    [MaxLength(500)]
+    public string? Remark { get; set; }
+}
+
+// ===== Report =====
+
+public class ReportQuery
+{
+    public string? TimeRange { get; set; } = "30days";
+    public DateTime? DateFrom { get; set; }
+    public DateTime? DateTo { get; set; }
+    public long? StaffId { get; set; }
+    public long? ServiceId { get; set; }
+}
+
+// ===== Coupon =====
+
+public class CouponQuery : PagedRequest
+{
+    [MaxLength(20)]
+    public string? CouponType { get; set; }
+    public byte? Status { get; set; }
+}
+
+public class CreateCouponRequest
+{
+    [Required(ErrorMessage = "优惠券名称不能为空")]
+    [StringLength(100, MinimumLength = 1, ErrorMessage = "优惠券名称长度1-100个字符")]
+    public string Name { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "优惠券类型不能为空")]
+    [MaxLength(20)]
+    public string CouponType { get; set; } = "manjian";
+
+    [Range(0, 999999, ErrorMessage = "面额范围0-999999")]
+    public decimal Amount { get; set; }
+
+    [Range(0, 999999)]
+    public decimal? Threshold { get; set; }
+
+    [Range(0, 1)]
+    public byte ExpiryType { get; set; } = 0;
+
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+
+    [Range(1, 365)]
+    public int? ValidDays { get; set; }
+
+    [Range(1, 99999, ErrorMessage = "发放数量范围1-99999")]
+    public int TotalCount { get; set; } = 100;
+
+    [MaxLength(20)]
+    public string? Scope { get; set; } = "all";
+
+    [MaxLength(500)]
+    public string? Description { get; set; }
+}
+
+public class UpdateCouponRequest
+{
+    [StringLength(100, MinimumLength = 1)]
+    public string? Name { get; set; }
+
+    [Range(0, 999999)]
+    public decimal? Amount { get; set; }
+
+    [Range(0, 999999)]
+    public decimal? Threshold { get; set; }
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+
+    [Range(1, 365)]
+    public int? ValidDays { get; set; }
+
+    [Range(1, 99999)]
+    public int? TotalCount { get; set; }
+
+    [MaxLength(20)]
+    public string? Scope { get; set; }
+
+    [MaxLength(500)]
+    public string? Description { get; set; }
+    public byte? Status { get; set; }
+}
+
+// ===== Marketing Activity =====
+
+public class ActivityQuery : PagedRequest
+{
+    [MaxLength(20)]
+    public string? Status { get; set; }
+}
+
+public class CreateActivityRequest
+{
+    [Required(ErrorMessage = "活动名称不能为空")]
+    [StringLength(100, MinimumLength = 1, ErrorMessage = "活动名称长度1-100个字符")]
+    public string Name { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "活动类型不能为空")]
+    [MaxLength(30)]
+    public string ActivityType { get; set; } = string.Empty;
+
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+
+    [MaxLength(500)]
+    public string? Description { get; set; }
+
+    [MaxLength(2000)]
+    public string? Rules { get; set; }
+}
+
+public class UpdateActivityRequest
+{
+    [StringLength(100, MinimumLength = 1)]
+    public string? Name { get; set; }
+
+    [MaxLength(30)]
+    public string? ActivityType { get; set; }
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+
+    [MaxLength(500)]
+    public string? Description { get; set; }
+
+    [MaxLength(2000)]
+    public string? Rules { get; set; }
     public byte? Status { get; set; }
 }

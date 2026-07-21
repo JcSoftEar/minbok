@@ -125,6 +125,25 @@ const routes = [
         name: 'Profile',
         component: () => import('../views/profile/index.vue'),
         meta: { title: '个人中心', icon: 'UserFilled' }
+      },
+      // Admin routes
+      {
+        path: 'admin/schedule',
+        name: 'AdminSchedule',
+        component: () => import('../views/admin/schedule/index.vue'),
+        meta: { title: '排班管理', icon: 'Calendar' }
+      },
+      {
+        path: 'admin/report',
+        name: 'AdminReport',
+        component: () => import('../views/admin/report/index.vue'),
+        meta: { title: '数据报表', icon: 'DataAnalysis' }
+      },
+      {
+        path: 'admin/marketing',
+        name: 'AdminMarketing',
+        component: () => import('../views/admin/marketing/index.vue'),
+        meta: { title: '营销工具', icon: 'Promotion' }
       }
     ]
   }

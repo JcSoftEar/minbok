@@ -4,8 +4,8 @@
     <header class="navbar" :class="{ 'navbar-scrolled': scrolled }">
       <div class="container nav-inner">
         <span class="logo">
-          <img src="@/assets/brand/favicon.png" class="logo-icon" />
-          <span class="logo-text-nav">敏约</span>
+          <img src="@/assets/logo.png" title="MinBok 敏约 个体服务者的运营专家" class="logo-icon" />
+
         </span>
         <div class="nav-links">
           <a href="#hero" class="nav-link" @click.prevent="scrollTo('hero')">首页</a>
@@ -833,8 +833,8 @@ onUnmounted(() => {
 }
 
 .logo-icon {
-  width: 24px;
-  height: 24px;
+  width: 220px;
+  height: 60px;
   object-fit: contain;
 }
 

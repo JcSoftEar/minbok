@@ -57,6 +57,11 @@ public class AppDbContext : DbContext
     public DbSet<TenantApprovalRecord> TenantApprovalRecords => Set<TenantApprovalRecord>();
     public DbSet<TenantNotification> TenantNotifications => Set<TenantNotification>();
     public DbSet<AdminMessage> AdminMessages => Set<AdminMessage>();
+    public DbSet<ScheduleShift> ScheduleShifts => Set<ScheduleShift>();
+    public DbSet<StaffShift> StaffShifts => Set<StaffShift>();
+    public DbSet<SwapRequest> SwapRequests => Set<SwapRequest>();
+    public DbSet<Coupon> Coupons => Set<Coupon>();
+    public DbSet<MarketingActivity> MarketingActivities => Set<MarketingActivity>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -146,6 +151,25 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<AdminMessage>().HasIndex(m => new { m.AdminId, m.IsRead });
         modelBuilder.Entity<AdminMessage>().HasIndex(m => m.CreatedAt);
 
+        // Schedule Shift
+        modelBuilder.Entity<ScheduleShift>().HasIndex(s => new { s.TenantId, s.ShiftType });
+        modelBuilder.Entity<ScheduleShift>().HasIndex(s => new { s.TenantId, s.Name }).IsUnique();
+
+        // Staff Shift
+        modelBuilder.Entity<StaffShift>().HasIndex(s => new { s.TenantId, s.StaffId, s.WorkDate }).IsUnique();
+        modelBuilder.Entity<StaffShift>().HasIndex(s => new { s.TenantId, s.WorkDate });
+
+        // Swap Request
+        modelBuilder.Entity<SwapRequest>().HasIndex(s => new { s.TenantId, s.Status });
+
+        // Coupon
+        modelBuilder.Entity<Coupon>().HasIndex(c => new { c.TenantId, c.CouponType });
+        modelBuilder.Entity<Coupon>().HasIndex(c => new { c.TenantId, c.Status });
+
+        // Marketing Activity
+        modelBuilder.Entity<MarketingActivity>().HasIndex(a => new { a.TenantId, a.Status });
+        modelBuilder.Entity<MarketingActivity>().HasIndex(a => new { a.TenantId, a.ActivityType });
+
         // Seed data
         SeedData(modelBuilder);
     }
@@ -155,7 +179,8 @@ public class AppDbContext : DbContext
         var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         // Permissions
-        modelBuilder.Entity<Permission>().HasData(
+            // Permission seed for IDs 54-59 handled by DataSeeder
+            modelBuilder.Entity<Permission>().HasData(
             // System management
             new Permission { Id = 1, ParentId = 0, Name = "系统管理", Code = "system", Type = 0, Path = "/system", Component = "Layout", Icon = "Setting", Sort = 1, Visible = 1, CreateTime = now },
             new Permission { Id = 2, ParentId = 1, Name = "用户管理", Code = "system:user", Type = 0, Path = "/system/users", Component = "system/user/index", Icon = "User", Sort = 1, Visible = 1, CreateTime = now },
@@ -220,15 +245,8 @@ public class AppDbContext : DbContext
             new Permission { Id = 50, ParentId = 47, Name = "编辑租户权限", Code = "system:tenant-permission:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = now },
             new Permission { Id = 51, ParentId = 47, Name = "删除租户权限", Code = "system:tenant-permission:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = now },
             new Permission { Id = 52, ParentId = 47, Name = "同步租户权限", Code = "system:tenant-permission:sync", Type = 1, Sort = 4, Visible = 0, CreateTime = now },
-            new Permission { Id = 53, ParentId = 33, Name = "查询套餐权限", Code = "system:package:permission", Type = 1, Sort = 2, Visible = 0, CreateTime = now },
-            // Tenant approval
-            new Permission { Id = 54, ParentId = 1, Name = "租户审批", Code = "system:tenant-approval", Type = 0, Path = "/system/tenant-approval", Component = "system/tenant-approval/index", Icon = "Finished", Sort = 11, Visible = 1, CreateTime = now },
-            new Permission { Id = 55, ParentId = 54, Name = "查询租户审批", Code = "system:tenant-approval:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
-            new Permission { Id = 56, ParentId = 54, Name = "审批租户", Code = "system:tenant-approval:approve", Type = 1, Sort = 1, Visible = 0, CreateTime = now },
-            // Notification config
-            new Permission { Id = 57, ParentId = 25, Name = "通知配置", Code = "system:notification", Type = 0, Path = "/system/notification", Component = "system/config/notification", Icon = "Bell", Sort = 5, Visible = 1, CreateTime = now },
-            new Permission { Id = 58, ParentId = 57, Name = "查询通知配置", Code = "system:notification:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
-            new Permission { Id = 59, ParentId = 57, Name = "编辑通知配置", Code = "system:notification:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = now }
+            new Permission { Id = 53, ParentId = 33, Name = "查询套餐权限", Code = "system:package:permission", Type = 1, Sort = 2, Visible = 0, CreateTime = now }
+            // IDs 54-59 handled by DataSeeder (tenant-approval, notification config)
         );
 
         // Roles
