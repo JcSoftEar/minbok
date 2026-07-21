@@ -3,7 +3,10 @@
     <!-- Navbar -->
     <header class="navbar" :class="{ 'navbar-scrolled': scrolled }">
       <div class="container nav-inner">
-        <span class="logo">MinBok</span>
+        <span class="logo">
+          <img src="@/assets/brand/favicon.png" class="logo-icon" />
+          <span class="logo-text-nav">敏约</span>
+        </span>
         <div class="nav-links">
           <a href="#hero" class="nav-link" @click.prevent="scrollTo('hero')">首页</a>
           <a href="#packages" class="nav-link" @click.prevent="scrollTo('packages')">套餐</a>
@@ -33,7 +36,7 @@
             <span class="hero-title-gradient">拥有自己的预约系统</span>
           </h1>
           <p class="hero-desc">
-            高效经营你的生意，从 MinBok 开始
+            高效经营你的生意，从 敏约 开始
           </p>
           <div class="hero-actions">
             <el-button type="primary" size="large" class="btn-primary-lg" @click="$router.push('/register')">
@@ -58,7 +61,7 @@
               </div>
               <div class="mockup-url-bar">
                 <span class="mockup-url-icon">🔒</span>
-                <span>仪表板 · MinBok</span>
+                <span>仪表板 · 敏约</span>
               </div>
             </div>
             <div class="mockup-body">
@@ -196,7 +199,7 @@
                     <span class="screenshot-dot yellow"></span>
                     <span class="screenshot-dot green"></span>
                   </div>
-                  <div class="screenshot-url">MinBok · {{ slide.title }}</div>
+                  <div class="screenshot-url">敏约 · {{ slide.title }}</div>
                 </div>
                 <div class="screenshot-body">
                   <!-- 预约看板 -->
@@ -569,7 +572,7 @@
       <div class="container">
         <div class="footer-inner">
           <div class="footer-brand">
-            <span class="footer-logo">MinBok</span>
+            <span class="footer-logo">敏约</span>
             <p class="footer-tagline">让每家小微企业和个体户拥有自己的预约系统</p>
           </div>
           <div class="footer-links">
@@ -592,7 +595,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          &copy; {{ year }} MinBok. All rights reserved.
+          &copy; {{ year }} 敏约 MinBok. All rights reserved.
         </div>
       </div>
     </footer>
@@ -626,14 +629,14 @@ const features = [
 ]
 
 const reviews = [
-  { text: '从美团转到 MinBok，客户终于归我自己了！现在每次剪完发都能约下次，回头客多了不少。', name: '张师傅', role: '美发师 · 北京', avatar: '张' },
+  { text: '从美团转到 敏约，客户终于归我自己了！现在每次剪完发都能约下次，回头客多了不少。', name: '张师傅', role: '美发师 · 北京', avatar: '张' },
   { text: '一年省下 ¥12,000，功能该有的都有，私教排课太方便了，学员自己就能约时间。', name: '李教练', role: '健身私教 · 上海', avatar: '李' },
   { text: '以前用微信接单乱七八糟的，现在客户自己约，系统自动提醒，省心多了。', name: '小王', role: '美甲师 · 深圳', avatar: '王' },
   { text: '次卡功能太实用了，家长直接在线买课时包，不用再手动记账，节省了大量时间。', name: '陈老师', role: '钢琴家教 · 广州', avatar: '陈' }
 ]
 
 const faqItems = [
-  { q: '免费版可以一直免费使用吗？', a: '是的！MinBok 免费版永久免费，不收取任何费用。您可以免费使用基础功能，零门槛开始经营。' },
+  { q: '免费版可以一直免费使用吗？', a: '是的！敏约免费版永久免费，不收取任何费用。您可以免费使用基础功能，零门槛开始经营。' },
   { q: '各套餐有哪些付款方式？', a: '支持微信支付、支付宝、银行转账。所有套餐均为年付价格，一次性支付全年费用。' },
   { q: '购买套餐后不满意可以退款吗？', a: '我们提供 14 天无理由退款保证。购买后 14 天内，如果觉得不适合，可全额退款。' },
   { q: '免费版的数据升级到更高套餐后还在吗？', a: '所有数据完整保留，升级后功能自动解锁，无需任何迁移操作。' },
@@ -823,13 +826,25 @@ onUnmounted(() => {
 }
 
 .logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+}
+
+.logo-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.logo-text-nav {
   font-size: 22px;
   font-weight: 800;
   background: linear-gradient(135deg, #6366f1, #8b5cf6);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  cursor: default;
 }
 
 .nav-links {

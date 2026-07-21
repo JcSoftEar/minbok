@@ -5,7 +5,7 @@
         <Fold v-if="!appStore.sidebarCollapsed" />
         <Expand v-else />
       </el-icon>
-      <span class="system-name">MinBok</span>
+      <span class="system-name">敏约 MinBok</span>
     </div>
     <div class="navbar-right">
       <el-dropdown trigger="click">

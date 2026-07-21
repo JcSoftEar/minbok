@@ -40,8 +40,23 @@ public class TenantAuthService
         if (tenant == null)
             return ApiResponse.Error("所属租户不存在", 400);
 
-        if (tenant.Status == 0)
-            return ApiResponse.Error("所属租户已被禁用", 400);
+        // Check tenant status (password verified first to avoid account enumeration)
+        switch (tenant.Status)
+        {
+            case -1:
+                var latestReject = await _db.TenantApprovalRecords
+                    .Where(r => r.TenantId == tenant.Id && r.Action == 2)
+                    .OrderByDescending(r => r.CreatedAt)
+                    .FirstOrDefaultAsync();
+                var reason = latestReject?.Reason ?? "未知";
+                return ApiResponse.Error($"您的注册申请未通过审核，原因：{reason}", 403);
+
+            case 0:
+                return ApiResponse.Error("您的账号正在审核中，请耐心等待审核结果通知", 403);
+
+            case 2:
+                return ApiResponse.Error("您的账号已被禁用，如有疑问请联系客服", 403);
+        }
 
         // 套餐到期校验：PackageExpireTime 存储的是到期日本地日期（00:00），加 1 天宽限让到期日当天仍可使用
         if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < ChinaTime.Now)

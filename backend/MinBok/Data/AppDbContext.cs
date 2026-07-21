@@ -54,6 +54,9 @@ public class AppDbContext : DbContext
     public DbSet<MemberTransaction> MemberTransactions => Set<MemberTransaction>();
     public DbSet<MemberLevel> MemberLevels => Set<MemberLevel>();
     public DbSet<TenantPerm> TenantPerms => Set<TenantPerm>();
+    public DbSet<TenantApprovalRecord> TenantApprovalRecords => Set<TenantApprovalRecord>();
+    public DbSet<TenantNotification> TenantNotifications => Set<TenantNotification>();
+    public DbSet<AdminMessage> AdminMessages => Set<AdminMessage>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -131,6 +134,18 @@ public class AppDbContext : DbContext
         // TenantPerm
         modelBuilder.Entity<TenantPerm>().HasIndex(tp => new { tp.TenantId, tp.PermissionCode }).IsUnique();
 
+        // TenantApprovalRecord
+        modelBuilder.Entity<TenantApprovalRecord>().HasIndex(r => r.TenantId);
+        modelBuilder.Entity<TenantApprovalRecord>().HasIndex(r => r.CreatedAt);
+
+        // TenantNotification
+        modelBuilder.Entity<TenantNotification>().HasIndex(n => n.TenantId);
+        modelBuilder.Entity<TenantNotification>().HasIndex(n => n.Status);
+
+        // AdminMessage
+        modelBuilder.Entity<AdminMessage>().HasIndex(m => new { m.AdminId, m.IsRead });
+        modelBuilder.Entity<AdminMessage>().HasIndex(m => m.CreatedAt);
+
         // Seed data
         SeedData(modelBuilder);
     }
@@ -205,7 +220,15 @@ public class AppDbContext : DbContext
             new Permission { Id = 50, ParentId = 47, Name = "编辑租户权限", Code = "system:tenant-permission:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = now },
             new Permission { Id = 51, ParentId = 47, Name = "删除租户权限", Code = "system:tenant-permission:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = now },
             new Permission { Id = 52, ParentId = 47, Name = "同步租户权限", Code = "system:tenant-permission:sync", Type = 1, Sort = 4, Visible = 0, CreateTime = now },
-            new Permission { Id = 53, ParentId = 33, Name = "查询套餐权限", Code = "system:package:permission", Type = 1, Sort = 2, Visible = 0, CreateTime = now }
+            new Permission { Id = 53, ParentId = 33, Name = "查询套餐权限", Code = "system:package:permission", Type = 1, Sort = 2, Visible = 0, CreateTime = now },
+            // Tenant approval
+            new Permission { Id = 54, ParentId = 1, Name = "租户审批", Code = "system:tenant-approval", Type = 0, Path = "/system/tenant-approval", Component = "system/tenant-approval/index", Icon = "Finished", Sort = 11, Visible = 1, CreateTime = now },
+            new Permission { Id = 55, ParentId = 54, Name = "查询租户审批", Code = "system:tenant-approval:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
+            new Permission { Id = 56, ParentId = 54, Name = "审批租户", Code = "system:tenant-approval:approve", Type = 1, Sort = 1, Visible = 0, CreateTime = now },
+            // Notification config
+            new Permission { Id = 57, ParentId = 25, Name = "通知配置", Code = "system:notification", Type = 0, Path = "/system/notification", Component = "system/config/notification", Icon = "Bell", Sort = 5, Visible = 1, CreateTime = now },
+            new Permission { Id = 58, ParentId = 57, Name = "查询通知配置", Code = "system:notification:query", Type = 1, Sort = 0, Visible = 0, CreateTime = now },
+            new Permission { Id = 59, ParentId = 57, Name = "编辑通知配置", Code = "system:notification:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = now }
         );
 
         // Roles
@@ -224,8 +247,8 @@ public class AppDbContext : DbContext
             new UserRole { Id = 1, UserId = 1, RoleId = 1 }
         );
 
-        // Role-Permission assignment (super_admin gets all permissions 1-53)
-        for (long i = 1; i <= 53; i++)
+        // Role-Permission assignment (super_admin gets all permissions 1-59)
+        for (long i = 1; i <= 59; i++)
         {
             modelBuilder.Entity<RolePermission>().HasData(
                 new RolePermission { Id = i, RoleId = 1, PermissionId = i }
@@ -237,7 +260,13 @@ public class AppDbContext : DbContext
             new Config { Id = 1, ConfigKey = "site_title", ConfigValue = "MinBok", Description = "网站标题", CreateTime = now },
             new Config { Id = 2, ConfigKey = "site_keywords", ConfigValue = "MinBok,RBAC后台管理", Description = "网站关键词", CreateTime = now },
             new Config { Id = 3, ConfigKey = "site_icp", ConfigValue = "", Description = "备案信息", CreateTime = now },
-            new Config { Id = 4, ConfigKey = "site_copyright", ConfigValue = "Copyright © 2026 MinBok. All rights reserved.", Description = "版权信息", CreateTime = now }
+            new Config { Id = 4, ConfigKey = "site_copyright", ConfigValue = "Copyright © 2026 MinBok. All rights reserved.", Description = "版权信息", CreateTime = now },
+            new Config { Id = 5, ConfigKey = "dingtalk_webhook_url", ConfigValue = "", Description = "钉钉Webhook地址", CreateTime = now },
+            new Config { Id = 6, ConfigKey = "dingtalk_webhook_enabled", ConfigValue = "false", Description = "是否启用钉钉通知", CreateTime = now },
+            new Config { Id = 7, ConfigKey = "dingtalk_webhook_secret", ConfigValue = "", Description = "钉钉签名密钥", CreateTime = now },
+            new Config { Id = 8, ConfigKey = "approval_notify_admin", ConfigValue = "true", Description = "新注册是否通知超管", CreateTime = now },
+            new Config { Id = 9, ConfigKey = "notification_retry_times", ConfigValue = "1", Description = "通知最大重试次数", CreateTime = now },
+            new Config { Id = 10, ConfigKey = "notification_retry_interval", ConfigValue = "30", Description = "重试间隔（秒）", CreateTime = now }
         );
 
         // Package seed data

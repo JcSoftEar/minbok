@@ -66,6 +66,18 @@ const routes = [
         meta: { title: '系统设置', icon: 'Tools', permission: 'system:config:query' }
       },
       {
+        path: 'system/notification',
+        name: 'NotificationConfig',
+        component: () => import('../views/system/config/notification.vue'),
+        meta: { title: '通知配置', icon: 'Bell', permission: 'system:notification:query' }
+      },
+      {
+        path: 'system/tenant-approval',
+        name: 'TenantApproval',
+        component: () => import('../views/system/tenant-approval/index.vue'),
+        meta: { title: '租户审批', icon: 'Finished', permission: 'system:tenant-approval:query' }
+      },
+      {
         path: 'system/tenants',
         name: 'Tenants',
         component: () => import('../views/system/tenant/index.vue'),

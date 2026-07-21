@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>敏约 Minbok — Logo B方案 字体选型</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@200;300;400;500;600;700&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', 'PingFang SC', sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+    padding: 50px 40px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+  .header h1 { font-size: 26px; font-weight: 600; margin-bottom: 6px; }
+  .header p { color: #64748b; font-size: 14px; }
+  .header .note { color: #94a3b8; font-size: 12px; margin-top: 8px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    padding: 36px 28px 28px;
+    text-align: center;
+    transition: box-shadow .2s, border-color .2s;
+    cursor: default;
+  }
+  .card:hover {
+    box-shadow: 0 8px 28px rgba(0,0,0,.07);
+    border-color: #6366f1;
+  }
+  .card .tag {
+    display: inline-block;
+    background: #eef2ff;
+    color: #6366f1;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+  .card .preview {
+    min-height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .card .preview svg { max-width: 100%; height: auto; }
+  .card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .card .font-info {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .card .font-info strong {
+    color: #475569;
+  }
+
+  .recommend {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #eef2ff, #faf5ff);
+    border: 2px solid #6366f1;
+    border-radius: 16px;
+    padding: 24px 28px;
+    text-align: center;
+  }
+  .recommend h3 {
+    color: #6366f1;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .recommend p {
+    color: #475569;
+    font-size: 13px;
+  }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    body { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>敏约 图形+文字标 · 字体选型</h1>
+  <p>英文改「MINBOK」，域名 minbok.cn 一致</p>
+  <div class="note">四款字体对比 + 推荐方案</div>
+</div>
+
+<div class="grid">
+
+  <!-- Option 1: Inter -->
+  <div class="card">
+    <div class="tag">字 体 ①</div>
+    <div class="preview">
+      <svg viewBox="0 0 500 140" width="420" height="118">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+          <linearGradient id="gd1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(42, 20)">
+          <circle cx="50" cy="50" r="48" fill="none" stroke="url(#g1)" stroke-width="3" opacity=".12"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="url(#g1)" stroke-width="3.5"/>
+          <g transform="translate(50,50)">
+            <line x1="-20" y1="22" x2="-14" y2="-18" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="-14" y1="-18" x2="0" y2="2" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="0" y1="2" x2="14" y2="-18" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="14" y1="-18" x2="20" y2="22" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+            <polyline points="-4,6 2,14 12,2" fill="none" stroke="url(#gd1)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+        <text x="158" y="64" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="46" font-weight="700" fill="#1e293b" letter-spacing="7">敏约</text>
+        <text x="160" y="98" font-family="'Inter',Arial,sans-serif" font-size="17" font-weight="500" fill="#94a3b8" letter-spacing="5">MINBOK</text>
+        <text x="160" y="116" font-family="'Inter',Arial,sans-serif" font-size="11" font-weight="300" fill="#cbd5e1" letter-spacing="1">轻轻一点 · 敏约</text>
+      </svg>
+    </div>
+    <h3>Inter Medium</h3>
+    <div class="font-info">
+      <strong>英文：</strong>Inter 500 (Medium) · 字距 5<br>
+      <strong>中文：</strong>PingFang SC 700 (Bold)<br>
+      <strong>特点：</strong>干净工整，经典SaaS感，不出错
+    </div>
+  </div>
+
+  <!-- Option 2: Space Grotesk -->
+  <div class="card">
+    <div class="tag">字 体 ②</div>
+    <div class="preview">
+      <svg viewBox="0 0 500 140" width="420" height="118">
+        <defs>
+          <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+          <linearGradient id="gd2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(42, 20)">
+          <circle cx="50" cy="50" r="48" fill="none" stroke="url(#g2)" stroke-width="3" opacity=".12"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="url(#g2)" stroke-width="3.5"/>
+          <g transform="translate(50,50)">
+            <line x1="-20" y1="22" x2="-14" y2="-18" stroke="url(#g2)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="-14" y1="-18" x2="0" y2="2" stroke="url(#g2)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="0" y1="2" x2="14" y2="-18" stroke="url(#g2)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="14" y1="-18" x2="20" y2="22" stroke="url(#g2)" stroke-width="4" stroke-linecap="round"/>
+            <polyline points="-4,6 2,14 12,2" fill="none" stroke="url(#gd2)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+        <text x="158" y="64" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="46" font-weight="700" fill="#1e293b" letter-spacing="7">敏约</text>
+        <text x="160" y="98" font-family="'Space Grotesk',Arial,sans-serif" font-size="17" font-weight="500" fill="#94a3b8" letter-spacing="5">MINBOK</text>
+        <text x="160" y="116" font-family="'Space Grotesk',Arial,sans-serif" font-size="11" font-weight="300" fill="#cbd5e1" letter-spacing="1">轻轻一点 · 敏约</text>
+      </svg>
+    </div>
+    <h3>Space Grotesk Medium</h3>
+    <div class="font-info">
+      <strong>英文：</strong>Space Grotesk 500 (Medium) · 字距 5<br>
+      <strong>中文：</strong>PingFang SC 700 (Bold)<br>
+      <strong>特点：</strong>字母几何感强，科技感+设计感并存
+    </div>
+  </div>
+
+  <!-- Option 3: DM Sans -->
+  <div class="card">
+    <div class="tag">字 体 ③</div>
+    <div class="preview">
+      <svg viewBox="0 0 500 140" width="420" height="118">
+        <defs>
+          <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+          <linearGradient id="gd3" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(42, 20)">
+          <circle cx="50" cy="50" r="48" fill="none" stroke="url(#g3)" stroke-width="3" opacity=".12"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="url(#g3)" stroke-width="3.5"/>
+          <g transform="translate(50,50)">
+            <line x1="-20" y1="22" x2="-14" y2="-18" stroke="url(#g3)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="-14" y1="-18" x2="0" y2="2" stroke="url(#g3)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="0" y1="2" x2="14" y2="-18" stroke="url(#g3)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="14" y1="-18" x2="20" y2="22" stroke="url(#g3)" stroke-width="4" stroke-linecap="round"/>
+            <polyline points="-4,6 2,14 12,2" fill="none" stroke="url(#gd3)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+        <text x="158" y="64" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="46" font-weight="700" fill="#1e293b" letter-spacing="7">敏约</text>
+        <text x="160" y="98" font-family="'DM Sans',Arial,sans-serif" font-size="17" font-weight="500" fill="#94a3b8" letter-spacing="5">MINBOK</text>
+        <text x="160" y="116" font-family="'DM Sans',Arial,sans-serif" font-size="11" font-weight="300" fill="#cbd5e1" letter-spacing="1">轻轻一点 · 敏约</text>
+      </svg>
+    </div>
+    <h3>DM Sans Medium</h3>
+    <div class="font-info">
+      <strong>英文：</strong>DM Sans 500 (Medium) · 字距 5<br>
+      <strong>中文：</strong>PingFang SC 700 (Bold)<br>
+      <strong>特点：</strong>优雅现代，字母更饱满，有高级感
+    </div>
+  </div>
+
+  <!-- Option 4: Plus Jakarta Sans -->
+  <div class="card">
+    <div class="tag">字 体 ④</div>
+    <div class="preview">
+      <svg viewBox="0 0 500 140" width="420" height="118">
+        <defs>
+          <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+          <linearGradient id="gd4" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(42, 20)">
+          <circle cx="50" cy="50" r="48" fill="none" stroke="url(#g4)" stroke-width="3" opacity=".12"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="url(#g4)" stroke-width="3.5"/>
+          <g transform="translate(50,50)">
+            <line x1="-20" y1="22" x2="-14" y2="-18" stroke="url(#g4)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="-14" y1="-18" x2="0" y2="2" stroke="url(#g4)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="0" y1="2" x2="14" y2="-18" stroke="url(#g4)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="14" y1="-18" x2="20" y2="22" stroke="url(#g4)" stroke-width="4" stroke-linecap="round"/>
+            <polyline points="-4,6 2,14 12,2" fill="none" stroke="url(#gd4)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+        <text x="158" y="64" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="46" font-weight="700" fill="#1e293b" letter-spacing="7">敏约</text>
+        <text x="160" y="98" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="17" font-weight="500" fill="#94a3b8" letter-spacing="5">MINBOK</text>
+        <text x="160" y="116" font-family="'Plus Jakarta Sans',Arial,sans-serif" font-size="11" font-weight="300" fill="#cbd5e1" letter-spacing="1">轻轻一点 · 敏约</text>
+      </svg>
+    </div>
+    <h3>Plus Jakarta Sans Medium</h3>
+    <div class="font-info">
+      <strong>英文：</strong>Plus Jakarta Sans 500 (Medium) · 字距 5<br>
+      <strong>中文：</strong>PingFang SC 700 (Bold)<br>
+      <strong>特点：</strong>字形圆润亲和，年轻活力，像新消费品牌
+    </div>
+  </div>
+
+  <div class="recommend">
+    <h3>✨ 推荐：Space Grotesk 或 DM Sans</h3>
+    <p>Space Grotesk 几何感强、更有设计辨识度；DM Sans 优雅饱满、更稳妥高级。<br>
+    看你想要"设计感突出"还是"经典耐看"的调性。</p>
+  </div>
+
+</div>
+
+</body>
+</html>

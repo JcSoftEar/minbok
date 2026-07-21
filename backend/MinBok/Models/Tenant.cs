@@ -38,7 +38,11 @@ public class Tenant : ISnowflakeEntity, IMultiTenantEntity
 
     public int SmsBalance { get; set; }
 
-    public byte Status { get; set; } = 1;
+    public sbyte Status { get; set; } = 0; // -1=已驳回, 0=待审, 1=已通过, 2=封禁
+
+    public long? ApproverId { get; set; }
+
+    public DateTime? ApprovalTime { get; set; }
 
     public DateTime CreateTime { get; set; } = DateTime.UtcNow;
 

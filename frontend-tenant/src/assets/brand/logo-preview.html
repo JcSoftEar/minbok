@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>敏约 Minyoo — Logo 方案选型</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+    padding: 60px 40px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .header p {
+    color: #64748b;
+    font-size: 15px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    padding: 40px 32px 32px;
+    text-align: center;
+    transition: box-shadow .2s;
+  }
+  .card:hover {
+    box-shadow: 0 8px 32px rgba(0,0,0,.08);
+  }
+  .card .tag {
+    display: inline-block;
+    background: #eef2ff;
+    color: #6366f1;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    letter-spacing: 1px;
+  }
+  .card .preview {
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .card .preview svg { max-width: 100%; height: auto; }
+  .card h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .card .desc {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .card .use-case {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #475569;
+    text-align: left;
+    line-height: 1.6;
+  }
+  .card .use-case strong {
+    color: #6366f1;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 50px;
+    padding-top: 30px;
+    border-top: 1px solid #e2e8f0;
+    color: #94a3b8;
+    font-size: 13px;
+  }
+  @media (max-width: 800px) {
+    .grid { grid-template-columns: 1fr; }
+    body { padding: 30px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>敏约 <span style="color:#6366f1;">Minyoo</span></h1>
+  <p>三款 Logo 方案，点击查看 SVG 原图</p>
+</div>
+
+<div class="grid">
+
+  <!-- 方案一：极简文字标 -->
+  <div class="card">
+    <div class="tag">STYLE A</div>
+    <div class="preview">
+      <svg viewBox="0 0 400 140" width="340" height="119">
+        <defs>
+          <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6366f1"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <text x="200" y="68" text-anchor="middle" font-family="'PingFang SC',sans-serif" font-size="56" font-weight="700" fill="url(#gA)" letter-spacing="10">敏约</text>
+        <text x="200" y="108" text-anchor="middle" font-family="'Inter',Arial,sans-serif" font-size="22" font-weight="400" fill="#94a3b8" letter-spacing="5">MINYOO</text>
+        <line x1="150" y1="122" x2="250" y2="122" stroke="url(#gA)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h3>极简文字标</h3>
+    <div class="desc">仅用字体和留白传递品牌气质，克制、高级</div>
+    <div class="use-case">
+      <strong>适用场景：</strong>官网首页、登录页、App 启动屏<br>
+      <strong>字号关系：</strong>中文「敏约」加粗大字 + 英文「MINYOO」小写衬底 + 两端对齐的装饰线，形成稳定的三角构图
+    </div>
+  </div>
+
+  <!-- 方案二：图形+文字 -->
+  <div class="card">
+    <div class="tag">STYLE B</div>
+    <div class="preview">
+      <svg viewBox="0 0 500 140" width="420" height="118">
+        <defs>
+          <linearGradient id="gBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+          <linearGradient id="gDot" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(42, 20)">
+          <circle cx="50" cy="50" r="48" fill="none" stroke="url(#gBg)" stroke-width="3" opacity=".12"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="url(#gBg)" stroke-width="3.5"/>
+          <g transform="translate(50,50)">
+            <line x1="-20" y1="22" x2="-14" y2="-18" stroke="url(#gBg)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="-14" y1="-18" x2="0" y2="2" stroke="url(#gBg)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="0" y1="2" x2="14" y2="-18" stroke="url(#gBg)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="14" y1="-18" x2="20" y2="22" stroke="url(#gBg)" stroke-width="4" stroke-linecap="round"/>
+            <polyline points="-4,6 2,14 12,2" fill="none" stroke="url(#gDot)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+        <text x="158" y="66" font-family="'PingFang SC',sans-serif" font-size="46" font-weight="700" fill="#1e293b" letter-spacing="7">敏约</text>
+        <text x="160" y="102" font-family="'Inter',Arial,sans-serif" font-size="19" font-weight="400" fill="#94a3b8" letter-spacing="4">MINYOO</text>
+        <text x="160" y="120" font-family="'Inter',Arial,sans-serif" font-size="11" font-weight="300" fill="#cbd5e1" letter-spacing="1">轻轻一点 · 敏约</text>
+      </svg>
+    </div>
+    <h3>图形 + 文字标</h3>
+    <div class="desc">品牌符号 + 文字组合，有记忆点的完整 logo</div>
+    <div class="use-case">
+      <strong>适用场景：</strong>网站导航栏、名片、产品物料、对外宣传<br>
+      <strong>图形含义：</strong>圆环中的「M」字母 + 右侧橙色 ✓ 勾选，传递"敏捷预约，轻松确认"的品牌主张
+    </div>
+  </div>
+
+  <!-- 方案三：字母标 -->
+  <div class="card">
+    <div class="tag">STYLE C</div>
+    <div class="preview">
+      <svg viewBox="0 0 200 200" width="140" height="140">
+        <defs>
+          <linearGradient id="gM" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+          <linearGradient id="gAc" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ec4899"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="92" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+        <g transform="translate(100, 100)">
+          <rect x="-36" y="-50" width="10" height="82" rx="5" fill="url(#gM)"/>
+          <rect x="-30" y="-50" width="40" height="10" rx="5" fill="url(#gM)" transform="rotate(-35)"/>
+          <rect x="-14" y="-50" width="40" height="10" rx="5" fill="url(#gM)" transform="rotate(35)"/>
+          <rect x="22" y="-50" width="10" height="82" rx="5" fill="url(#gM)"/>
+          <circle cx="-8" cy="22" r="6" fill="url(#gAc)"/>
+        </g>
+      </svg>
+    </div>
+    <h3>字母标识标</h3>
+    <div class="desc">纯图形符号，品牌图腾，用于头像/Favicon</div>
+    <div class="use-case">
+      <strong>适用场景：</strong>App 图标、浏览器标签图标、社交头像、水印<br>
+      <strong>图形含义：</strong>几何风格的「M」字母（四笔矩形构成），右下角的橙色圆点代表"预约+确认"，整体像一枚现代徽章
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  敏约 Minyoo · 配色沿用现有产品色系 #6366f1 靛蓝 · SVG 源文件在 src/assets/brand/
+</div>
+
+</body>
+</html>

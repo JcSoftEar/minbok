@@ -30,6 +30,7 @@ using MinBok.Services.System;
 using MinBok.Services.Biz;
 using MinBok.Services.Tenant;
 using MinBok.Services.Client;
+using MinBok.Services.Notification;
 using MinBok.BackgroundServices;
 
 // DatabaseProvider extension
@@ -151,6 +152,13 @@ builder.Services.AddScoped<MemberTransactionService>();
 builder.Services.AddScoped<MemberService>();
 builder.Services.AddScoped<CardService>();
 builder.Services.AddScoped<MemberConsumptionService>();
+builder.Services.AddScoped<TenantApprovalService>();
+builder.Services.AddScoped<NotificationDispatcher>();
+builder.Services.AddScoped<SiteNotificationService>();
+builder.Services.AddScoped<INotificationSender, SmsSender>();
+builder.Services.AddScoped<INotificationSender, EmailSender>();
+builder.Services.AddScoped<DingTalkWebhookSender>();
+builder.Services.Configure<MinBok.Services.Notification.NotificationSettings>(builder.Configuration.GetSection("Notification"));
 
 // Infrastructure
 builder.Services.AddSingleton(new SnowflakeIdGenerator(workerId: 1));

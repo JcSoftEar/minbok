@@ -13,6 +13,7 @@ using MinBok.DTOs;
 using MinBok.Models;
 using MinBok.Services.System;
 using MinBok.Services.Tenant;
+using MinBok.Services.Notification;
 
 namespace MinBok.Controllers.System;
 
@@ -26,6 +27,7 @@ public class AuthController : ControllerBase
     private readonly AppDbContext _db;
     private readonly IMemoryCache _cache;
     private readonly IConfiguration _config;
+    private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         AuthService authService,
@@ -33,7 +35,8 @@ public class AuthController : ControllerBase
         UserService userService,
         AppDbContext db,
         IMemoryCache cache,
-        IConfiguration config)
+        IConfiguration config,
+        ILogger<AuthController> logger)
     {
         _authService = authService;
         _tenantAuthService = tenantAuthService;
@@ -41,6 +44,7 @@ public class AuthController : ControllerBase
         _db = db;
         _cache = cache;
         _config = config;
+        _logger = logger;
     }
 
     [HttpPost("login")]
@@ -152,9 +156,63 @@ public class AuthController : ControllerBase
         if (!Regex.IsMatch(request.Password, @"[a-zA-Z]") || !Regex.IsMatch(request.Password, @"\d"))
             return ApiResponse.Error("密码需含字母和数字", 422);
 
-        // Check phone uniqueness
+        // Check phone uniqueness - handle re-registration for rejected tenants
         if (await _db.TenantUsers.AnyAsync(u => u.Phone == request.Phone))
-            return ApiResponse.Error("该手机号已注册，请直接登录", 409);
+        {
+            var existingTenant = await _db.Tenants
+                .Where(t => t.ContactPhone == request.Phone)
+                .FirstOrDefaultAsync();
+
+            if (existingTenant != null)
+            {
+                if (existingTenant.Status == 1)
+                    return ApiResponse.Error("该账号已开通，请直接登录", 409);
+                if (existingTenant.Status == 0)
+                    return ApiResponse.Error("该账号正在审核中，请耐心等待", 409);
+                if (existingTenant.Status == 2)
+                    return ApiResponse.Error("该账号已被禁用，无法重新注册", 409);
+
+                // Status == -1 (rejected): allow re-registration, overwrite old
+                // Mark old approval records as logically deleted by creating new ones
+                // Update tenant info with new submission
+                var existingUser = await _db.TenantUsers
+                    .FirstOrDefaultAsync(u => u.TenantId == existingTenant.Id && u.Phone == request.Phone);
+
+                if (existingUser != null)
+                {
+                    existingUser.Username = request.Username;
+                    existingUser.Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
+                    existingUser.RealName = request.RealName;
+                    existingUser.Phone = request.Phone;
+                    existingUser.UpdateTime = ChinaTime.Now;
+                }
+
+                existingTenant.TenantName = $"{request.RealName}的店铺";
+                existingTenant.ContactName = request.RealName;
+                existingTenant.ContactPhone = request.Phone;
+                existingTenant.Status = 0;
+                existingTenant.ApproverId = null;
+                existingTenant.ApprovalTime = null;
+                existingTenant.UpdateTime = ChinaTime.Now;
+
+                await _db.SaveChangesAsync();
+
+                // Notify admin about new registration
+                _ = NotifyAdminNewRegistrationAsync(existingTenant);
+
+                // Increment rate limit
+                _cache.Set(ipKey, ipCount + 1, TimeSpan.FromHours(1));
+
+                return ApiResponse.Success(new RegisterPendingResponse
+                {
+                    Status = "pending",
+                    Message = "注册申请已重新提交，请等待审核结果通知",
+                    TenantName = existingTenant.TenantName,
+                    ContactName = existingTenant.ContactName,
+                    ContactPhone = existingTenant.ContactPhone,
+                }, "注册申请已重新提交");
+            }
+        }
 
         // Check username uniqueness
         if (await _db.TenantUsers.AnyAsync(u => u.Username == request.Username))
@@ -198,7 +256,7 @@ public class AuthController : ControllerBase
             ContactName = request.RealName,
             ContactPhone = request.Phone,
             PackageId = packageId,
-            Status = 1,
+            Status = 0, // Pending approval
             StaffLimit = staffLimit,
             StoreLimit = storeLimit,
             MonthOrderLimit = 0,
@@ -279,31 +337,68 @@ public class AuthController : ControllerBase
         }
         await _db.SaveChangesAsync();
 
-        // Generate JWT
-        var token = GenerateTenantToken(tenantUser, tenant);
-
         // Increment rate limit
         _cache.Set(ipKey, ipCount + 1, TimeSpan.FromHours(1));
 
-        return ApiResponse.Success(new RegisterResponse
+        // Notify admin about new registration
+        _ = NotifyAdminNewRegistrationAsync(tenant);
+
+        return ApiResponse.Success(new RegisterPendingResponse
         {
-            Token = token,
-            ExpiresIn = 30 * 24 * 60 * 60,
-            User = new RegisterUserInfo
+            Status = "pending",
+            Message = "注册申请已提交，请等待审核结果通知",
+            TenantName = tenant.TenantName,
+            ContactName = tenant.ContactName,
+            ContactPhone = tenant.ContactPhone,
+        }, "注册申请已提交，请等待审核结果通知");
+    }
+
+    private async Task NotifyAdminNewRegistrationAsync(Models.Tenant tenant)
+    {
+        try
+        {
+            var configService = HttpContext.RequestServices.GetRequiredService<Services.System.ConfigService>();
+            
+            // Check if admin notification is enabled
+            var notifyAdminEnabled = await configService.GetConfigValue("approval_notify_admin");
+            if (notifyAdminEnabled != "true") return;
+
+            var notifyService = HttpContext.RequestServices.GetRequiredService<Services.Notification.SiteNotificationService>();
+            await notifyService.NotifyNewRegistration(
+                tenant.TenantName,
+                tenant.ContactName,
+                tenant.ContactPhone,
+                tenant.Id);
+
+            // Check if DingTalk is enabled
+            var dingtalkEnabled = await configService.GetConfigValue("dingtalk_webhook_enabled");
+            if (dingtalkEnabled == "true")
             {
-                Id = tenantUser.Id,
-                Username = tenantUser.Username,
-                RealName = tenantUser.RealName,
-                Phone = MaskPhone(tenantUser.Phone ?? "")
-            },
-            Tenant = new RegisterTenantInfo
-            {
-                Id = tenant.Id,
-                Name = tenant.TenantName,
-                Plan = planName,
-                Status = "active"
+                // Send DingTalk webhook
+                var dingtalk = HttpContext.RequestServices.GetRequiredService<Services.Notification.DingTalkWebhookSender>();
+                var body = $"### 新租户注册申请\n\n" +
+                    $"- **商户名称**：{tenant.TenantName}\n" +
+                    $"- **联系人**：{tenant.ContactName}\n" +
+                    $"- **联系电话**：{tenant.ContactPhone}\n" +
+                    $"- **注册时间**：{ChinaTime.Now:yyyy-MM-dd HH:mm}\n" +
+                    $"- **状态**：待审批\n\n" +
+                    $"请前往管理后台 → 租户审批 进行处理。";
+
+                await dingtalk.SendAsync(new Services.Notification.NotificationMessage
+                {
+                    To = "",
+                    Title = "新租户注册通知",
+                    Body = body,
+                    Channel = 4,
+                    TenantId = tenant.Id,
+                    ApprovalId = 0,
+                });
             }
-        }, "注册成功");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "发送新租户注册通知失败, TenantId={TenantId}", tenant.Id);
+        }
     }
 
     [HttpGet("check-phone")]

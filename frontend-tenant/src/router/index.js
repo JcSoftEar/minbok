@@ -20,6 +20,12 @@ const routes = [
     meta: { title: '注册', noAuth: true }
   },
   {
+    path: '/register/success',
+    name: 'RegisterSuccess',
+    component: () => import('../views/register/success.vue'),
+    meta: { title: '注册成功', noAuth: true }
+  },
+  {
     path: '/login',
     name: 'Login',
     component: () => import('../views/login/index.vue'),

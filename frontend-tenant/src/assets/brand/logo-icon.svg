@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 140" width="500" height="140">
+  <defs>
+    <linearGradient id="iconGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="iconDot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 图标：M + 预约标记 -->
+  <g transform="translate(40, 20)">
+    <!-- 外圈圆环 -->
+    <circle cx="50" cy="50" r="48" fill="none" stroke="url(#iconGrad)" stroke-width="3" opacity="0.15"/>
+    <!-- 主圆 -->
+    <circle cx="50" cy="50" r="40" fill="none" stroke="url(#iconGrad)" stroke-width="3.5"/>
+
+    <!-- 字母 M 造型，结合日历勾选 -->
+    <g transform="translate(50,50)">
+      <!-- M 左竖 -->
+      <line x1="-20" y1="20" x2="-14" y2="-18" stroke="url(#iconGrad)" stroke-width="4" stroke-linecap="round"/>
+      <!-- M 左斜 -->
+      <line x1="-14" y1="-18" x2="0" y2="2" stroke="url(#iconGrad)" stroke-width="4" stroke-linecap="round"/>
+      <!-- M 右斜 -->
+      <line x1="0" y1="2" x2="14" y2="-18" stroke="url(#iconGrad)" stroke-width="4" stroke-linecap="round"/>
+      <!-- M 右竖 -->
+      <line x1="14" y1="-18" x2="20" y2="20" stroke="url(#iconGrad)" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- 勾选标记 ✓ -->
+      <polyline points="-4,6 2,14 12,2" fill="none" stroke="url(#iconDot)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- 敏约 中文 -->
+  <text x="150" y="65" font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei','Hiragino Sans GB',sans-serif" font-size="44" font-weight="700" fill="#1e293b" letter-spacing="6">敏约</text>
+
+  <!-- Minyoo 英文 -->
+  <text x="152" y="100" font-family="'Inter','Helvetica Neue','Segoe UI',Arial,sans-serif" font-size="18" font-weight="400" fill="#94a3b8" letter-spacing="3">MINYOO</text>
+
+  <!-- 定位语 -->
+  <text x="152" y="118" font-family="'Inter','Helvetica Neue','Segoe UI',Arial,sans-serif" font-size="11" font-weight="300" fill="#cbd5e1" letter-spacing="1">轻轻一点 · 敏约</text>
+</svg>

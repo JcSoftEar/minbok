@@ -23,7 +23,7 @@
         <div class="card">
           <h3 class="card-title">系统信息</h3>
           <el-descriptions :column="1" border>
-            <el-descriptions-item label="系统名称">MinBok</el-descriptions-item>
+            <el-descriptions-item label="系统名称">敏约 MinBok</el-descriptions-item>
             <el-descriptions-item label="系统版本">v1.0.0</el-descriptions-item>
             <el-descriptions-item label="后端框架">.NET Core 8</el-descriptions-item>
             <el-descriptions-item label="前端框架">Vue 3 + Element Plus</el-descriptions-item>

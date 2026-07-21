@@ -150,7 +150,7 @@ public class TenantService
         tenant.TenantCode = request.TenantCode ?? tenant.TenantCode;
         tenant.ContactName = request.ContactName ?? tenant.ContactName;
         tenant.ContactPhone = request.ContactPhone ?? tenant.ContactPhone;
-        tenant.Status = request.Status;
+        tenant.Status = (sbyte)request.Status;
         if (request.PackageId.HasValue)
             tenant.PackageId = request.PackageId.Value;
         if (request.PackageExpireTime.HasValue)

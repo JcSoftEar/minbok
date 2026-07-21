@@ -3,7 +3,7 @@
     <!-- Header -->
     <header class="site-header">
       <div class="container header-inner">
-        <span class="site-logo">MinBok</span>
+        <span class="site-logo">敏约</span>
         <div class="header-nav">
           <a href="#price-cards" class="header-link">套餐</a>
           <a href="#features" class="header-link">功能</a>
@@ -19,11 +19,11 @@
     <section class="hero">
       <div class="container">
         <div class="hero-badge">个体服务者的私域经营工具</div>
-        <h1 class="hero-title">高效经营你的生意，从 MinBok 开始</h1>
+        <h1 class="hero-title">高效经营你的生意，从 敏约 开始</h1>
         <p class="hero-desc">从免费到企业级，找到适合你规模的套餐</p>
         <div class="hero-social-proof">
           <span class="social-proof-stars">⭐⭐⭐⭐⭐</span>
-          <span class="social-proof-text">已有 1000+ 美业个体户选择 MinBok</span>
+          <span class="social-proof-text">已有 1000+ 美业个体户选择 敏约</span>
         </div>
         <div class="hero-actions">
           <el-button type="primary" size="large" class="btn-primary" @click="$router.push('/register')">
@@ -76,7 +76,7 @@
     <!-- Customer Reviews -->
     <section class="review-section">
       <div class="container">
-        <h2 class="section-title">他们都在用 MinBok</h2>
+        <h2 class="section-title">他们都在用 敏约</h2>
         <p class="section-desc">听听真实用户怎么说</p>
         <div class="review-row">
           <div v-for="(r, i) in reviews" :key="i" class="review-card">
@@ -187,7 +187,7 @@ import { pricingPlans, featureRows, faqItems } from '../../config/pricing'
 
 const reviews = [
   {
-    text: '从美团转到 MinBok，客户终于归我自己了！现在每次剪完发都能约下次。',
+    text: '从美团转到 敏约，客户终于归我自己了！现在每次剪完发都能约下次。',
     name: '张师傅',
     role: '美发师',
     avatar: '张',

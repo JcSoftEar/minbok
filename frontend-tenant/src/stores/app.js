@@ -5,11 +5,11 @@ export const useAppStore = defineStore('app', {
   state: () => ({
     sidebarCollapsed: false,
     config: {
-      site_title: 'MinBok',
+      site_title: '敏约 MinBok',
       site_description: '商家管理平台',
-      site_keywords: 'MinBok,MinBok,后台管理,RBAC',
+      site_keywords: '敏约,MinBok,预约系统,后台管理,RBAC',
       site_icp: '',
-      site_copyright: 'Copyright © 2026 MinBok. All rights reserved.'
+      site_copyright: 'Copyright © 2026 敏约 MinBok. All rights reserved.'
     },
     configLoaded: false
   }),

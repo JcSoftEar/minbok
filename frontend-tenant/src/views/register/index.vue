@@ -8,11 +8,11 @@
             <path d="M12 26V14L20 20L28 14V26" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <h2 class="brand-title">注册 MinBok</h2>
+        <h2 class="brand-title">注册 敏约</h2>
         <p class="brand-desc">个体服务者的私域经营好帮手</p>
       </div>
 
-      <el-form v-if="!registered" ref="formRef" :model="form" :rules="rules" class="register-form" @submit.prevent="handleRegister">
+      <el-form ref="formRef" :model="form" :rules="rules" class="register-form" @submit.prevent="handleRegister">
         <el-form-item prop="realName">
           <el-input v-model="form.realName" placeholder="姓名" size="large" />
         </el-form-item>
@@ -44,13 +44,7 @@
         </el-form-item>
       </el-form>
 
-      <div v-if="registered" class="register-success">
-        <div class="success-icon">🎉</div>
-        <h3>注册成功</h3>
-        <p>正在跳转到后台...</p>
-      </div>
-
-      <div class="register-footer" v-if="!registered">
+      <div class="register-footer">
         <span>已有账号？</span>
         <router-link to="/login">登录</router-link>
       </div>
@@ -59,17 +53,14 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { useAuthStore } from '../../stores/auth'
 import { register as registerApi, checkPhone, checkUsername } from '../../api/auth'
 
 const router = useRouter()
 const route = useRoute()
-const authStore = useAuthStore()
 const formRef = ref(null)
 const loading = ref(false)
-const registered = ref(false)
 
 const form = reactive({
   realName: '',
@@ -82,9 +73,6 @@ const form = reactive({
 })
 
 onMounted(() => {
-  if (authStore.isLoggedIn) {
-    router.replace('/app/dashboard')
-  }
   // Get plan from query params
   if (route.query.plan) {
     form.plan = route.query.plan
@@ -222,13 +210,15 @@ async function handleRegister() {
       password: form.password,
       plan: form.plan || undefined
     })
-    const { token } = res.data
-    authStore.token = token
-    localStorage.setItem('token', token)
-    registered.value = true
-    setTimeout(() => {
-      router.push('/app/dashboard')
-    }, 1500)
+    // Navigate to success page with registration info
+    router.push({
+      path: '/register/success',
+      query: {
+        tenantName: res.data?.tenantName || '',
+        contactName: form.realName,
+        contactPhone: form.phone
+      }
+    })
   } catch {
     // error handled by interceptor
   } finally {
@@ -347,28 +337,6 @@ async function handleRegister() {
   color: #6366F1;
   text-decoration: none;
   font-weight: 500;
-}
-
-.register-success {
-  text-align: center;
-  padding: 40px 0;
-}
-
-.success-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
-}
-
-.register-success h3 {
-  font-size: 20px;
-  font-weight: 600;
-  color: #1E293B;
-  margin: 0 0 8px;
-}
-
-.register-success p {
-  color: #94A3B8;
-  margin: 0;
 }
 
 .register-form :deep(.el-checkbox) {

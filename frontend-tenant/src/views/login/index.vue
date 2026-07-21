@@ -2,14 +2,9 @@
   <div class="login-page">
     <div class="login-card">
       <div class="login-brand">
-        <div class="brand-icon">
-          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-            <rect width="40" height="40" rx="10" fill="#6366F1"/>
-            <path d="M12 26V14L20 20L28 14V26" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <h2 class="brand-title">{{ appStore.config.site_title || 'MinBok' }}</h2>
-        <p class="brand-desc">{{ appStore.config.site_description || '商家管理平台' }}</p>
+        <img src="@/assets/brand/favicon.png" class="brand-logo" />
+        <h2 class="brand-title">敏约 MinBok</h2>
+        <p class="brand-desc">轻轻一点 · 敏约</p>
       </div>
       <el-form ref="formRef" :model="form" :rules="rules" class="login-form">
         <el-form-item prop="username">
@@ -102,6 +97,13 @@ async function handleLogin() {
 .brand-icon {
   display: inline-flex;
   margin-bottom: 16px;
+}
+
+.brand-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  margin-bottom: 12px;
 }
 
 .brand-title {
