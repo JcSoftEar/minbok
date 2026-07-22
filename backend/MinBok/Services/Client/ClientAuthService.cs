@@ -152,7 +152,8 @@ public class ClientAuthService
 
     public async Task<ApiResponse> GetProfile(long clientId)
     {
-        var customer = await _db.Customers.FindAsync(clientId);
+        var customer = await _db.Customers
+            .FirstOrDefaultAsync(c => c.Id == clientId && c.TenantId == _tenantContext.TenantId);
         if (customer == null)
             return ApiResponse.Error("用户不存在", 404);
 
@@ -161,7 +162,8 @@ public class ClientAuthService
 
     public async Task<ApiResponse> UpdateProfile(long clientId, UpdateClientProfileRequest request)
     {
-        var customer = await _db.Customers.FindAsync(clientId);
+        var customer = await _db.Customers
+            .FirstOrDefaultAsync(c => c.Id == clientId && c.TenantId == _tenantContext.TenantId);
         if (customer == null)
             return ApiResponse.Error("用户不存在", 404);
 

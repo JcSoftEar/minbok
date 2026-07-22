@@ -54,8 +54,6 @@
       <view class="divider">
         <text class="divider-text">其他登录方式</text>
       </view>
-
-      <view class="tips">开发环境验证码固定 1234</view>
     </view>
   </view>
 </template>
@@ -186,13 +184,6 @@ async function onWechatLogin() {
   :deep(.u-input) {
     flex: 1;
   }
-}
-
-.tips {
-  margin-top: 32rpx;
-  text-align: center;
-  font-size: 24rpx;
-  color: #94A3B8;
 }
 
 .wechat-btn {

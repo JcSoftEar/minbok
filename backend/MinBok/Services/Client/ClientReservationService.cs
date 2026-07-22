@@ -195,7 +195,10 @@ public class ClientReservationService
         if (customer == null)
             return ApiResponse.Error("客户信息不存在", 404);
 
-        // 检查预约时段冲突：同一门店、同一日期、同一员工，时间重叠且非已取消/已完成
+        // 事务 + Serializable 隔离级别，防止并发冲突（幻读）
+        await using var tx = await _db.Database.BeginTransactionAsync(global::System.Data.IsolationLevel.Serializable);
+
+        // 在事务内重新检查冲突（保证原子性）
         foreach (var (req, _, endStr) in validatedItems)
         {
             if (req.StaffId == null || req.StaffId <= 0)
@@ -256,6 +259,7 @@ public class ClientReservationService
         }
 
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return ApiResponse.Success(new { reservation.Id }, "预约提交成功，等待商家确认");
     }
