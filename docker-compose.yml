@@ -19,6 +19,15 @@ services:
       - DatabaseProvider=${DATABASE_PROVIDER:-Sqlite}
       - ConnectionStrings__DefaultConnection=Data Source=Data/MinBok.db
       - ConnectionStrings__MySqlConnection=${MYSQL_CONNECTION_STRING:-}
+      # WeChat configuration (optional, overrides appsettings.json)
+      - WeChat__MockEnabled=${WECHAT_MOCK_ENABLED:-false}
+      - WeChat__MiniApp__AppId=${WECHAT_MINIAPP_APPID:-}
+      - WeChat__MiniApp__AppSecret=${WECHAT_MINIAPP_APPSECRET:-}
+      - WeChat__MiniApp__Templates__BookingSuccess=${WECHAT_TEMPLATE_BOOKING_SUCCESS:-}
+      - WeChat__MiniApp__Templates__BookingRemind=${WECHAT_TEMPLATE_BOOKING_REMIND:-}
+      - WeChat__MiniApp__Templates__BookingCancel=${WECHAT_TEMPLATE_BOOKING_CANCEL:-}
+      - WeChat__MchId=${WECHAT_MCHID:-}
+      - WeChat__ApiKey=${WECHAT_APIKEY:-}
 
 volumes:
   minbok-db:
