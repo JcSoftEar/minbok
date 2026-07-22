@@ -45,4 +45,25 @@ public class ActivityController : ControllerBase
     {
         return await _service.Delete(id);
     }
+
+    [HttpPut("{id}/toggle")]
+    [TenantPermission("marketing:edit")]
+    public async Task<ApiResponse> ToggleStatus(long id)
+    {
+        return await _service.ToggleStatus(id);
+    }
+
+    [HttpPost("{id}/service-items")]
+    [TenantPermission("marketing:edit")]
+    public async Task<ApiResponse> LinkServiceItems(long id, [FromBody] LinkServiceItemsRequest request)
+    {
+        return await _service.LinkServiceItems(id, request.ServiceItemIds);
+    }
+
+    [HttpGet("{id}/service-items")]
+    [TenantPermission("marketing:view")]
+    public async Task<ApiResponse> GetLinkedServiceItems(long id)
+    {
+        return await _service.GetLinkedServiceItems(id);
+    }
 }

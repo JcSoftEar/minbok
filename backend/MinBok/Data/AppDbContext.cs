@@ -62,6 +62,8 @@ public class AppDbContext : DbContext
     public DbSet<SwapRequest> SwapRequests => Set<SwapRequest>();
     public DbSet<Coupon> Coupons => Set<Coupon>();
     public DbSet<MarketingActivity> MarketingActivities => Set<MarketingActivity>();
+    public DbSet<UserCoupon> UserCoupons => Set<UserCoupon>();
+    public DbSet<ActivityServiceItem> ActivityServiceItems => Set<ActivityServiceItem>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -169,6 +171,15 @@ public class AppDbContext : DbContext
         // Marketing Activity
         modelBuilder.Entity<MarketingActivity>().HasIndex(a => new { a.TenantId, a.Status });
         modelBuilder.Entity<MarketingActivity>().HasIndex(a => new { a.TenantId, a.ActivityType });
+
+        // UserCoupon
+        modelBuilder.Entity<UserCoupon>().HasIndex(u => new { u.TenantId, u.CouponId });
+        modelBuilder.Entity<UserCoupon>().HasIndex(u => new { u.TenantId, u.CustomerId, u.Status });
+        modelBuilder.Entity<UserCoupon>().HasIndex(u => new { u.TenantId, u.Status });
+
+        // ActivityServiceItem
+        modelBuilder.Entity<ActivityServiceItem>().HasIndex(a => new { a.TenantId, a.ActivityId });
+        modelBuilder.Entity<ActivityServiceItem>().HasIndex(a => new { a.ActivityId, a.ServiceItemId }).IsUnique();
 
         // Seed data
         SeedData(modelBuilder);

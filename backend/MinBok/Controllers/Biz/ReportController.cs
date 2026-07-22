@@ -52,4 +52,53 @@ public class ReportController : ControllerBase
     {
         return await _service.GetEmployeeRanking(query);
     }
+
+    [HttpGet("revenue-summary")]
+    [TenantPermission("report:view")]
+    public async Task<ApiResponse> GetRevenueSummary()
+    {
+        return await _service.GetRevenueSummary();
+    }
+
+    [HttpGet("revenue-by-service")]
+    [TenantPermission("report:view")]
+    public async Task<ApiResponse> GetRevenueByService([FromQuery] ReportQuery query)
+    {
+        return await _service.GetRevenueByService(query);
+    }
+
+    [HttpGet("appointment-stats")]
+    [TenantPermission("report:view")]
+    public async Task<ApiResponse> GetAppointmentStats()
+    {
+        return await _service.GetAppointmentStats();
+    }
+
+    [HttpGet("appointment-trend")]
+    [TenantPermission("report:view")]
+    public async Task<ApiResponse> GetAppointmentTrend([FromQuery] ReportQuery query)
+    {
+        return await _service.GetAppointmentTrend(query);
+    }
+
+    [HttpGet("hot-services")]
+    [TenantPermission("report:view")]
+    public async Task<ApiResponse> GetHotServices([FromQuery] ReportQuery query)
+    {
+        return await _service.GetHotServices(query);
+    }
+
+    [HttpGet("customer-ranking")]
+    [TenantPermission("report:view")]
+    public async Task<ApiResponse> GetCustomerRanking([FromQuery] ReportQuery query)
+    {
+        return await _service.GetCustomerRanking(query);
+    }
+
+    [HttpGet("new-customer-trend")]
+    [TenantPermission("report:view")]
+    public async Task<ApiResponse> GetNewCustomerTrend([FromQuery] ReportQuery query)
+    {
+        return await _service.GetNewCustomerTrend(query);
+    }
 }

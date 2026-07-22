@@ -79,4 +79,108 @@ public class ActivityService
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "删除成功");
     }
+
+    public async Task<ApiResponse> ToggleStatus(long id)
+    {
+        var activity = await _db.MarketingActivities.FirstOrDefaultAsync(a => a.Id == id && a.TenantId == TenantId);
+        if (activity == null) return ApiResponse.Error("活动不存在", 404);
+
+        activity.Status = activity.Status switch
+        {
+            0 => (byte)1,  // draft -> active
+            1 => (byte)2,  // active -> ended
+            2 => (byte)1,  // ended -> active
+            3 => (byte)1,  // cancelled -> active
+            _ => (byte)1
+        };
+        activity.UpdateTime = ChinaTime.Now;
+        await _db.SaveChangesAsync();
+        var statusText = activity.Status switch
+        {
+            1 => "已启用",
+            2 => "已结束",
+            _ => "操作成功"
+        };
+        return ApiResponse.Success(new { status = activity.Status }, statusText);
+    }
+
+    public async Task<ApiResponse> LinkServiceItems(long id, List<long> serviceItemIds)
+    {
+        var tenantId = TenantId;
+        var activity = await _db.MarketingActivities.FirstOrDefaultAsync(a => a.Id == id && a.TenantId == tenantId);
+        if (activity == null) return ApiResponse.Error("活动不存在", 404);
+
+        // 验证服务项目存在
+        var existingItems = await _db.ServiceItems
+            .Where(s => s.TenantId == tenantId && serviceItemIds.Contains(s.Id))
+            .Select(s => s.Id)
+            .ToListAsync();
+        if (existingItems.Count != serviceItemIds.Count)
+            return ApiResponse.Error("部分服务项目不存在", 404);
+
+        // 删除旧关联
+        var oldLinks = await _db.ActivityServiceItems
+            .Where(a => a.TenantId == tenantId && a.ActivityId == id)
+            .ToListAsync();
+        _db.ActivityServiceItems.RemoveRange(oldLinks);
+
+        // 添加新关联
+        var newLinks = serviceItemIds.Select(siId => new ActivityServiceItem
+        {
+            TenantId = tenantId,
+            ActivityId = id,
+            ServiceItemId = siId
+        });
+        _db.ActivityServiceItems.AddRange(newLinks);
+
+        activity.UpdateTime = ChinaTime.Now;
+        await _db.SaveChangesAsync();
+        return ApiResponse.Success(null, "关联服务项目成功");
+    }
+
+    public async Task<ApiResponse> GetLinkedServiceItems(long id)
+    {
+        var tenantId = TenantId;
+        var activity = await _db.MarketingActivities.FirstOrDefaultAsync(a => a.Id == id && a.TenantId == tenantId);
+        if (activity == null) return ApiResponse.Error("活动不存在", 404);
+
+        var linkedIds = await _db.ActivityServiceItems
+            .Where(a => a.TenantId == tenantId && a.ActivityId == id)
+            .Select(a => a.ServiceItemId)
+            .ToListAsync();
+
+        var items = await _db.ServiceItems
+            .Where(s => s.TenantId == tenantId && linkedIds.Contains(s.Id))
+            .Select(s => new { s.Id, s.Name, s.Price, s.Duration })
+            .ToListAsync();
+
+        return ApiResponse.Success(items);
+    }
+
+    /// <summary>C端：当前可用活动列表</summary>
+    public async Task<ApiResponse> GetAvailableActivities()
+    {
+        var tenantId = TenantId;
+        var now = ChinaTime.Now;
+
+        var activities = await _db.MarketingActivities
+            .Where(a => a.TenantId == tenantId && a.Status == 1
+                && a.StartDate <= now && a.EndDate >= now)
+            .OrderByDescending(a => a.CreateTime)
+            .ToListAsync();
+
+        var result = activities.Select(a => new
+        {
+            a.Id,
+            a.Name,
+            a.ActivityType,
+            a.StartDate,
+            a.EndDate,
+            a.Description,
+            a.Rules,
+            remainingDays = (a.EndDate - now).Days
+        });
+
+        return ApiResponse.Success(result);
+    }
 }

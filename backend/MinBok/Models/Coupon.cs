@@ -37,6 +37,9 @@ public class Coupon : ISnowflakeEntity, IMultiTenantEntity
     /// <summary>领取后有效天数</summary>
     public int? ValidDays { get; set; }
 
+    /// <summary>每人限领数量</summary>
+    public int LimitPerUser { get; set; } = 1;
+
     /// <summary>发放总数</summary>
     public int TotalCount { get; set; } = 100;
 

@@ -111,4 +111,165 @@ public class CouponService
             roi
         });
     }
+
+    /// <summary>C端：可领取的优惠券列表</summary>
+    public async Task<ApiResponse> GetAvailableCoupons(long customerId)
+    {
+        var tenantId = TenantId;
+        var now = ChinaTime.Now;
+
+        var coupons = await _db.Coupons
+            .Where(c => c.TenantId == tenantId && c.Status == 1)
+            .ToListAsync();
+
+        // 过滤已过期和已领完的
+        var available = coupons.Where(c =>
+        {
+            if (c.ReceivedCount >= c.TotalCount) return false;
+            if (c.ExpiryType == 0 && c.EndDate.HasValue && c.EndDate < now) return false;
+            return true;
+        }).ToList();
+
+        // 查客户已领数量
+        var claimedCounts = await _db.UserCoupons
+            .Where(u => u.TenantId == tenantId && u.CustomerId == customerId)
+            .GroupBy(u => u.CouponId)
+            .Select(g => new { CouponId = g.Key, Count = g.Count() })
+            .ToListAsync();
+
+        var claimedMap = claimedCounts.ToDictionary(c => c.CouponId, c => c.Count);
+
+        var result = available.Select(c => new
+        {
+            c.Id,
+            c.Name,
+            c.CouponType,
+            c.Amount,
+            c.Threshold,
+            c.ExpiryType,
+            c.StartDate,
+            c.EndDate,
+            c.ValidDays,
+            c.Scope,
+            c.Description,
+            remaining = c.TotalCount - c.ReceivedCount,
+            limitPerUser = c.LimitPerUser,
+            claimedCount = claimedMap.GetValueOrDefault(c.Id, 0),
+            canClaim = claimedMap.GetValueOrDefault(c.Id, 0) < c.LimitPerUser
+        });
+
+        return ApiResponse.Success(result);
+    }
+
+    /// <summary>C端：领取优惠券</summary>
+    public async Task<ApiResponse> ClaimCoupon(long couponId, long customerId)
+    {
+        var tenantId = TenantId;
+        var now = ChinaTime.Now;
+
+        var coupon = await _db.Coupons.FirstOrDefaultAsync(c => c.Id == couponId && c.TenantId == tenantId);
+        if (coupon == null) return ApiResponse.Error("优惠券不存在", 404);
+        if (coupon.Status != 1) return ApiResponse.Error("优惠券已停用");
+        if (coupon.ReceivedCount >= coupon.TotalCount) return ApiResponse.Error("优惠券已领完");
+        if (coupon.ExpiryType == 0 && coupon.EndDate.HasValue && coupon.EndDate < now)
+            return ApiResponse.Error("优惠券已过期");
+
+        // 检查每人限领
+        var claimedCount = await _db.UserCoupons
+            .CountAsync(u => u.TenantId == tenantId && u.CouponId == couponId && u.CustomerId == customerId);
+        if (claimedCount >= coupon.LimitPerUser)
+            return ApiResponse.Error("已达到领取上限");
+
+        coupon.ReceivedCount++;
+        var userCoupon = new UserCoupon
+        {
+            TenantId = tenantId,
+            CouponId = couponId,
+            CustomerId = customerId,
+            ClaimTime = now,
+            Status = 0
+        };
+        _db.UserCoupons.Add(userCoupon);
+        await _db.SaveChangesAsync();
+
+        return ApiResponse.Success(new { userCoupon.Id }, "领取成功");
+    }
+
+    /// <summary>C端：我的优惠券列表</summary>
+    public async Task<ApiResponse> GetMyCoupons(long customerId, byte? status = null)
+    {
+        var tenantId = TenantId;
+        var now = ChinaTime.Now;
+
+        var q = _db.UserCoupons.Where(u => u.TenantId == tenantId && u.CustomerId == customerId);
+        if (status.HasValue)
+            q = q.Where(u => u.Status == status.Value);
+
+        var list = await q.OrderByDescending(u => u.ClaimTime).ToListAsync();
+
+        var couponIds = list.Select(u => u.CouponId).Distinct().ToList();
+        var coupons = await _db.Coupons.Where(c => couponIds.Contains(c.Id)).ToListAsync();
+        var couponMap = coupons.ToDictionary(c => c.Id, c => c);
+
+        var result = list.Select(u =>
+        {
+            var coupon = couponMap.GetValueOrDefault(u.CouponId);
+            if (coupon == null) return null;
+
+            // 检查是否过期
+            var isExpired = u.Status == 0 && coupon.ExpiryType == 0
+                && coupon.EndDate.HasValue && coupon.EndDate < now;
+            var realStatus = isExpired ? (byte)2 : u.Status;
+
+            return new
+            {
+                u.Id,
+                u.CouponId,
+                coupon.Name,
+                coupon.CouponType,
+                coupon.Amount,
+                coupon.Threshold,
+                coupon.Scope,
+                coupon.Description,
+                u.ClaimTime,
+                u.UseTime,
+                u.ReservationId,
+                status = realStatus,
+                expireTime = coupon.ExpiryType == 0 ? coupon.EndDate : u.ClaimTime.AddDays(coupon.ValidDays ?? 0)
+            };
+        }).Where(r => r != null).ToList();
+
+        return ApiResponse.Success(result);
+    }
+
+    /// <summary>使用优惠券（核销）</summary>
+    public async Task<ApiResponse> UseCoupon(long userCouponId, long reservationId)
+    {
+        var tenantId = TenantId;
+        var now = ChinaTime.Now;
+
+        var userCoupon = await _db.UserCoupons
+            .FirstOrDefaultAsync(u => u.Id == userCouponId && u.TenantId == tenantId);
+        if (userCoupon == null) return ApiResponse.Error("优惠券记录不存在", 404);
+        if (userCoupon.Status != 0) return ApiResponse.Error("优惠券已使用或已过期");
+
+        var coupon = await _db.Coupons.FirstOrDefaultAsync(c => c.Id == userCoupon.CouponId && c.TenantId == tenantId);
+        if (coupon == null) return ApiResponse.Error("关联优惠券不存在", 404);
+
+        // 检查有效期
+        if (coupon.ExpiryType == 0 && coupon.EndDate.HasValue && coupon.EndDate < now)
+        {
+            userCoupon.Status = 2; // 标记过期
+            await _db.SaveChangesAsync();
+            return ApiResponse.Error("优惠券已过期");
+        }
+
+        userCoupon.Status = 1;
+        userCoupon.UseTime = now;
+        userCoupon.ReservationId = reservationId;
+        coupon.UsedCount++;
+        await _db.SaveChangesAsync();
+
+        return ApiResponse.Success(null, "核销成功");
+    }
 }

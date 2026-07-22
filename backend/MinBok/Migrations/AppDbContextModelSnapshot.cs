@@ -22,6 +22,33 @@ namespace MinBok.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("MinBok.Models.ActivityServiceItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ActivityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ServiceItemId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId", "ServiceItemId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "ActivityId");
+
+                    b.ToTable("biz_activity_service_item");
+                });
+
             modelBuilder.Entity("MinBok.Models.AdminMessage", b =>
                 {
                     b.Property<long>("Id")
@@ -275,6 +302,9 @@ namespace MinBok.Migrations
 
                     b.Property<byte>("ExpiryType")
                         .HasColumnType("tinyint unsigned");
+
+                    b.Property<int>("LimitPerUser")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -2975,10 +3005,50 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$IAiaazWBtWGXUBEb5K3J3Om.wRREQdalMPeWobe4JiK/cheMRz6g2",
+                            Password = "$2a$11$OSLfv/5vsthHR0uqPZeBSujvwgW6ccpLoE0v8BTGo2lJ0KCDMYoii",
                             Status = (byte)1,
                             Username = "admin"
                         });
+                });
+
+            modelBuilder.Entity("MinBok.Models.UserCoupon", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("ClaimTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("CouponId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CustomerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ReservationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UseTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "CouponId");
+
+                    b.HasIndex("TenantId", "Status");
+
+                    b.HasIndex("TenantId", "CustomerId", "Status");
+
+                    b.ToTable("biz_user_coupon");
                 });
 
             modelBuilder.Entity("MinBok.Models.UserRole", b =>

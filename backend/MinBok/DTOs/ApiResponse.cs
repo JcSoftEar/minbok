@@ -1184,6 +1184,9 @@ public class CreateCouponRequest
     [Range(1, 99999, ErrorMessage = "发放数量范围1-99999")]
     public int TotalCount { get; set; } = 100;
 
+    [Range(1, 99999, ErrorMessage = "每人限领范围1-99999")]
+    public int LimitPerUser { get; set; } = 1;
+
     [MaxLength(20)]
     public string? Scope { get; set; } = "all";
 
@@ -1209,6 +1212,9 @@ public class UpdateCouponRequest
 
     [Range(1, 99999)]
     public int? TotalCount { get; set; }
+
+    [Range(1, 99999)]
+    public int? LimitPerUser { get; set; }
 
     [MaxLength(20)]
     public string? Scope { get; set; }
@@ -1262,4 +1268,11 @@ public class UpdateActivityRequest
     [MaxLength(2000)]
     public string? Rules { get; set; }
     public byte? Status { get; set; }
+}
+
+public class LinkServiceItemsRequest
+{
+    [Required(ErrorMessage = "服务项目ID列表不能为空")]
+    [MinLength(1, ErrorMessage = "至少选择一个服务项目")]
+    public List<long> ServiceItemIds { get; set; } = new();
 }
