@@ -749,6 +749,12 @@ public class ClientLoginResponse
     public CustomerInfo Customer { get; set; } = null!;
 }
 
+public class WechatLoginRequest
+{
+    [Required(ErrorMessage = "微信登录凭证不能为空")]
+    public string Code { get; set; } = string.Empty;
+}
+
 public class CustomerInfo
 {
     public long Id { get; set; }

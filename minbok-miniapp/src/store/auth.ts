@@ -27,6 +27,22 @@ export const useAuthStore = defineStore('auth', () => {
     return res
   }
 
+  async function wechatLogin() {
+    const { code } = await uni.login({ provider: 'weixin' })
+    if (!code) {
+      uni.showToast({ title: '微信登录失败', icon: 'none' })
+      throw new Error('微信登录失败')
+    }
+    const res = await authApi.wechatLogin(code)
+    token.value = res.token
+    customer.value = res.customer
+    setToken(res.token)
+    if (res.customer.tenantId) {
+      tenantId.value = String(res.customer.tenantId)
+      setTenantId(tenantId.value)
+    }
+  }
+
   async function fetchProfile() {
     const data = await authApi.getProfile()
     customer.value = data
@@ -57,6 +73,7 @@ export const useAuthStore = defineStore('auth', () => {
     isLoggedIn,
     sendSmsCode,
     login,
+    wechatLogin,
     fetchProfile,
     updateProfile,
     logout,

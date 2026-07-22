@@ -15,12 +15,16 @@ public class ClientAuthService
     private readonly AppDbContext _db;
     private readonly IConfiguration _config;
     private readonly TenantContext _tenantContext;
+    private readonly WechatNotifyService _wechatNotify;
+    private readonly IHostEnvironment _env;
 
-    public ClientAuthService(AppDbContext db, IConfiguration config, TenantContext tenantContext)
+    public ClientAuthService(AppDbContext db, IConfiguration config, TenantContext tenantContext, WechatNotifyService wechatNotify, IHostEnvironment env)
     {
         _db = db;
         _config = config;
         _tenantContext = tenantContext;
+        _wechatNotify = wechatNotify;
+        _env = env;
     }
 
     public async Task<ApiResponse> SendSmsCode(SendSmsCodeRequest request)
@@ -64,6 +68,66 @@ public class ClientAuthService
                 TenantId = tenantId,
                 Name = $"用户{request.Phone[^4..]}",
                 Phone = request.Phone,
+                CreateTime = ChinaTime.Now,
+                LastLoginTime = ChinaTime.Now
+            };
+            _db.Customers.Add(customer);
+        }
+        else
+        {
+            customer.LastLoginTime = ChinaTime.Now;
+            customer.UpdateTime = ChinaTime.Now;
+        }
+
+        await _db.SaveChangesAsync();
+
+        var token = GenerateToken(customer, tenant);
+
+        return ApiResponse.Success(new ClientLoginResponse
+        {
+            Token = token,
+            Customer = ToInfo(customer)
+        }, "登录成功");
+    }
+
+    public async Task<ApiResponse> WechatLogin(string code)
+    {
+        if (!_tenantContext.HasTenant)
+            return ApiResponse.Error("请由商家小程序码进入", 400);
+
+        var tenantId = _tenantContext.TenantId!.Value;
+
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        if (tenant == null || tenant.Status == 0)
+            return ApiResponse.Error("租户不存在或已停用", 400);
+
+        if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < ChinaTime.Now)
+            return ApiResponse.Error($"商家套餐已于 {tenant.PackageExpireTime.Value:yyyy-MM-dd} 到期", 410);
+
+        string? openId;
+        if (_config.GetValue<bool>("WeChat:MockEnabled") && _env.IsDevelopment())
+        {
+            // 开发环境 mock：用 code 前缀 + 固定后缀模拟 openid
+            openId = $"mock_openid_{code[..Math.Min(code.Length, 8)]}";
+        }
+        else
+        {
+            openId = await _wechatNotify.GetOpenIdByCodeAsync(code);
+            if (string.IsNullOrEmpty(openId))
+                return ApiResponse.Error("微信登录失败，请重试", 400);
+        }
+
+        var customer = await _db.Customers
+            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.OpenId == openId);
+
+        if (customer == null)
+        {
+            customer = new Customer
+            {
+                TenantId = tenantId,
+                Name = $"微信用户_{openId[..Math.Min(openId.Length, 8)]}",
+                Phone = "",
+                OpenId = openId,
                 CreateTime = ChinaTime.Now,
                 LastLoginTime = ChinaTime.Now
             };

@@ -30,6 +30,13 @@ public class ClientAuthController : ControllerBase
         return await _authService.Login(request);
     }
 
+    [HttpPost("wechat-login")]
+    [AllowAnonymous]
+    public async Task<ApiResponse> WechatLogin([FromBody] WechatLoginRequest request)
+    {
+        return await _authService.WechatLogin(request.Code);
+    }
+
     [HttpGet("me")]
     [Authorize]
     public async Task<ApiResponse> GetProfile()

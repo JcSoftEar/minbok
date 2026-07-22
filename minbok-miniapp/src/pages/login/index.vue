@@ -42,6 +42,19 @@
         @click="onLogin"
       />
 
+      <u-button
+        text="微信一键登录"
+        type="success"
+        shape="circle"
+        :loading="wechatLoading"
+        class="wechat-btn"
+        @click="onWechatLogin"
+      />
+
+      <view class="divider">
+        <text class="divider-text">其他登录方式</text>
+      </view>
+
       <view class="tips">开发环境验证码固定 1234</view>
     </view>
   </view>
@@ -58,6 +71,7 @@ const tenantStore = useTenantStore()
 const phone = ref('')
 const code = ref('')
 const loading = ref(false)
+const wechatLoading = ref(false)
 const countdown = ref(0)
 let timer: ReturnType<typeof setInterval> | null = null
 
@@ -96,6 +110,21 @@ async function onLogin() {
     // 错误已在拦截器提示
   } finally {
     loading.value = false
+  }
+}
+
+async function onWechatLogin() {
+  wechatLoading.value = true
+  try {
+    await auth.wechatLogin()
+    uni.showToast({ title: '登录成功', icon: 'success' })
+    setTimeout(() => {
+      uni.reLaunch({ url: '/pages/index/index' })
+    }, 500)
+  } catch {
+    // 错误已在拦截器提示
+  } finally {
+    wechatLoading.value = false
   }
 }
 </script>
@@ -164,5 +193,34 @@ async function onLogin() {
   text-align: center;
   font-size: 24rpx;
   color: #94A3B8;
+}
+
+.wechat-btn {
+  margin-top: 24rpx;
+  --u-button-bg-color: #07C160;
+  --u-button-border-color: #07C160;
+  --u-button-text-color: #fff;
+}
+
+.divider {
+  margin-top: 48rpx;
+  margin-bottom: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #E2E8F0;
+  }
+
+  &-text {
+    padding: 0 24rpx;
+    font-size: 24rpx;
+    color: #94A3B8;
+  }
 }
 </style>

@@ -195,6 +195,31 @@ public class ClientReservationService
         if (customer == null)
             return ApiResponse.Error("客户信息不存在", 404);
 
+        // 检查预约时段冲突：同一门店、同一日期、同一员工，时间重叠且非已取消/已完成
+        foreach (var (req, _, endStr) in validatedItems)
+        {
+            if (req.StaffId == null || req.StaffId <= 0)
+                continue;
+
+            var conflict = await _db.ReservationItems
+                .Where(ri => ri.TenantId == tenantId
+                    && ri.StaffId == req.StaffId
+                    && ri.StartTime.CompareTo(endStr) < 0
+                    && ri.EndTime.CompareTo(req.StartTime) > 0
+                    && ri.Status != 3
+                    && ri.Status != 4)
+                .Join(_db.Reservations.Where(r => r.TenantId == tenantId
+                    && r.AppointmentDate.Date == request.AppointmentDate.Date
+                    && r.Status != 3 && r.Status != 4),
+                    ri => ri.ReservationId,
+                    r => r.Id,
+                    (ri, r) => ri)
+                .AnyAsync();
+
+            if (conflict)
+                return ApiResponse.Error("该时段已被预约", 400);
+        }
+
         var reservation = new Reservation
         {
             TenantId = tenantId,

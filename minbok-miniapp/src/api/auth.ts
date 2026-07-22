@@ -16,6 +16,10 @@ export function login(phone: string, code: string) {
   return http.post<LoginResponse>('/api/v1/client/auth/login', { phone, code }, { skipAuth: true })
 }
 
+export function wechatLogin(code: string) {
+  return http.post<LoginResponse>('/api/v1/client/auth/wechat-login', { code }, { skipAuth: true })
+}
+
 export function getProfile() {
   return http.get<Customer>('/api/v1/client/auth/me')
 }

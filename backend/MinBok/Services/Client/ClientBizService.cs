@@ -160,6 +160,14 @@ public class ClientBizService
         if (staffId.HasValue)
             q = q.Where(s => s.StaffId == staffId.Value);
 
+        if (date.HasValue)
+        {
+            var dayOfWeek = (int)date.Value.DayOfWeek;
+            var dateOnly = date.Value.Date;
+            q = q.Where(s => (s.DateType == 0 && s.DayOfWeek == dayOfWeek)
+                          || (s.DateType == 1 && s.SpecificDate != null && s.SpecificDate.Value.Date == dateOnly));
+        }
+
         var list = await q
             .OrderBy(s => s.Id)
             .Select(s => new
