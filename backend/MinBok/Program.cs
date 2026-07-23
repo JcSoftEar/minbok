@@ -243,6 +243,10 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
 
+    // Fix missing columns in existing migration (20260721133109_AddTenantApproval)
+    db.Database.ExecuteSqlRaw("ALTER TABLE biz_tenant ADD COLUMN IF NOT EXISTS ApprovalTime datetime(6) NULL");
+    db.Database.ExecuteSqlRaw("ALTER TABLE biz_tenant ADD COLUMN IF NOT EXISTS ApproverId bigint NULL");
+
     // Seed data for existing databases (upsert, won't duplicate)
     var seeder = scope.ServiceProvider.GetRequiredService<DataSeeder>();
     await seeder.SeedAsync();

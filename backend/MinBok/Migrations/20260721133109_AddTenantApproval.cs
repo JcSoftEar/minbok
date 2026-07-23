@@ -13,6 +13,9 @@ namespace MinBok.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("ALTER TABLE biz_tenant ADD COLUMN IF NOT EXISTS ApprovalTime datetime(6) NULL");
+            migrationBuilder.Sql("ALTER TABLE biz_tenant ADD COLUMN IF NOT EXISTS ApproverId bigint NULL");
+
             migrationBuilder.DeleteData(
                 table: "sys_permission",
                 keyColumn: "Id",
@@ -54,6 +57,9 @@ namespace MinBok.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("ALTER TABLE biz_tenant DROP COLUMN IF EXISTS ApprovalTime");
+            migrationBuilder.Sql("ALTER TABLE biz_tenant DROP COLUMN IF EXISTS ApproverId");
+
             migrationBuilder.InsertData(
                 table: "sys_permission",
                 columns: new[] { "Id", "Code", "Component", "CreateTime", "Icon", "Name", "ParentId", "Path", "Sort", "Type", "UpdateTime", "Visible" },

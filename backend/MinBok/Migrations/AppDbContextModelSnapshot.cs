@@ -46,7 +46,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "ActivityId");
 
-                    b.ToTable("biz_activity_service_item");
+                    b.ToTable("biz_activity_service_item", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.AdminMessage", b =>
@@ -87,7 +87,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("AdminId", "IsRead");
 
-                    b.ToTable("sys_admin_message");
+                    b.ToTable("sys_admin_message", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.Card", b =>
@@ -155,7 +155,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("tenant_card");
+                    b.ToTable("tenant_card", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.Config", b =>
@@ -189,7 +189,7 @@ namespace MinBok.Migrations
                     b.HasIndex("ConfigKey")
                         .IsUnique();
 
-                    b.ToTable("sys_config");
+                    b.ToTable("sys_config", (string)null);
 
                     b.HasData(
                         new
@@ -348,7 +348,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("biz_coupon");
+                    b.ToTable("biz_coupon", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.Customer", b =>
@@ -400,7 +400,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Phone");
 
-                    b.ToTable("tenant_customer");
+                    b.ToTable("tenant_customer", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.ExceptionLog", b =>
@@ -445,7 +445,7 @@ namespace MinBok.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("sys_exception_log");
+                    b.ToTable("sys_exception_log", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.MarketingActivity", b =>
@@ -504,7 +504,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("biz_marketing_activity");
+                    b.ToTable("biz_marketing_activity", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.Member", b =>
@@ -577,7 +577,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Phone");
 
-                    b.ToTable("tenant_member");
+                    b.ToTable("tenant_member", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.MemberLevel", b =>
@@ -627,7 +627,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("tenant_member_level");
+                    b.ToTable("tenant_member_level", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.MemberTransaction", b =>
@@ -693,7 +693,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "MemberId", "CreateTime");
 
-                    b.ToTable("tenant_member_transaction");
+                    b.ToTable("tenant_member_transaction", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.OperationLog", b =>
@@ -745,7 +745,7 @@ namespace MinBok.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("sys_operation_log");
+                    b.ToTable("sys_operation_log", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.Package", b =>
@@ -801,7 +801,7 @@ namespace MinBok.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("sys_package");
+                    b.ToTable("sys_package", (string)null);
 
                     b.HasData(
                         new
@@ -910,7 +910,7 @@ namespace MinBok.Migrations
                     b.HasIndex("PackageId", "PermissionCode")
                         .IsUnique();
 
-                    b.ToTable("biz_package_permission");
+                    b.ToTable("biz_package_permission", (string)null);
 
                     b.HasData(
                         new
@@ -1178,7 +1178,7 @@ namespace MinBok.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("sys_permission");
+                    b.ToTable("sys_permission", (string)null);
 
                     b.HasData(
                         new
@@ -1889,7 +1889,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("tenant_reservation");
+                    b.ToTable("tenant_reservation", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.ReservationItem", b =>
@@ -1943,7 +1943,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "StaffId", "StartTime");
 
-                    b.ToTable("tenant_reservation_item");
+                    b.ToTable("tenant_reservation_item", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.Role", b =>
@@ -1979,7 +1979,7 @@ namespace MinBok.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("sys_role");
+                    b.ToTable("sys_role", (string)null);
 
                     b.HasData(
                         new
@@ -2013,7 +2013,7 @@ namespace MinBok.Migrations
                     b.HasIndex("RoleId", "PermissionId")
                         .IsUnique();
 
-                    b.ToTable("sys_role_permission");
+                    b.ToTable("sys_role_permission", (string)null);
 
                     b.HasData(
                         new
@@ -2426,7 +2426,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "ShiftType");
 
-                    b.ToTable("biz_schedule_shift");
+                    b.ToTable("biz_schedule_shift", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.ServiceCategory", b =>
@@ -2462,7 +2462,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("tenant_service_category");
+                    b.ToTable("tenant_service_category", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.ServiceItem", b =>
@@ -2515,7 +2515,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("tenant_service_item");
+                    b.ToTable("tenant_service_item", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.Staff", b =>
@@ -2567,7 +2567,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("tenant_staff");
+                    b.ToTable("tenant_staff", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.StaffSchedule", b =>
@@ -2619,7 +2619,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "StaffId", "DateType", "DayOfWeek");
 
-                    b.ToTable("tenant_staff_schedule");
+                    b.ToTable("tenant_staff_schedule", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.StaffShift", b =>
@@ -2662,7 +2662,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "StaffId", "WorkDate")
                         .IsUnique();
 
-                    b.ToTable("biz_staff_shift");
+                    b.ToTable("biz_staff_shift", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.Store", b =>
@@ -2713,7 +2713,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "StoreName")
                         .IsUnique();
 
-                    b.ToTable("tenant_store");
+                    b.ToTable("tenant_store", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.StoreServiceItem", b =>
@@ -2753,7 +2753,7 @@ namespace MinBok.Migrations
                     b.HasIndex("StoreId", "ServiceItemId")
                         .IsUnique();
 
-                    b.ToTable("tenant_store_service_item");
+                    b.ToTable("tenant_store_service_item", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.SwapRequest", b =>
@@ -2802,7 +2802,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("biz_swap_request");
+                    b.ToTable("biz_swap_request", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.Tenant", b =>
@@ -2877,7 +2877,7 @@ namespace MinBok.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("biz_tenant");
+                    b.ToTable("biz_tenant", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantApprovalRecord", b =>
@@ -2910,7 +2910,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("biz_tenant_approval");
+                    b.ToTable("biz_tenant_approval", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantNotification", b =>
@@ -2959,7 +2959,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("sys_tenant_notification");
+                    b.ToTable("sys_tenant_notification", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantPerm", b =>
@@ -2986,7 +2986,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "PermissionCode")
                         .IsUnique();
 
-                    b.ToTable("tenant_perm");
+                    b.ToTable("tenant_perm", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantPermission", b =>
@@ -3052,7 +3052,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("ParentId");
 
-                    b.ToTable("biz_tenant_permission");
+                    b.ToTable("biz_tenant_permission", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantRole", b =>
@@ -3092,7 +3092,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("tenant_role");
+                    b.ToTable("tenant_role", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantRolePermission", b =>
@@ -3119,7 +3119,7 @@ namespace MinBok.Migrations
                     b.HasIndex("RoleId", "PermissionCode")
                         .IsUnique();
 
-                    b.ToTable("tenant_role_permission");
+                    b.ToTable("tenant_role_permission", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantUser", b =>
@@ -3173,7 +3173,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Username")
                         .IsUnique();
 
-                    b.ToTable("tenant_user");
+                    b.ToTable("tenant_user", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.User", b =>
@@ -3230,7 +3230,7 @@ namespace MinBok.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("sys_user");
+                    b.ToTable("sys_user", (string)null);
 
                     b.HasData(
                         new
@@ -3284,7 +3284,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "CustomerId", "Status");
 
-                    b.ToTable("biz_user_coupon");
+                    b.ToTable("biz_user_coupon", (string)null);
                 });
 
             modelBuilder.Entity("MinBok.Models.UserRole", b =>
@@ -3308,7 +3308,7 @@ namespace MinBok.Migrations
                     b.HasIndex("UserId", "RoleId")
                         .IsUnique();
 
-                    b.ToTable("sys_user_role");
+                    b.ToTable("sys_user_role", (string)null);
 
                     b.HasData(
                         new
