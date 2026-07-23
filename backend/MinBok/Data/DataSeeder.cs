@@ -263,12 +263,18 @@ public class DataSeeder
         });
         var features = new[]
         {
-            ("feature:schedule", "排班功能", 0),
-            ("feature:member", "会员功能", 1),
-            ("feature:card", "会员卡功能", 2),
-            ("feature:marketing", "营销功能", 3),
-            ("feature:report", "报表功能", 4),
-            ("feature:multi-store", "多门店功能", 5)
+            ("feature:booking", "预约功能", 0),
+            ("feature:scheduling", "排班功能", 1),
+            ("feature:staff", "员工管理", 2),
+            ("feature:client_miniapp", "客户小程序", 3),
+            ("feature:store", "门店管理", 4),
+            ("feature:member", "会员功能", 5),
+            ("feature:card", "会员卡功能", 6),
+            ("feature:report_basic", "基础报表", 7),
+            ("feature:report_advanced", "高级报表", 8),
+            ("feature:marketing", "营销功能", 9),
+            ("feature:api", "API接口", 10),
+            ("feature:multi-store", "多门店功能", 11),
         };
         foreach (var (code, name, sort) in features)
         {
@@ -338,7 +344,7 @@ public class DataSeeder
 
         // Free (PackageId=1): basic view + create/edit on category/service
         AddMany(1, new[] {
-            "feature:schedule",
+            "feature:booking",
             "category:view", "category:create", "category:edit",
             "service:view", "service:create", "service:edit",
             "staff:view",
@@ -349,7 +355,7 @@ public class DataSeeder
 
         // Basic (PackageId=2): + delete, staff CRUD, schedule CRUD
         AddMany(2, new[] {
-            "feature:schedule",
+            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
             "category:view", "category:create", "category:edit", "category:delete",
             "service:view", "service:create", "service:edit", "service:delete",
             "staff:view", "staff:create", "staff:edit",
@@ -361,7 +367,8 @@ public class DataSeeder
 
         // Standard (PackageId=3): + staff delete, reservation/customer CRUD, report
         AddMany(3, new[] {
-            "feature:schedule", "feature:report",
+            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
+            "feature:store", "feature:member", "feature:report_basic",
             "category:view", "category:create", "category:edit", "category:delete",
             "service:view", "service:create", "service:edit", "service:delete",
             "staff:view", "staff:create", "staff:edit", "staff:delete",
@@ -374,7 +381,8 @@ public class DataSeeder
 
         // Business (PackageId=4): + member/card, multi-store
         AddMany(4, new[] {
-            "feature:schedule", "feature:report", "feature:member", "feature:card",
+            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
+            "feature:store", "feature:member", "feature:report_basic", "feature:marketing",
             "category:view", "category:create", "category:edit", "category:delete",
             "service:view", "service:create", "service:edit", "service:delete",
             "staff:view", "staff:create", "staff:edit", "staff:delete",
@@ -389,7 +397,9 @@ public class DataSeeder
 
         // Enterprise (PackageId=5): + marketing, multi-store feature
         AddMany(5, new[] {
-            "feature:schedule", "feature:report", "feature:member", "feature:card", "feature:marketing", "feature:multi-store",
+            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
+            "feature:store", "feature:member", "feature:report_basic", "feature:marketing",
+            "feature:report_advanced", "feature:api",
             "category:view", "category:create", "category:edit", "category:delete",
             "service:view", "service:create", "service:edit", "service:delete",
             "staff:view", "staff:create", "staff:edit", "staff:delete",

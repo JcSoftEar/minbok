@@ -30,7 +30,7 @@ public class PackagePermissionService
 
     public async Task<ApiResponse> GetBoundTree(long packageId)
     {
-        var permissions = await _db.TenantPermissions.OrderBy(p => p.Sort).ToListAsync();
+        var permissions = await _db.TenantPermissions.Where(p => p.Type == 2).OrderBy(p => p.Sort).ToListAsync();
         var boundCodes = (await GetAllowedCodes(packageId)).ToHashSet();
         var tree = TenantPermissionService.BuildTreeWithCheck(permissions, 0, boundCodes);
         return ApiResponse.Success(tree);

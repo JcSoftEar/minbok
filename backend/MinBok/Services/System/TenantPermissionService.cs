@@ -161,6 +161,14 @@ public class TenantPermissionService
         return await _db.TenantPermissions.Where(p => codeList.Contains(p.Code)).ToListAsync();
     }
 
+    public async Task<List<string>> GetCodesByModules(IEnumerable<string> modules)
+    {
+        return await _db.TenantPermissions
+            .Where(p => modules.Contains(p.Module) && p.Status == 1)
+            .Select(p => p.Code)
+            .ToListAsync();
+    }
+
     public static List<TenantPermissionTreeItem> BuildTreeWithCheck(List<TenantPermission> permissions, long parentId, HashSet<string> checkedCodes)
     {
         return permissions

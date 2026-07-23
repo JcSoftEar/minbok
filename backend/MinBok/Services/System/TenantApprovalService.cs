@@ -12,17 +12,20 @@ public class TenantApprovalService
     private readonly AppDbContext _db;
     private readonly NotificationDispatcher _notificationDispatcher;
     private readonly SiteNotificationService _siteNotificationService;
+    private readonly TenantPermService _tenantPermService;
     private readonly ILogger<TenantApprovalService> _logger;
 
     public TenantApprovalService(
         AppDbContext db,
         NotificationDispatcher notificationDispatcher,
         SiteNotificationService siteNotificationService,
+        TenantPermService tenantPermService,
         ILogger<TenantApprovalService> logger)
     {
         _db = db;
         _notificationDispatcher = notificationDispatcher;
         _siteNotificationService = siteNotificationService;
+        _tenantPermService = tenantPermService;
         _logger = logger;
     }
 
@@ -133,6 +136,17 @@ public class TenantApprovalService
 
             // Async notification (eventual consistency)
             _ = SendNotificationAsync(tenant, record, request.Action, request.Reason);
+
+            // 审批通过后，如果租户没有权限则从套餐分配
+            if (request.Action == 1 && tenant.PackageId > 0)
+            {
+                var existingPerms = await _db.TenantPerms
+                    .AnyAsync(tp => tp.TenantId == tenantId);
+                if (!existingPerms)
+                {
+                    await _tenantPermService.CopyFromPackage(tenantId, tenant.PackageId);
+                }
+            }
         }
         catch (Exception ex)
         {
