@@ -167,20 +167,41 @@ public class CouponService
         var tenantId = TenantId;
         var now = ChinaTime.Now;
 
-        var coupon = await _db.Coupons.FirstOrDefaultAsync(c => c.Id == couponId && c.TenantId == tenantId);
+        // 预检：加载优惠券基本信息（非跟踪查询，避免与后续事务冲突）
+        var coupon = await _db.Coupons.AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == couponId && c.TenantId == tenantId);
         if (coupon == null) return ApiResponse.Error("优惠券不存在", 404);
         if (coupon.Status != 1) return ApiResponse.Error("优惠券已停用");
-        if (coupon.ReceivedCount >= coupon.TotalCount) return ApiResponse.Error("优惠券已领完");
         if (coupon.ExpiryType == 0 && coupon.EndDate.HasValue && coupon.EndDate < now)
             return ApiResponse.Error("优惠券已过期");
+
+        using var tx = await _db.Database.BeginTransactionAsync();
+
+        // 原子性递增：仅在 ReceivedCount < TotalCount 时执行
+        var affected = await _db.Coupons
+            .Where(c => c.Id == couponId && c.TenantId == tenantId && c.ReceivedCount < c.TotalCount)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.ReceivedCount, c => c.ReceivedCount + 1));
+
+        if (affected == 0)
+        {
+            await tx.RollbackAsync();
+            return ApiResponse.Error("优惠券已领完");
+        }
 
         // 检查每人限领
         var claimedCount = await _db.UserCoupons
             .CountAsync(u => u.TenantId == tenantId && u.CouponId == couponId && u.CustomerId == customerId);
-        if (claimedCount >= coupon.LimitPerUser)
-            return ApiResponse.Error("已达到领取上限");
 
-        coupon.ReceivedCount++;
+        if (claimedCount >= coupon.LimitPerUser)
+        {
+            // 回滚已递增的数量
+            await _db.Coupons
+                .Where(c => c.Id == couponId && c.TenantId == tenantId)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.ReceivedCount, c => c.ReceivedCount - 1));
+            await tx.RollbackAsync();
+            return ApiResponse.Error("已达到领取上限");
+        }
+
         var userCoupon = new UserCoupon
         {
             TenantId = tenantId,
@@ -191,6 +212,7 @@ public class CouponService
         };
         _db.UserCoupons.Add(userCoupon);
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return ApiResponse.Success(new { userCoupon.Id }, "领取成功");
     }
