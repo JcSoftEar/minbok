@@ -9,6 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/tenant/cards")]
 [Authorize]
+[PackagePermission("feature:marketing")]
 public class CardController : ControllerBase
 {
     private readonly CardService _service;

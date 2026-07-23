@@ -10,11 +10,13 @@ public class StaffService
 {
     private readonly AppDbContext _db;
     private readonly TenantContext _tenantContext;
+    private readonly QuotaHelper _quotaHelper;
 
-    public StaffService(AppDbContext db, TenantContext tenantContext)
+    public StaffService(AppDbContext db, TenantContext tenantContext, QuotaHelper quotaHelper)
     {
         _db = db;
         _tenantContext = tenantContext;
+        _quotaHelper = quotaHelper;
     }
 
     private long TenantId => _tenantContext.GetRequiredTenantId();
@@ -52,6 +54,10 @@ public class StaffService
     public async Task<ApiResponse> Create(CreateStaffRequest request)
     {
         var tenantId = TenantId;
+
+        // Check package quota
+        var quotaCheck = await _quotaHelper.CheckQuota("max_staff", tenantId);
+        if (quotaCheck != null) return quotaCheck;
 
         // Check tenant config
         var tenant = await _db.Tenants.FindAsync(tenantId);

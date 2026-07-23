@@ -8,10 +8,12 @@ namespace MinBok.Services.System;
 public class StoreService
 {
     private readonly AppDbContext _db;
+    private readonly QuotaHelper _quotaHelper;
 
-    public StoreService(AppDbContext db)
+    public StoreService(AppDbContext db, QuotaHelper quotaHelper)
     {
         _db = db;
+        _quotaHelper = quotaHelper;
     }
 
     public async Task<ApiResponse> GetPaged(StoreQuery query)
@@ -35,6 +37,10 @@ public class StoreService
 
     public async Task<ApiResponse> Create(CreateStoreRequest request)
     {
+        // Check package quota
+        var quotaCheck = await _quotaHelper.CheckQuota("max_stores", request.TenantId);
+        if (quotaCheck != null) return quotaCheck;
+
         // Check tenant store limit
         var tenant = await _db.Tenants.FindAsync(request.TenantId);
         if (tenant == null)

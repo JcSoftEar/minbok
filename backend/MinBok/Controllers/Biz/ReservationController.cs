@@ -9,6 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/tenant/reservations")]
 [Authorize]
+[PackagePermission("feature:booking")]
 public class ReservationController : ControllerBase
 {
     private readonly ReservationService _service;

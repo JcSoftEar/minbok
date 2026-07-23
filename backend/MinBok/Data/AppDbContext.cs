@@ -300,11 +300,14 @@ public class AppDbContext : DbContext
 
         // Package seed data
         modelBuilder.Entity<Package>().HasData(
-            new Package { Id = 1, Level = PackageLevel.Free, Name = "免费版", Price = 0, MaxStaff = 5, MaxStores = 1, MaxServices = 10, Features = "基础预约服务,单门店管理", Description = "适合个人试用", CreateTime = now },
-            new Package { Id = 2, Level = PackageLevel.Basic, Name = "基础版", Price = 99, MaxStaff = 20, MaxStores = 3, MaxServices = 50, Features = "预约管理,员工管理,多门店支持(3个),基础数据统计", Description = "适合小型店铺", CreateTime = now },
-            new Package { Id = 3, Level = PackageLevel.Standard, Name = "标准版", Price = 199, MaxStaff = 50, MaxStores = 10, MaxServices = 200, Features = "预约管理,员工管理,多门店支持(10个),营销活动,数据统计,会员管理", Description = "适合中型连锁", CreateTime = now },
-            new Package { Id = 4, Level = PackageLevel.Business, Name = "商务版", Price = 399, MaxStaff = 200, MaxStores = 50, MaxServices = 1000, Features = "全功能开放,多门店支持(50个),批量操作,自定义品牌,API接口", Description = "适合大型连锁", CreateTime = now },
-            new Package { Id = 5, Level = PackageLevel.Enterprise, Name = "企业版", Price = 599, MaxStaff = 99999, MaxStores = 999, MaxServices = 99999, Features = "全功能开放,门店不限,专属客服,定制开发,私有部署可选", Description = "适合集团客户", CreateTime = now }
+            new Package { Id = 1, Level = PackageLevel.Free, Name = "免费版", Price = 0, MaxStaff = 1, MaxStores = 1, MaxServices = 10, MaxAdminUsers = 0, MaxDailyReservations = 10, DataRetentionDays = 7, Features = "基础预约服务", Description = "适合个人试用", CreateTime = now },
+            new Package { Id = 2, Level = PackageLevel.Basic, Name = "基础版", Price = 99, MaxStaff = 3, MaxStores = 1, MaxServices = 20, MaxAdminUsers = 1, MaxDailyReservations = 100, DataRetentionDays = 90, Features = "预约管理,员工管理,排班管理,客户小程序", Description = "适合小型店铺", CreateTime = now },
+            new Package { Id = 3, Level = PackageLevel.Standard, Name = "标准版", Price = 199, MaxStaff = 10, MaxStores = 3, MaxServices = 50, MaxAdminUsers = 3, MaxDailyReservations = 500, DataRetentionDays = 365, Features = "预约管理,员工管理,排班管理,多门店,会员管理,基础报表", Description = "适合中型连锁", CreateTime = now },
+            new Package { Id = 4, Level = PackageLevel.Business, Name = "商务版", Price = 399, MaxStaff = 50, MaxStores = 10, MaxServices = 200, MaxAdminUsers = 10, MaxDailyReservations = 2000, DataRetentionDays = 730, Features = "全功能,多门店,营销活动,高级报表,会员管理", Description = "适合大型连锁", CreateTime = now },
+            new Package { Id = 5, Level = PackageLevel.Enterprise, Name = "企业版", Price = 599, MaxStaff = -1, MaxStores = -1, MaxServices = -1, MaxAdminUsers = -1, MaxDailyReservations = -1, DataRetentionDays = -1, Features = "全功能开放,门店不限,专属客服,定制开发,私有部署可选", Description = "适合集团客户", CreateTime = now }
         );
+
+        // PackagePermission seed data - use SQL script to initialize
+        // See: backend/MinBok/Scripts/init_package_permissions.sql
     }
 }

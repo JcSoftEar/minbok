@@ -9,6 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/admin/activities")]
 [Authorize]
+[PackagePermission("feature:marketing")]
 public class ActivityController : ControllerBase
 {
     private readonly ActivityService _service;

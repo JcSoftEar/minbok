@@ -9,6 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/staff")]
 [Authorize]
+[PackagePermission("feature:staff")]
 public class StaffController : ControllerBase
 {
     private readonly StaffService _service;

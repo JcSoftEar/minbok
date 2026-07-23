@@ -9,6 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/admin/coupons")]
 [Authorize]
+[PackagePermission("feature:marketing")]
 public class CouponController : ControllerBase
 {
     private readonly CouponService _service;

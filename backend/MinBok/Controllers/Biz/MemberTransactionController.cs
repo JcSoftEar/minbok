@@ -9,6 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/tenant/member-transactions")]
 [Authorize]
+[PackagePermission("feature:member")]
 public class MemberTransactionController : ControllerBase
 {
     private readonly MemberTransactionService _service;

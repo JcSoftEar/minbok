@@ -9,6 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/service-items")]
 [Authorize]
+[PackagePermission("feature:staff")]
 public class ServiceItemController : ControllerBase
 {
     private readonly ServiceItemService _service;

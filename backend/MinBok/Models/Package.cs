@@ -25,6 +25,12 @@ public class Package
 
     public int MaxServices { get; set; } = 10;
 
+    public int MaxAdminUsers { get; set; } = 1;
+
+    public int MaxDailyReservations { get; set; } = 100;
+
+    public int DataRetentionDays { get; set; } = 90;
+
     [MaxLength(500)]
     public string? Features { get; set; }
 

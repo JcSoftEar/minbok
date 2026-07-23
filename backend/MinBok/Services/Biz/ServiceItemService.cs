@@ -10,11 +10,13 @@ public class ServiceItemService
 {
     private readonly AppDbContext _db;
     private readonly TenantContext _tenantContext;
+    private readonly QuotaHelper _quotaHelper;
 
-    public ServiceItemService(AppDbContext db, TenantContext tenantContext)
+    public ServiceItemService(AppDbContext db, TenantContext tenantContext, QuotaHelper quotaHelper)
     {
         _db = db;
         _tenantContext = tenantContext;
+        _quotaHelper = quotaHelper;
     }
 
     private long TenantId => _tenantContext.GetRequiredTenantId();
@@ -42,6 +44,10 @@ public class ServiceItemService
     public async Task<ApiResponse> Create(CreateServiceItemRequest request)
     {
         var tenantId = TenantId;
+
+        // Check package quota
+        var quotaCheck = await _quotaHelper.CheckQuota("max_services", tenantId);
+        if (quotaCheck != null) return quotaCheck;
 
         // Check package limit
         var tenant = await _db.Tenants.FindAsync(tenantId);

@@ -9,7 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/tenant/schedules")]
 [Authorize]
-[PackagePermission("feature:schedule")]
+[PackagePermission("feature:scheduling")]
 public class ScheduleController : ControllerBase
 {
     private readonly ScheduleService _service;

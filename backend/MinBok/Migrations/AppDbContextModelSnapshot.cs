@@ -759,6 +759,9 @@ namespace MinBok.Migrations
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int>("DataRetentionDays")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
@@ -768,6 +771,12 @@ namespace MinBok.Migrations
                         .HasColumnType("varchar(500)");
 
                     b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxAdminUsers")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxDailyReservations")
                         .HasColumnType("int");
 
                     b.Property<int>("MaxServices")
@@ -799,11 +808,14 @@ namespace MinBok.Migrations
                         {
                             Id = 1L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DataRetentionDays = 7,
                             Description = "适合个人试用",
-                            Features = "基础预约服务,单门店管理",
+                            Features = "基础预约服务",
                             Level = 0,
+                            MaxAdminUsers = 0,
+                            MaxDailyReservations = 10,
                             MaxServices = 10,
-                            MaxStaff = 5,
+                            MaxStaff = 1,
                             MaxStores = 1,
                             Name = "免费版",
                             Price = 0m
@@ -812,12 +824,15 @@ namespace MinBok.Migrations
                         {
                             Id = 2L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DataRetentionDays = 90,
                             Description = "适合小型店铺",
-                            Features = "预约管理,员工管理,多门店支持(3个),基础数据统计",
+                            Features = "预约管理,员工管理,排班管理,客户小程序",
                             Level = 1,
-                            MaxServices = 50,
-                            MaxStaff = 20,
-                            MaxStores = 3,
+                            MaxAdminUsers = 1,
+                            MaxDailyReservations = 100,
+                            MaxServices = 20,
+                            MaxStaff = 3,
+                            MaxStores = 1,
                             Name = "基础版",
                             Price = 99m
                         },
@@ -825,12 +840,15 @@ namespace MinBok.Migrations
                         {
                             Id = 3L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DataRetentionDays = 365,
                             Description = "适合中型连锁",
-                            Features = "预约管理,员工管理,多门店支持(10个),营销活动,数据统计,会员管理",
+                            Features = "预约管理,员工管理,排班管理,多门店,会员管理,基础报表",
                             Level = 2,
-                            MaxServices = 200,
-                            MaxStaff = 50,
-                            MaxStores = 10,
+                            MaxAdminUsers = 3,
+                            MaxDailyReservations = 500,
+                            MaxServices = 50,
+                            MaxStaff = 10,
+                            MaxStores = 3,
                             Name = "标准版",
                             Price = 199m
                         },
@@ -838,12 +856,15 @@ namespace MinBok.Migrations
                         {
                             Id = 4L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DataRetentionDays = 730,
                             Description = "适合大型连锁",
-                            Features = "全功能开放,多门店支持(50个),批量操作,自定义品牌,API接口",
+                            Features = "全功能,多门店,营销活动,高级报表,会员管理",
                             Level = 3,
-                            MaxServices = 1000,
-                            MaxStaff = 200,
-                            MaxStores = 50,
+                            MaxAdminUsers = 10,
+                            MaxDailyReservations = 2000,
+                            MaxServices = 200,
+                            MaxStaff = 50,
+                            MaxStores = 10,
                             Name = "商务版",
                             Price = 399m
                         },
@@ -851,12 +872,15 @@ namespace MinBok.Migrations
                         {
                             Id = 5L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DataRetentionDays = -1,
                             Description = "适合集团客户",
                             Features = "全功能开放,门店不限,专属客服,定制开发,私有部署可选",
                             Level = 4,
-                            MaxServices = 99999,
-                            MaxStaff = 99999,
-                            MaxStores = 999,
+                            MaxAdminUsers = -1,
+                            MaxDailyReservations = -1,
+                            MaxServices = -1,
+                            MaxStaff = -1,
+                            MaxStores = -1,
                             Name = "企业版",
                             Price = 599m
                         });
@@ -887,6 +911,218 @@ namespace MinBok.Migrations
                         .IsUnique();
 
                     b.ToTable("biz_package_permission");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 1L,
+                            PermissionCode = "feature:booking"
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 2L,
+                            PermissionCode = "feature:booking"
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 2L,
+                            PermissionCode = "feature:scheduling"
+                        },
+                        new
+                        {
+                            Id = 4L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 2L,
+                            PermissionCode = "feature:staff"
+                        },
+                        new
+                        {
+                            Id = 5L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 2L,
+                            PermissionCode = "feature:client_miniapp"
+                        },
+                        new
+                        {
+                            Id = 6L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 3L,
+                            PermissionCode = "feature:booking"
+                        },
+                        new
+                        {
+                            Id = 7L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 3L,
+                            PermissionCode = "feature:scheduling"
+                        },
+                        new
+                        {
+                            Id = 8L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 3L,
+                            PermissionCode = "feature:staff"
+                        },
+                        new
+                        {
+                            Id = 9L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 3L,
+                            PermissionCode = "feature:client_miniapp"
+                        },
+                        new
+                        {
+                            Id = 10L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 3L,
+                            PermissionCode = "feature:store"
+                        },
+                        new
+                        {
+                            Id = 11L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 3L,
+                            PermissionCode = "feature:member"
+                        },
+                        new
+                        {
+                            Id = 12L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 3L,
+                            PermissionCode = "feature:report_basic"
+                        },
+                        new
+                        {
+                            Id = 13L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 4L,
+                            PermissionCode = "feature:booking"
+                        },
+                        new
+                        {
+                            Id = 14L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 4L,
+                            PermissionCode = "feature:scheduling"
+                        },
+                        new
+                        {
+                            Id = 15L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 4L,
+                            PermissionCode = "feature:staff"
+                        },
+                        new
+                        {
+                            Id = 16L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 4L,
+                            PermissionCode = "feature:client_miniapp"
+                        },
+                        new
+                        {
+                            Id = 17L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 4L,
+                            PermissionCode = "feature:store"
+                        },
+                        new
+                        {
+                            Id = 18L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 4L,
+                            PermissionCode = "feature:member"
+                        },
+                        new
+                        {
+                            Id = 19L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 4L,
+                            PermissionCode = "feature:report_basic"
+                        },
+                        new
+                        {
+                            Id = 20L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 4L,
+                            PermissionCode = "feature:marketing"
+                        },
+                        new
+                        {
+                            Id = 21L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 5L,
+                            PermissionCode = "feature:booking"
+                        },
+                        new
+                        {
+                            Id = 22L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 5L,
+                            PermissionCode = "feature:scheduling"
+                        },
+                        new
+                        {
+                            Id = 23L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 5L,
+                            PermissionCode = "feature:staff"
+                        },
+                        new
+                        {
+                            Id = 24L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 5L,
+                            PermissionCode = "feature:client_miniapp"
+                        },
+                        new
+                        {
+                            Id = 25L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 5L,
+                            PermissionCode = "feature:store"
+                        },
+                        new
+                        {
+                            Id = 26L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 5L,
+                            PermissionCode = "feature:member"
+                        },
+                        new
+                        {
+                            Id = 27L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 5L,
+                            PermissionCode = "feature:report_basic"
+                        },
+                        new
+                        {
+                            Id = 28L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 5L,
+                            PermissionCode = "feature:marketing"
+                        },
+                        new
+                        {
+                            Id = 29L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 5L,
+                            PermissionCode = "feature:report_advanced"
+                        },
+                        new
+                        {
+                            Id = 30L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            PackageId = 5L,
+                            PermissionCode = "feature:api"
+                        });
                 });
 
             modelBuilder.Entity("MinBok.Models.Permission", b =>
@@ -3005,7 +3241,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$OSLfv/5vsthHR0uqPZeBSujvwgW6ccpLoE0v8BTGo2lJ0KCDMYoii",
+                            Password = "$2a$11$ueyds9K.y4PR3dF04KDWh.xconAdlKmGfjubfPXYjjxqU.PXKlKiG",
                             Status = (byte)1,
                             Username = "admin"
                         });

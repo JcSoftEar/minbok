@@ -9,6 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/store-services")]
 [Authorize]
+[PackagePermission("feature:store")]
 public class StoreResourceController : ControllerBase
 {
     private readonly StoreResourceService _service;

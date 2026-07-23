@@ -9,6 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/tenant/members")]
 [Authorize]
+[PackagePermission("feature:member")]
 public class MemberController : ControllerBase
 {
     private readonly MemberService _service;
