@@ -12,6 +12,54 @@ public class DataSeeder
 
     private static readonly Permission[] SeedPermissions =
     {
+        // === 菜单级（Type=0） ===
+        new() { Id = 1, ParentId = 0, Name = "系统管理", Code = "system", Type = 0, Path = "/system", Component = "Layout", Icon = "Setting", Sort = 1, Visible = 1, CreateTime = Now },
+        new() { Id = 2, ParentId = 1, Name = "用户管理", Code = "system:user", Type = 0, Path = "/system/users", Component = "system/user/index", Icon = "User", Sort = 1, Visible = 1, CreateTime = Now },
+        new() { Id = 3, ParentId = 1, Name = "角色管理", Code = "system:role", Type = 0, Path = "/system/roles", Component = "system/role/index", Icon = "Avatar", Sort = 2, Visible = 1, CreateTime = Now },
+        new() { Id = 4, ParentId = 1, Name = "权限管理", Code = "system:permission", Type = 0, Path = "/system/permissions", Component = "system/permission/index", Icon = "Lock", Sort = 3, Visible = 1, CreateTime = Now },
+        new() { Id = 5, ParentId = 0, Name = "日志管理", Code = "logs", Type = 0, Path = "/logs", Component = "Layout", Icon = "Document", Sort = 2, Visible = 1, CreateTime = Now },
+        new() { Id = 6, ParentId = 5, Name = "操作日志", Code = "logs:operation", Type = 0, Path = "/logs/operation", Component = "logs/operation/index", Icon = "Edit", Sort = 1, Visible = 1, CreateTime = Now },
+        new() { Id = 7, ParentId = 5, Name = "异常日志", Code = "logs:exception", Type = 0, Path = "/logs/exception", Component = "logs/exception/index", Icon = "Warning", Sort = 2, Visible = 1, CreateTime = Now },
+        new() { Id = 8, ParentId = 0, Name = "首页", Code = "dashboard", Type = 0, Path = "/dashboard", Component = "dashboard/index", Icon = "HomeFilled", Sort = 0, Visible = 1, CreateTime = Now },
+        new() { Id = 25, ParentId = 1, Name = "系统设置", Code = "system:config", Type = 0, Path = "/system/settings", Component = "system/settings/index", Icon = "Tools", Sort = 4, Visible = 1, CreateTime = Now },
+        new() { Id = 28, ParentId = 46, Name = "租户管理", Code = "system:tenant", Type = 0, Path = "/system/tenants", Component = "system/tenant/index", Icon = "Avatar", Sort = 5, Visible = 1, CreateTime = Now },
+        new() { Id = 33, ParentId = 46, Name = "套餐管理", Code = "system:package", Type = 0, Path = "/system/packages", Component = "system/package/index", Icon = "ShoppingCart", Sort = 6, Visible = 1, CreateTime = Now },
+        new() { Id = 36, ParentId = 46, Name = "租户用户管理", Code = "system:tenant-user", Type = 0, Path = "/system/tenant-users", Component = "system/tenant-user/index", Icon = "User", Sort = 8, Visible = 1, CreateTime = Now },
+        new() { Id = 41, ParentId = 46, Name = "门店管理", Code = "system:store", Type = 0, Path = "/system/stores", Component = "system/store/index", Icon = "Shop", Sort = 9, Visible = 1, CreateTime = Now },
+        // === 按钮级（Type=1, Visible=0） ===
+        new() { Id = 9, ParentId = 2, Name = "查询用户", Code = "system:user:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 10, ParentId = 2, Name = "新增用户", Code = "system:user:add", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 11, ParentId = 2, Name = "编辑用户", Code = "system:user:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = Now },
+        new() { Id = 12, ParentId = 2, Name = "删除用户", Code = "system:user:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = Now },
+        new() { Id = 13, ParentId = 3, Name = "查询角色", Code = "system:role:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 14, ParentId = 3, Name = "新增角色", Code = "system:role:add", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 15, ParentId = 3, Name = "编辑角色", Code = "system:role:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = Now },
+        new() { Id = 16, ParentId = 3, Name = "删除角色", Code = "system:role:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = Now },
+        new() { Id = 17, ParentId = 4, Name = "查询权限", Code = "system:permission:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 18, ParentId = 4, Name = "新增权限", Code = "system:permission:add", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 19, ParentId = 4, Name = "编辑权限", Code = "system:permission:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = Now },
+        new() { Id = 20, ParentId = 4, Name = "删除权限", Code = "system:permission:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = Now },
+        new() { Id = 21, ParentId = 6, Name = "查询操作日志", Code = "logs:operation:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 22, ParentId = 6, Name = "删除操作日志", Code = "logs:operation:delete", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 23, ParentId = 7, Name = "查询异常日志", Code = "logs:exception:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 24, ParentId = 7, Name = "删除异常日志", Code = "logs:exception:delete", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 26, ParentId = 25, Name = "查询系统设置", Code = "system:config:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 27, ParentId = 25, Name = "编辑系统设置", Code = "system:config:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 29, ParentId = 28, Name = "查询租户", Code = "system:tenant:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 30, ParentId = 28, Name = "新增租户", Code = "system:tenant:add", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 31, ParentId = 28, Name = "编辑租户", Code = "system:tenant:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = Now },
+        new() { Id = 32, ParentId = 28, Name = "删除租户", Code = "system:tenant:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = Now },
+        new() { Id = 34, ParentId = 33, Name = "查询套餐", Code = "system:package:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 35, ParentId = 33, Name = "编辑套餐", Code = "system:package:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 37, ParentId = 36, Name = "查询租户用户", Code = "system:tenant-user:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 38, ParentId = 36, Name = "新增租户用户", Code = "system:tenant-user:add", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 39, ParentId = 36, Name = "编辑租户用户", Code = "system:tenant-user:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = Now },
+        new() { Id = 40, ParentId = 36, Name = "删除租户用户", Code = "system:tenant-user:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = Now },
+        new() { Id = 42, ParentId = 41, Name = "查询门店", Code = "system:store:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 43, ParentId = 41, Name = "新增门店", Code = "system:store:add", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 44, ParentId = 41, Name = "编辑门店", Code = "system:store:edit", Type = 1, Sort = 2, Visible = 0, CreateTime = Now },
+        new() { Id = 45, ParentId = 41, Name = "删除门店", Code = "system:store:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = Now },
+        // === 租户相关（来自迁移） ===
         new() { Id = TenantSystemId, ParentId = 0, Name = "租户系统", Code = "tenant", Type = 0, Path = "/tenant", Component = "Layout", Icon = "Avatar", Sort = 7, Visible = 1, CreateTime = Now },
         new() { Id = 47, ParentId = 1, Name = "租户权限目录", Code = "system:tenant-permission", Type = 0, Path = "/system/tenant-permissions", Component = "system/tenant-permission/index", Icon = "Lock", Sort = 10, Visible = 1, CreateTime = Now },
         new() { Id = 48, ParentId = 47, Name = "查询租户权限", Code = "system:tenant-permission:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
@@ -88,12 +136,13 @@ public class DataSeeder
 
     private async Task EnsureRolePermissionsAsync()
     {
-        var maxExistingId = await _db.RolePermissions
+        var existingPermIds = await _db.RolePermissions
             .Where(rp => rp.RoleId == 1)
-            .MaxAsync(rp => (long?)rp.PermissionId) ?? 0;
+            .Select(rp => rp.PermissionId)
+            .ToListAsync();
 
         var missingIds = await _db.Permissions
-            .Where(p => p.Id > maxExistingId)
+            .Where(p => !existingPermIds.Contains(p.Id))
             .Select(p => p.Id)
             .ToListAsync();
 
