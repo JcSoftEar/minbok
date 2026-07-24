@@ -55,6 +55,19 @@ public class PackagePermissionFilter : IAsyncAuthorizationFilter
                     Code = 403,
                     Message = $"当前套餐未开通此功能（{attr.Code}）"
                 }) { StatusCode = 403 };
+                return;
+            }
+
+            // Check if feature toggle is disabled
+            var featureToggle = await _db.FeatureToggles
+                .FirstOrDefaultAsync(f => f.Code == attr.Code);
+            if (featureToggle != null && featureToggle.Status == 0)
+            {
+                context.Result = new JsonResult(new
+                {
+                    Code = 403,
+                    Message = $"功能已禁用（{attr.Code}）"
+                }) { StatusCode = 403 };
             }
         }
         else

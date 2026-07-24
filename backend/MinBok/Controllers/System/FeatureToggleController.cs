@@ -19,7 +19,7 @@ public class FeatureToggleController : ControllerBase
 
     [HttpGet]
     [Authorize]
-    [Permission("system:tenant-permission:query")]
+    [Permission("system:feature:query")]
     public async Task<ApiResponse> GetAll()
     {
         return await _featureToggleService.GetAll();
@@ -27,7 +27,7 @@ public class FeatureToggleController : ControllerBase
 
     [HttpPut("{id}/status")]
     [Authorize]
-    [Permission("system:tenant-permission:edit")]
+    [Permission("system:feature:edit")]
     public async Task<ApiResponse> UpdateStatus(long id, [FromBody] UpdateStatusRequest request)
     {
         return await _featureToggleService.UpdateStatus(id, request.Status);
