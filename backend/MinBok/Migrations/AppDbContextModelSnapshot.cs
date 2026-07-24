@@ -870,26 +870,10 @@ namespace MinBok.Migrations
                         {
                             Id = 2L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DataRetentionDays = 90,
-                            Description = "适合小型店铺",
-                            Features = "预约管理,员工管理,排班管理,客户小程序",
-                            Level = 1,
-                            MaxAdminUsers = 1,
-                            MaxDailyReservations = 100,
-                            MaxServices = 20,
-                            MaxStaff = 3,
-                            MaxStores = 1,
-                            Name = "基础版",
-                            Price = 99m
-                        },
-                        new
-                        {
-                            Id = 3L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DataRetentionDays = 365,
-                            Description = "适合中型连锁",
-                            Features = "预约管理,员工管理,排班管理,多门店,会员管理,基础报表",
-                            Level = 2,
+                            Description = "适合中型店铺",
+                            Features = "预约管理,员工管理,排班管理,客户管理,客户小程序,用户角色",
+                            Level = 1,
                             MaxAdminUsers = 3,
                             MaxDailyReservations = 500,
                             MaxServices = 50,
@@ -900,12 +884,12 @@ namespace MinBok.Migrations
                         },
                         new
                         {
-                            Id = 4L,
+                            Id = 3L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DataRetentionDays = 730,
                             Description = "适合大型连锁",
-                            Features = "全功能,多门店,营销活动,高级报表,会员管理",
-                            Level = 3,
+                            Features = "全功能,多门店,会员管理,基础报表",
+                            Level = 2,
                             MaxAdminUsers = 10,
                             MaxDailyReservations = 2000,
                             MaxServices = 200,
@@ -916,12 +900,12 @@ namespace MinBok.Migrations
                         },
                         new
                         {
-                            Id = 5L,
+                            Id = 4L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DataRetentionDays = -1,
                             Description = "适合集团客户",
-                            Features = "全功能开放,门店不限,专属客服,定制开发,私有部署可选",
-                            Level = 4,
+                            Features = "全功能开放,不限门店,专属客服,定制开发,私有部署可选",
+                            Level = 3,
                             MaxAdminUsers = -1,
                             MaxDailyReservations = -1,
                             MaxServices = -1,
@@ -3106,7 +3090,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$TEvGrBTb/F/Tr8GdAuSmNu9hyyGlg5R8LwVZq6rVwh/YihexToUnC",
+                            Password = "$2a$11$Ud2Yn2yCE0OvRklzLW6T3up6YEmjJk3NfiPDijpoqBGDpGBlX79i.",
                             Status = (byte)1,
                             Username = "admin"
                         });

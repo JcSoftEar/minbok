@@ -251,7 +251,7 @@ public class DataSeeder
             new() { Code = "feature:scheduling", Name = "排班功能", Sort = 1, Status = 1, Description = "员工排班管理", CreateTime = DateTime.UtcNow },
             new() { Code = "feature:staff", Name = "员工管理", Sort = 2, Status = 1, Description = "员工信息管理", CreateTime = DateTime.UtcNow },
             new() { Code = "feature:client_miniapp", Name = "客户小程序", Sort = 3, Status = 1, Description = "客户自助预约小程序", CreateTime = DateTime.UtcNow },
-            new() { Code = "feature:store", Name = "门店管理", Sort = 4, Status = 1, Description = "多门店信息管理", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:customer", Name = "客户管理", Sort = 4, Status = 1, Description = "客户档案CRUD、预约记录查看", CreateTime = DateTime.UtcNow },
             new() { Code = "feature:member", Name = "会员功能", Sort = 5, Status = 1, Description = "会员等级、积分管理", CreateTime = DateTime.UtcNow },
             new() { Code = "feature:card", Name = "会员卡功能", Sort = 6, Status = 1, Description = "会员卡、次卡、储值卡", CreateTime = DateTime.UtcNow },
             new() { Code = "feature:report_basic", Name = "基础报表", Sort = 7, Status = 1, Description = "基础数据报表", CreateTime = DateTime.UtcNow },
@@ -259,6 +259,7 @@ public class DataSeeder
             new() { Code = "feature:marketing", Name = "营销功能", Sort = 9, Status = 1, Description = "营销活动、优惠券", CreateTime = DateTime.UtcNow },
             new() { Code = "feature:multi-store", Name = "多门店功能", Sort = 10, Status = 1, Description = "多门店统一管理", CreateTime = DateTime.UtcNow },
             new() { Code = "feature:api", Name = "API接口", Sort = 11, Status = 1, Description = "开放API接口", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:user_role", Name = "用户角色管理", Sort = 12, Status = 1, Description = "用户管理、角色权限分配", CreateTime = DateTime.UtcNow },
         };
 
         var existingCodes = await _db.FeatureToggles.Select(f => f.Code).ToListAsync();
@@ -308,7 +309,7 @@ public class DataSeeder
         AddModule("service", "服务项目", "/tenant/services/items", "ShoppingCart", 2, new[] { "view", "create", "edit", "delete" }, "feature:staff");
         AddModule("staff", "员工管理", "/tenant/services/staff", "User", 3, new[] { "view", "create", "edit", "delete" }, "feature:staff");
         AddModule("schedule", "排班管理", "/tenant/services/schedule", "Calendar", 4, new[] { "view", "create", "edit", "delete" }, "feature:scheduling");
-        AddModule("store", "门店管理", "/tenant/stores", "Shop", 5, new[] { "view", "create", "edit", "delete" }, "feature:store");
+        AddModule("store", "门店管理", "/tenant/stores", "Shop", 5, new[] { "view", "create", "edit", "delete" }, "feature:booking");
         AddModule("reservation", "预约管理", "/tenant/reservations", "Calendar", 6, new[] { "view", "create", "edit", "delete" }, "feature:booking");
         AddModule("customer", "客户管理", "/tenant/customers", "User", 7, new[] { "view", "create", "edit", "delete" }, "feature:member");
         AddModule("member", "会员管理", "/tenant/members", "Avatar", 8, new[] { "view", "create", "edit", "delete" }, "feature:member");
@@ -334,8 +335,8 @@ public class DataSeeder
         });
 
         // System permissions for tenant (user/role/settings) — 不限制功能模块
-        AddModule("user", "用户管理", "/tenant/users", "User", 12, new[] { "view", "create", "edit", "delete" }, null);
-        AddModule("role", "角色管理", "/tenant/roles", "Avatar", 13, new[] { "view", "create", "edit", "delete" }, null);
+        AddModule("user", "用户管理", "/tenant/users", "User", 12, new[] { "view", "create", "edit", "delete" }, "feature:user_role");
+        AddModule("role", "角色管理", "/tenant/roles", "Avatar", 13, new[] { "view", "create", "edit", "delete" }, "feature:user_role");
         AddModule("settings", "设置", "/tenant/settings", "Tools", 14, new[] { "view", "edit" }, null);
 
         return list;
@@ -357,40 +358,45 @@ public class DataSeeder
             foreach (var c in codes) Add(packageId, c);
         }
 
-        // Free (PackageId=1): basic view + create/edit on category/service
+        // Free (PackageId=1): basic booking-related permissions
         AddMany(1, new[] {
             "category:view", "category:create", "category:edit",
-            "service:view", "service:create", "service:edit",
+            "service:view",
             "staff:view",
             "store:view",
             "reservation:view", "reservation:create",
             "customer:view"
         });
 
-        // Basic (PackageId=2): + delete, staff CRUD, schedule CRUD
+        // Standard (PackageId=2): + staff/schedule/customer/user_role CRUD
         AddMany(2, new[] {
-            "category:view", "category:create", "category:edit", "category:delete",
-            "service:view", "service:create", "service:edit", "service:delete",
-            "staff:view", "staff:create", "staff:edit",
-            "schedule:view", "schedule:create", "schedule:edit", "schedule:delete",
-            "store:view",
-            "reservation:view", "reservation:create",
-            "customer:view"
-        });
-
-        // Standard (PackageId=3): + staff delete, reservation/customer CRUD, report
-        AddMany(3, new[] {
             "category:view", "category:create", "category:edit", "category:delete",
             "service:view", "service:create", "service:edit", "service:delete",
             "staff:view", "staff:create", "staff:edit", "staff:delete",
             "schedule:view", "schedule:create", "schedule:edit", "schedule:delete",
             "store:view", "store:create", "store:edit",
             "reservation:view", "reservation:create", "reservation:edit", "reservation:delete",
-            "customer:view", "customer:create", "customer:edit",
+            "customer:view", "customer:create", "customer:edit", "customer:delete",
+            "user:view", "user:create", "user:edit", "user:delete",
+            "role:view", "role:create", "role:edit", "role:delete"
+        });
+
+        // Business (PackageId=3): + member, report
+        AddMany(3, new[] {
+            "category:view", "category:create", "category:edit", "category:delete",
+            "service:view", "service:create", "service:edit", "service:delete",
+            "staff:view", "staff:create", "staff:edit", "staff:delete",
+            "schedule:view", "schedule:create", "schedule:edit", "schedule:delete",
+            "store:view", "store:create", "store:edit", "store:delete",
+            "reservation:view", "reservation:create", "reservation:edit", "reservation:delete",
+            "customer:view", "customer:create", "customer:edit", "customer:delete",
+            "user:view", "user:create", "user:edit", "user:delete",
+            "role:view", "role:create", "role:edit", "role:delete",
+            "member:view", "member:create", "member:edit", "member:delete",
             "report:view"
         });
 
-        // Business (PackageId=4): + member/card, multi-store
+        // Enterprise (PackageId=4): all permissions
         AddMany(4, new[] {
             "category:view", "category:create", "category:edit", "category:delete",
             "service:view", "service:create", "service:edit", "service:delete",
@@ -399,20 +405,8 @@ public class DataSeeder
             "store:view", "store:create", "store:edit", "store:delete",
             "reservation:view", "reservation:create", "reservation:edit", "reservation:delete",
             "customer:view", "customer:create", "customer:edit", "customer:delete",
-            "member:view", "member:create", "member:edit", "member:delete",
-            "card:view", "card:create", "card:edit", "card:delete",
-            "report:view"
-        });
-
-        // Enterprise (PackageId=5): + marketing, multi-store feature
-        AddMany(5, new[] {
-            "category:view", "category:create", "category:edit", "category:delete",
-            "service:view", "service:create", "service:edit", "service:delete",
-            "staff:view", "staff:create", "staff:edit", "staff:delete",
-            "schedule:view", "schedule:create", "schedule:edit", "schedule:delete",
-            "store:view", "store:create", "store:edit", "store:delete",
-            "reservation:view", "reservation:create", "reservation:edit", "reservation:delete",
-            "customer:view", "customer:create", "customer:edit", "customer:delete",
+            "user:view", "user:create", "user:edit", "user:delete",
+            "role:view", "role:create", "role:edit", "role:delete",
             "member:view", "member:create", "member:edit", "member:delete",
             "card:view", "card:create", "card:edit", "card:delete",
             "marketing:view", "marketing:create", "marketing:edit", "marketing:delete",
@@ -441,26 +435,25 @@ public class DataSeeder
         // Free (PackageId=1): only booking
         AddMany(1, new[] { "feature:booking" });
 
-        // Basic (PackageId=2): + scheduling, staff, client_miniapp
-        AddMany(2, new[] { "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp" });
+        // Standard (PackageId=2): booking + scheduling + staff + customer + client_miniapp + user_role
+        AddMany(2, new[] {
+            "feature:booking", "feature:scheduling", "feature:staff",
+            "feature:customer", "feature:client_miniapp", "feature:user_role"
+        });
 
-        // Standard (PackageId=3): + store, member, report_basic
+        // Business (PackageId=3): Standard + report_basic + member
         AddMany(3, new[] {
-            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
-            "feature:store", "feature:member", "feature:report_basic"
+            "feature:booking", "feature:scheduling", "feature:staff",
+            "feature:customer", "feature:client_miniapp", "feature:user_role",
+            "feature:report_basic", "feature:member"
         });
 
-        // Business (PackageId=4): + marketing
+        // Enterprise (PackageId=4): all features
         AddMany(4, new[] {
-            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
-            "feature:store", "feature:member", "feature:report_basic", "feature:marketing"
-        });
-
-        // Enterprise (PackageId=5): all features
-        AddMany(5, new[] {
-            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
-            "feature:store", "feature:member", "feature:report_basic", "feature:marketing",
-            "feature:report_advanced", "feature:api"
+            "feature:booking", "feature:scheduling", "feature:staff",
+            "feature:customer", "feature:client_miniapp", "feature:user_role",
+            "feature:report_basic", "feature:member", "feature:card",
+            "feature:marketing", "feature:report_advanced", "feature:multi-store", "feature:api"
         });
 
         return bindings;
