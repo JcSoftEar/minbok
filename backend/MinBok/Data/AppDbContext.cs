@@ -64,6 +64,8 @@ public class AppDbContext : DbContext
     public DbSet<MarketingActivity> MarketingActivities => Set<MarketingActivity>();
     public DbSet<UserCoupon> UserCoupons => Set<UserCoupon>();
     public DbSet<ActivityServiceItem> ActivityServiceItems => Set<ActivityServiceItem>();
+    public DbSet<FeatureToggle> FeatureToggles => Set<FeatureToggle>();
+    public DbSet<PackageFeature> PackageFeatures => Set<PackageFeature>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -180,6 +182,12 @@ public class AppDbContext : DbContext
         // ActivityServiceItem
         modelBuilder.Entity<ActivityServiceItem>().HasIndex(a => new { a.TenantId, a.ActivityId });
         modelBuilder.Entity<ActivityServiceItem>().HasIndex(a => new { a.ActivityId, a.ServiceItemId }).IsUnique();
+
+        // FeatureToggle
+        modelBuilder.Entity<FeatureToggle>().HasIndex(f => f.Code).IsUnique();
+
+        // PackageFeature
+        modelBuilder.Entity<PackageFeature>().HasIndex(pf => new { pf.PackageId, pf.FeatureCode }).IsUnique();
 
         // Seed data
         SeedData(modelBuilder);

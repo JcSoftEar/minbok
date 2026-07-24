@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MinBok.Attributes;
@@ -29,8 +28,8 @@ public class PackageController : ControllerBase
     [HttpPut("{id}")]
     [Authorize]
     [Permission("system:package:edit")]
-    public async Task<ApiResponse> Update(long id, [FromBody] Dictionary<string, JsonElement> updates)
+    public async Task<ApiResponse> Update(long id, [FromBody] PackageUpdateDto update)
     {
-        return await _packageService.Update(id, updates);
+        return await _packageService.Update(id, update);
     }
 }

@@ -46,7 +46,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "ActivityId");
 
-                    b.ToTable("biz_activity_service_item", (string)null);
+                    b.ToTable("biz_activity_service_item");
                 });
 
             modelBuilder.Entity("MinBok.Models.AdminMessage", b =>
@@ -87,7 +87,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("AdminId", "IsRead");
 
-                    b.ToTable("sys_admin_message", (string)null);
+                    b.ToTable("sys_admin_message");
                 });
 
             modelBuilder.Entity("MinBok.Models.Card", b =>
@@ -155,7 +155,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("tenant_card", (string)null);
+                    b.ToTable("tenant_card");
                 });
 
             modelBuilder.Entity("MinBok.Models.Config", b =>
@@ -189,7 +189,7 @@ namespace MinBok.Migrations
                     b.HasIndex("ConfigKey")
                         .IsUnique();
 
-                    b.ToTable("sys_config", (string)null);
+                    b.ToTable("sys_config");
 
                     b.HasData(
                         new
@@ -348,7 +348,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("biz_coupon", (string)null);
+                    b.ToTable("biz_coupon");
                 });
 
             modelBuilder.Entity("MinBok.Models.Customer", b =>
@@ -400,7 +400,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Phone");
 
-                    b.ToTable("tenant_customer", (string)null);
+                    b.ToTable("tenant_customer");
                 });
 
             modelBuilder.Entity("MinBok.Models.ExceptionLog", b =>
@@ -445,7 +445,53 @@ namespace MinBok.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("sys_exception_log", (string)null);
+                    b.ToTable("sys_exception_log");
+                });
+
+            modelBuilder.Entity("MinBok.Models.FeatureToggle", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("Sort")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("biz_feature_toggle");
                 });
 
             modelBuilder.Entity("MinBok.Models.MarketingActivity", b =>
@@ -504,7 +550,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("biz_marketing_activity", (string)null);
+                    b.ToTable("biz_marketing_activity");
                 });
 
             modelBuilder.Entity("MinBok.Models.Member", b =>
@@ -577,7 +623,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Phone");
 
-                    b.ToTable("tenant_member", (string)null);
+                    b.ToTable("tenant_member");
                 });
 
             modelBuilder.Entity("MinBok.Models.MemberLevel", b =>
@@ -627,7 +673,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("tenant_member_level", (string)null);
+                    b.ToTable("tenant_member_level");
                 });
 
             modelBuilder.Entity("MinBok.Models.MemberTransaction", b =>
@@ -693,7 +739,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "MemberId", "CreateTime");
 
-                    b.ToTable("tenant_member_transaction", (string)null);
+                    b.ToTable("tenant_member_transaction");
                 });
 
             modelBuilder.Entity("MinBok.Models.OperationLog", b =>
@@ -745,7 +791,7 @@ namespace MinBok.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("sys_operation_log", (string)null);
+                    b.ToTable("sys_operation_log");
                 });
 
             modelBuilder.Entity("MinBok.Models.Package", b =>
@@ -801,7 +847,7 @@ namespace MinBok.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("sys_package", (string)null);
+                    b.ToTable("sys_package");
 
                     b.HasData(
                         new
@@ -886,6 +932,33 @@ namespace MinBok.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MinBok.Models.PackageFeature", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("FeatureCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long>("PackageId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PackageId", "FeatureCode")
+                        .IsUnique();
+
+                    b.ToTable("biz_package_feature");
+                });
+
             modelBuilder.Entity("MinBok.Models.PackagePermission", b =>
                 {
                     b.Property<long>("Id")
@@ -910,219 +983,7 @@ namespace MinBok.Migrations
                     b.HasIndex("PackageId", "PermissionCode")
                         .IsUnique();
 
-                    b.ToTable("biz_package_permission", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 1L,
-                            PermissionCode = "feature:booking"
-                        },
-                        new
-                        {
-                            Id = 2L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 2L,
-                            PermissionCode = "feature:booking"
-                        },
-                        new
-                        {
-                            Id = 3L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 2L,
-                            PermissionCode = "feature:scheduling"
-                        },
-                        new
-                        {
-                            Id = 4L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 2L,
-                            PermissionCode = "feature:staff"
-                        },
-                        new
-                        {
-                            Id = 5L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 2L,
-                            PermissionCode = "feature:client_miniapp"
-                        },
-                        new
-                        {
-                            Id = 6L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 3L,
-                            PermissionCode = "feature:booking"
-                        },
-                        new
-                        {
-                            Id = 7L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 3L,
-                            PermissionCode = "feature:scheduling"
-                        },
-                        new
-                        {
-                            Id = 8L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 3L,
-                            PermissionCode = "feature:staff"
-                        },
-                        new
-                        {
-                            Id = 9L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 3L,
-                            PermissionCode = "feature:client_miniapp"
-                        },
-                        new
-                        {
-                            Id = 10L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 3L,
-                            PermissionCode = "feature:store"
-                        },
-                        new
-                        {
-                            Id = 11L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 3L,
-                            PermissionCode = "feature:member"
-                        },
-                        new
-                        {
-                            Id = 12L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 3L,
-                            PermissionCode = "feature:report_basic"
-                        },
-                        new
-                        {
-                            Id = 13L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 4L,
-                            PermissionCode = "feature:booking"
-                        },
-                        new
-                        {
-                            Id = 14L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 4L,
-                            PermissionCode = "feature:scheduling"
-                        },
-                        new
-                        {
-                            Id = 15L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 4L,
-                            PermissionCode = "feature:staff"
-                        },
-                        new
-                        {
-                            Id = 16L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 4L,
-                            PermissionCode = "feature:client_miniapp"
-                        },
-                        new
-                        {
-                            Id = 17L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 4L,
-                            PermissionCode = "feature:store"
-                        },
-                        new
-                        {
-                            Id = 18L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 4L,
-                            PermissionCode = "feature:member"
-                        },
-                        new
-                        {
-                            Id = 19L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 4L,
-                            PermissionCode = "feature:report_basic"
-                        },
-                        new
-                        {
-                            Id = 20L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 4L,
-                            PermissionCode = "feature:marketing"
-                        },
-                        new
-                        {
-                            Id = 21L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 5L,
-                            PermissionCode = "feature:booking"
-                        },
-                        new
-                        {
-                            Id = 22L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 5L,
-                            PermissionCode = "feature:scheduling"
-                        },
-                        new
-                        {
-                            Id = 23L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 5L,
-                            PermissionCode = "feature:staff"
-                        },
-                        new
-                        {
-                            Id = 24L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 5L,
-                            PermissionCode = "feature:client_miniapp"
-                        },
-                        new
-                        {
-                            Id = 25L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 5L,
-                            PermissionCode = "feature:store"
-                        },
-                        new
-                        {
-                            Id = 26L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 5L,
-                            PermissionCode = "feature:member"
-                        },
-                        new
-                        {
-                            Id = 27L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 5L,
-                            PermissionCode = "feature:report_basic"
-                        },
-                        new
-                        {
-                            Id = 28L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 5L,
-                            PermissionCode = "feature:marketing"
-                        },
-                        new
-                        {
-                            Id = 29L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 5L,
-                            PermissionCode = "feature:report_advanced"
-                        },
-                        new
-                        {
-                            Id = 30L,
-                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            PackageId = 5L,
-                            PermissionCode = "feature:api"
-                        });
+                    b.ToTable("biz_package_permission");
                 });
 
             modelBuilder.Entity("MinBok.Models.Permission", b =>
@@ -1178,7 +1039,7 @@ namespace MinBok.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("sys_permission", (string)null);
+                    b.ToTable("sys_permission");
 
                     b.HasData(
                         new
@@ -1889,7 +1750,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("tenant_reservation", (string)null);
+                    b.ToTable("tenant_reservation");
                 });
 
             modelBuilder.Entity("MinBok.Models.ReservationItem", b =>
@@ -1943,7 +1804,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "StaffId", "StartTime");
 
-                    b.ToTable("tenant_reservation_item", (string)null);
+                    b.ToTable("tenant_reservation_item");
                 });
 
             modelBuilder.Entity("MinBok.Models.Role", b =>
@@ -1979,7 +1840,7 @@ namespace MinBok.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("sys_role", (string)null);
+                    b.ToTable("sys_role");
 
                     b.HasData(
                         new
@@ -2013,7 +1874,7 @@ namespace MinBok.Migrations
                     b.HasIndex("RoleId", "PermissionId")
                         .IsUnique();
 
-                    b.ToTable("sys_role_permission", (string)null);
+                    b.ToTable("sys_role_permission");
 
                     b.HasData(
                         new
@@ -2426,7 +2287,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "ShiftType");
 
-                    b.ToTable("biz_schedule_shift", (string)null);
+                    b.ToTable("biz_schedule_shift");
                 });
 
             modelBuilder.Entity("MinBok.Models.ServiceCategory", b =>
@@ -2462,7 +2323,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("tenant_service_category", (string)null);
+                    b.ToTable("tenant_service_category");
                 });
 
             modelBuilder.Entity("MinBok.Models.ServiceItem", b =>
@@ -2515,7 +2376,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("tenant_service_item", (string)null);
+                    b.ToTable("tenant_service_item");
                 });
 
             modelBuilder.Entity("MinBok.Models.Staff", b =>
@@ -2567,7 +2428,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("tenant_staff", (string)null);
+                    b.ToTable("tenant_staff");
                 });
 
             modelBuilder.Entity("MinBok.Models.StaffSchedule", b =>
@@ -2619,7 +2480,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "StaffId", "DateType", "DayOfWeek");
 
-                    b.ToTable("tenant_staff_schedule", (string)null);
+                    b.ToTable("tenant_staff_schedule");
                 });
 
             modelBuilder.Entity("MinBok.Models.StaffShift", b =>
@@ -2662,7 +2523,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "StaffId", "WorkDate")
                         .IsUnique();
 
-                    b.ToTable("biz_staff_shift", (string)null);
+                    b.ToTable("biz_staff_shift");
                 });
 
             modelBuilder.Entity("MinBok.Models.Store", b =>
@@ -2713,7 +2574,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "StoreName")
                         .IsUnique();
 
-                    b.ToTable("tenant_store", (string)null);
+                    b.ToTable("tenant_store");
                 });
 
             modelBuilder.Entity("MinBok.Models.StoreServiceItem", b =>
@@ -2753,7 +2614,7 @@ namespace MinBok.Migrations
                     b.HasIndex("StoreId", "ServiceItemId")
                         .IsUnique();
 
-                    b.ToTable("tenant_store_service_item", (string)null);
+                    b.ToTable("tenant_store_service_item");
                 });
 
             modelBuilder.Entity("MinBok.Models.SwapRequest", b =>
@@ -2802,7 +2663,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("biz_swap_request", (string)null);
+                    b.ToTable("biz_swap_request");
                 });
 
             modelBuilder.Entity("MinBok.Models.Tenant", b =>
@@ -2877,7 +2738,7 @@ namespace MinBok.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("biz_tenant", (string)null);
+                    b.ToTable("biz_tenant");
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantApprovalRecord", b =>
@@ -2910,7 +2771,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("biz_tenant_approval", (string)null);
+                    b.ToTable("biz_tenant_approval");
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantNotification", b =>
@@ -2959,7 +2820,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("sys_tenant_notification", (string)null);
+                    b.ToTable("sys_tenant_notification");
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantPerm", b =>
@@ -2986,7 +2847,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "PermissionCode")
                         .IsUnique();
 
-                    b.ToTable("tenant_perm", (string)null);
+                    b.ToTable("tenant_perm");
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantPermission", b =>
@@ -3052,7 +2913,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("ParentId");
 
-                    b.ToTable("biz_tenant_permission", (string)null);
+                    b.ToTable("biz_tenant_permission");
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantRole", b =>
@@ -3092,7 +2953,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("tenant_role", (string)null);
+                    b.ToTable("tenant_role");
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantRolePermission", b =>
@@ -3119,7 +2980,7 @@ namespace MinBok.Migrations
                     b.HasIndex("RoleId", "PermissionCode")
                         .IsUnique();
 
-                    b.ToTable("tenant_role_permission", (string)null);
+                    b.ToTable("tenant_role_permission");
                 });
 
             modelBuilder.Entity("MinBok.Models.TenantUser", b =>
@@ -3173,7 +3034,7 @@ namespace MinBok.Migrations
                     b.HasIndex("TenantId", "Username")
                         .IsUnique();
 
-                    b.ToTable("tenant_user", (string)null);
+                    b.ToTable("tenant_user");
                 });
 
             modelBuilder.Entity("MinBok.Models.User", b =>
@@ -3230,7 +3091,7 @@ namespace MinBok.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("sys_user", (string)null);
+                    b.ToTable("sys_user");
 
                     b.HasData(
                         new
@@ -3241,7 +3102,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$ueyds9K.y4PR3dF04KDWh.xconAdlKmGfjubfPXYjjxqU.PXKlKiG",
+                            Password = "$2a$11$Eu95LsneXZ1nsPV5VWqTxOjFLZRX4Dfxt8cKFRZbSSDtqEh00WsRW",
                             Status = (byte)1,
                             Username = "admin"
                         });
@@ -3284,7 +3145,7 @@ namespace MinBok.Migrations
 
                     b.HasIndex("TenantId", "CustomerId", "Status");
 
-                    b.ToTable("biz_user_coupon", (string)null);
+                    b.ToTable("biz_user_coupon");
                 });
 
             modelBuilder.Entity("MinBok.Models.UserRole", b =>
@@ -3308,7 +3169,7 @@ namespace MinBok.Migrations
                     b.HasIndex("UserId", "RoleId")
                         .IsUnique();
 
-                    b.ToTable("sys_user_role", (string)null);
+                    b.ToTable("sys_user_role");
 
                     b.HasData(
                         new

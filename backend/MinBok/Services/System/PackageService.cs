@@ -21,26 +21,49 @@ public class PackageService
         return ApiResponse.Success(packages);
     }
 
-    public async Task<ApiResponse> Update(long id, Dictionary<string, JsonElement> updates)
+    public async Task<ApiResponse> Update(long id, PackageUpdateDto update)
     {
         var pkg = await _db.Packages.FindAsync(id);
         if (pkg == null)
             return ApiResponse.Error("套餐不存在", 404);
 
-        if (updates.TryGetValue("price", out var price) && price.ValueKind == JsonValueKind.Number)
-            pkg.Price = price.GetDecimal();
-        if (updates.TryGetValue("maxStaff", out var staff) && staff.ValueKind == JsonValueKind.Number)
-            pkg.MaxStaff = staff.GetInt32();
-        if (updates.TryGetValue("maxStores", out var stores) && stores.ValueKind == JsonValueKind.Number)
-            pkg.MaxStores = stores.GetInt32();
-        if (updates.TryGetValue("maxServices", out var services) && services.ValueKind == JsonValueKind.Number)
-            pkg.MaxServices = services.GetInt32();
-        if (updates.TryGetValue("features", out var features) && features.ValueKind == JsonValueKind.String)
-            pkg.Features = features.GetString();
-        if (updates.TryGetValue("description", out var desc) && desc.ValueKind == JsonValueKind.String)
-            pkg.Description = desc.GetString();
+        pkg.Price = update.Price;
+        pkg.MaxStaff = update.MaxStaff;
+        pkg.MaxStores = update.MaxStores;
+        pkg.MaxServices = update.MaxServices;
+        pkg.MaxAdminUsers = update.MaxAdminUsers;
+        pkg.MaxDailyReservations = update.MaxDailyReservations;
+        pkg.DataRetentionDays = update.DataRetentionDays;
+        pkg.Features = update.Features;
+        pkg.Description = update.Description;
 
         pkg.UpdateTime = ChinaTime.Now;
+
+        // Sync biz_package_feature: delete old, insert new
+        var oldFeatures = await _db.PackageFeatures.Where(pf => pf.PackageId == id).ToListAsync();
+        _db.PackageFeatures.RemoveRange(oldFeatures);
+
+        if (!string.IsNullOrEmpty(update.Features))
+        {
+            // Parse comma-separated feature codes (e.g. "feature:booking,feature:staff")
+            var codes = update.Features
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct()
+                .ToList();
+
+            if (codes.Count > 0)
+            {
+                var newFeatures = codes.Select(c => new PackageFeature
+                {
+                    PackageId = id,
+                    FeatureCode = c,
+                    CreateTime = ChinaTime.Now
+                }).ToList();
+
+                _db.PackageFeatures.AddRange(newFeatures);
+            }
+        }
+
         await _db.SaveChangesAsync();
         return ApiResponse.Success(null, "保存成功");
     }

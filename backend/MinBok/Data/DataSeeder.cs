@@ -40,6 +40,7 @@ public class DataSeeder
         await EnsureTenantPermissionCatalogAsync();
         await EnsureDefaultTenantRolesAsync();
         await EnsureDefaultMemberLevelsAsync();
+        await EnsureFeatureTogglesAsync();
     }
 
     private async Task SeedPermissionsAsync()
@@ -108,12 +109,13 @@ public class DataSeeder
     }
 
     /// <summary>
-    /// Seed tenant permission catalog (47 entries) and package-permission bindings
+    /// Seed tenant permission catalog, package-permission bindings, and package features
     /// </summary>
     private async Task EnsureTenantPermissionCatalogAsync()
     {
         await EnsureTenantPermissionsAsync();
         await EnsurePackagePermissionsAsync();
+        await EnsurePackageFeaturesAsync();
     }
 
     private async Task EnsureTenantPermissionsAsync()
@@ -141,6 +143,22 @@ public class DataSeeder
         if (toAdd.Count > 0)
         {
             _db.PackagePermissions.AddRange(toAdd);
+            await _db.SaveChangesAsync();
+        }
+    }
+
+    private async Task EnsurePackageFeaturesAsync()
+    {
+        var seedBindings = BuildPackageFeatureBindings();
+        var existing = await _db.PackageFeatures.ToListAsync();
+
+        var toAdd = seedBindings
+            .Where(b => !existing.Any(e => e.PackageId == b.PackageId && e.FeatureCode == b.FeatureCode))
+            .ToList();
+
+        if (toAdd.Count > 0)
+        {
+            _db.PackageFeatures.AddRange(toAdd);
             await _db.SaveChangesAsync();
         }
     }
@@ -219,6 +237,36 @@ public class DataSeeder
         }
     }
 
+    /// <summary>
+    /// Seed 12 feature toggle definitions into biz_feature_toggle table.
+    /// </summary>
+    private async Task EnsureFeatureTogglesAsync()
+    {
+        var seedFeatures = new List<FeatureToggle>
+        {
+            new() { Code = "feature:booking", Name = "预约功能", Sort = 0, Status = 1, Description = "在线预约、预约管理", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:scheduling", Name = "排班功能", Sort = 1, Status = 1, Description = "员工排班管理", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:staff", Name = "员工管理", Sort = 2, Status = 1, Description = "员工信息管理", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:client_miniapp", Name = "客户小程序", Sort = 3, Status = 1, Description = "客户自助预约小程序", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:store", Name = "门店管理", Sort = 4, Status = 1, Description = "多门店信息管理", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:member", Name = "会员功能", Sort = 5, Status = 1, Description = "会员等级、积分管理", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:card", Name = "会员卡功能", Sort = 6, Status = 1, Description = "会员卡、次卡、储值卡", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:report_basic", Name = "基础报表", Sort = 7, Status = 1, Description = "基础数据报表", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:report_advanced", Name = "高级报表", Sort = 8, Status = 1, Description = "高级数据分析报表", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:marketing", Name = "营销功能", Sort = 9, Status = 1, Description = "营销活动、优惠券", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:multi-store", Name = "多门店功能", Sort = 10, Status = 1, Description = "多门店统一管理", CreateTime = DateTime.UtcNow },
+            new() { Code = "feature:api", Name = "API接口", Sort = 11, Status = 1, Description = "开放API接口", CreateTime = DateTime.UtcNow },
+        };
+
+        var existingCodes = await _db.FeatureToggles.Select(f => f.Code).ToListAsync();
+        var toAdd = seedFeatures.Where(f => !existingCodes.Contains(f.Code)).ToList();
+        if (toAdd.Count > 0)
+        {
+            _db.FeatureToggles.AddRange(toAdd);
+            await _db.SaveChangesAsync();
+        }
+    }
+
     private static List<TenantPermission> BuildTenantPermissionCatalog()
     {
         var list = new List<TenantPermission>();
@@ -250,42 +298,6 @@ public class DataSeeder
                     CreateTime = Now
                 });
             }
-        }
-
-        // Feature toggles root
-        var featureRootId = id;
-        list.Add(new TenantPermission
-        {
-            Id = id++, ParentId = 0, Code = "feature", Name = "功能开关",
-            Type = 0, Module = "feature", Action = null,
-            Path = null, Icon = "Switch", Sort = 0, Visible = 1, Status = 1,
-            CreateTime = Now
-        });
-        var features = new[]
-        {
-            ("feature:booking", "预约功能", 0),
-            ("feature:scheduling", "排班功能", 1),
-            ("feature:staff", "员工管理", 2),
-            ("feature:client_miniapp", "客户小程序", 3),
-            ("feature:store", "门店管理", 4),
-            ("feature:member", "会员功能", 5),
-            ("feature:card", "会员卡功能", 6),
-            ("feature:report_basic", "基础报表", 7),
-            ("feature:report_advanced", "高级报表", 8),
-            ("feature:marketing", "营销功能", 9),
-            ("feature:api", "API接口", 10),
-            ("feature:multi-store", "多门店功能", 11),
-        };
-        foreach (var (code, name, sort) in features)
-        {
-            var parts = code.Split(':');
-            list.Add(new TenantPermission
-            {
-                Id = id++, ParentId = featureRootId, Code = code, Name = name,
-                Type = 2, Module = parts[0], Action = parts[1],
-                Path = null, Icon = null, Sort = sort, Visible = 1, Status = 1,
-                CreateTime = Now
-            });
         }
 
         // Module permissions
@@ -344,7 +356,6 @@ public class DataSeeder
 
         // Free (PackageId=1): basic view + create/edit on category/service
         AddMany(1, new[] {
-            "feature:booking",
             "category:view", "category:create", "category:edit",
             "service:view", "service:create", "service:edit",
             "staff:view",
@@ -355,7 +366,6 @@ public class DataSeeder
 
         // Basic (PackageId=2): + delete, staff CRUD, schedule CRUD
         AddMany(2, new[] {
-            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
             "category:view", "category:create", "category:edit", "category:delete",
             "service:view", "service:create", "service:edit", "service:delete",
             "staff:view", "staff:create", "staff:edit",
@@ -367,8 +377,6 @@ public class DataSeeder
 
         // Standard (PackageId=3): + staff delete, reservation/customer CRUD, report
         AddMany(3, new[] {
-            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
-            "feature:store", "feature:member", "feature:report_basic",
             "category:view", "category:create", "category:edit", "category:delete",
             "service:view", "service:create", "service:edit", "service:delete",
             "staff:view", "staff:create", "staff:edit", "staff:delete",
@@ -381,8 +389,6 @@ public class DataSeeder
 
         // Business (PackageId=4): + member/card, multi-store
         AddMany(4, new[] {
-            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
-            "feature:store", "feature:member", "feature:report_basic", "feature:marketing",
             "category:view", "category:create", "category:edit", "category:delete",
             "service:view", "service:create", "service:edit", "service:delete",
             "staff:view", "staff:create", "staff:edit", "staff:delete",
@@ -397,9 +403,6 @@ public class DataSeeder
 
         // Enterprise (PackageId=5): + marketing, multi-store feature
         AddMany(5, new[] {
-            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
-            "feature:store", "feature:member", "feature:report_basic", "feature:marketing",
-            "feature:report_advanced", "feature:api",
             "category:view", "category:create", "category:edit", "category:delete",
             "service:view", "service:create", "service:edit", "service:delete",
             "staff:view", "staff:create", "staff:edit", "staff:delete",
@@ -411,6 +414,50 @@ public class DataSeeder
             "card:view", "card:create", "card:edit", "card:delete",
             "marketing:view", "marketing:create", "marketing:edit", "marketing:delete",
             "report:view"
+        });
+
+        return bindings;
+    }
+
+    private static List<PackageFeature> BuildPackageFeatureBindings()
+    {
+        var bindings = new List<PackageFeature>();
+        DateTime now = DateTime.UtcNow;
+        long id = 1;
+
+        void Add(long packageId, string featureCode)
+        {
+            bindings.Add(new PackageFeature { Id = id++, PackageId = packageId, FeatureCode = featureCode, CreateTime = now });
+        }
+
+        void AddMany(long packageId, string[] codes)
+        {
+            foreach (var c in codes) Add(packageId, c);
+        }
+
+        // Free (PackageId=1): only booking
+        AddMany(1, new[] { "feature:booking" });
+
+        // Basic (PackageId=2): + scheduling, staff, client_miniapp
+        AddMany(2, new[] { "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp" });
+
+        // Standard (PackageId=3): + store, member, report_basic
+        AddMany(3, new[] {
+            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
+            "feature:store", "feature:member", "feature:report_basic"
+        });
+
+        // Business (PackageId=4): + marketing
+        AddMany(4, new[] {
+            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
+            "feature:store", "feature:member", "feature:report_basic", "feature:marketing"
+        });
+
+        // Enterprise (PackageId=5): all features
+        AddMany(5, new[] {
+            "feature:booking", "feature:scheduling", "feature:staff", "feature:client_miniapp",
+            "feature:store", "feature:member", "feature:report_basic", "feature:marketing",
+            "feature:report_advanced", "feature:api"
         });
 
         return bindings;

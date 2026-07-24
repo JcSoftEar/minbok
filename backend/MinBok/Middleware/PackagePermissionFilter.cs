@@ -42,17 +42,35 @@ public class PackagePermissionFilter : IAsyncAuthorizationFilter
         var tenant = await _db.Tenants.FindAsync(tenantId);
         if (tenant == null) return;
 
-        var hasPermission = await _db.PackagePermissions
-            .AnyAsync(pp => pp.PackageId == tenant.PackageId && pp.PermissionCode == attr.Code);
-
-        if (!hasPermission)
+        // Feature codes (feature:xxx) check against biz_package_feature
+        if (attr.Code.StartsWith("feature:"))
         {
-            context.Result = new JsonResult(new
+            var hasFeature = await _db.PackageFeatures
+                .AnyAsync(pf => pf.PackageId == tenant.PackageId && pf.FeatureCode == attr.Code);
+
+            if (!hasFeature)
             {
-                Code = 403,
-                Message = $"当前套餐未开通此功能（{attr.Code}）"
-            })
-            { StatusCode = 403 };
+                context.Result = new JsonResult(new
+                {
+                    Code = 403,
+                    Message = $"当前套餐未开通此功能（{attr.Code}）"
+                }) { StatusCode = 403 };
+            }
+        }
+        else
+        {
+            // Regular permission codes check against biz_package_permission
+            var hasPermission = await _db.PackagePermissions
+                .AnyAsync(pp => pp.PackageId == tenant.PackageId && pp.PermissionCode == attr.Code);
+
+            if (!hasPermission)
+            {
+                context.Result = new JsonResult(new
+                {
+                    Code = 403,
+                    Message = $"当前套餐未开通此权限（{attr.Code}）"
+                }) { StatusCode = 403 };
+            }
         }
     }
 }

@@ -157,6 +157,7 @@ builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<CouponService>();
 builder.Services.AddScoped<ActivityService>();
 builder.Services.AddScoped<TenantApprovalService>();
+builder.Services.AddScoped<FeatureToggleService>();
 builder.Services.AddScoped<QuotaHelper>();
 builder.Services.AddScoped<NotificationDispatcher>();
 builder.Services.AddScoped<SiteNotificationService>();

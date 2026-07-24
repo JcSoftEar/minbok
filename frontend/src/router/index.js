@@ -96,6 +96,12 @@ const routes = [
         meta: { title: '门店管理', icon: 'Shop', permission: 'system:store:query' }
       },
       {
+        path: 'system/features',
+        name: 'Features',
+        component: () => import('../views/system/feature/index.vue'),
+        meta: { title: '功能模块管理', icon: 'Setting', permission: 'system:feature:query' }
+      },
+      {
         path: 'system/packages',
         name: 'Packages',
         component: () => import('../views/system/package/index.vue'),

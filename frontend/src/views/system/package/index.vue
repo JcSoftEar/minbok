@@ -47,8 +47,12 @@
             <el-form-item label="最大服务数" prop="maxServices">
               <el-input-number v-model="form.maxServices" :min="1" :max="99999" style="width: 100%" />
             </el-form-item>
-            <el-form-item label="功能特性" prop="features">
-              <el-input v-model="form.features" type="textarea" :rows="3" placeholder="用逗号分隔功能特性" />
+            <el-form-item label="功能模块" prop="features">
+              <el-checkbox-group v-model="selectedFeatures">
+                <el-checkbox v-for="f in featureOptions" :key="f.code" :label="f.code" :value="f.code">
+                  {{ f.name }}
+                </el-checkbox>
+              </el-checkbox-group>
             </el-form-item>
             <el-form-item label="描述" prop="description">
               <el-input v-model="form.description" type="textarea" :rows="2" />
@@ -95,6 +99,7 @@
 import { ref, onMounted, nextTick } from 'vue'
 import { getPackageList, updatePackage } from '@/api/packages'
 import { getPackagePermissions, updatePackagePermissions } from '@/api/package-permission'
+import { getFeatureList } from '@/api/features'
 import { ElMessage } from 'element-plus'
 
 const loading = ref(false)
@@ -121,9 +126,12 @@ const form = ref({
 })
 
 const formRules = {
-  price: [{ required: true, message: '请输入价格', trigger: 'blur' }],
-  maxStaff: [{ required: true, message: '请输入最大员工数', trigger: 'blur' }]
+  price: [{ required: true, type: 'number', message: '请输入价格', trigger: 'blur' }],
+  maxStaff: [{ required: true, type: 'number', message: '请输入最大员工数', trigger: 'blur' }]
 }
+
+const featureOptions = ref([])
+const selectedFeatures = ref([])
 
 async function fetchData() {
   loading.value = true
@@ -139,7 +147,15 @@ async function fetchData() {
 
 async function openEdit(row) {
   editId.value = row.id
-  form.value = { ...row, features: row.features || '' }
+  form.value = {
+    ...row,
+    features: row.features || '',
+    price: row.price ?? 0,
+    maxStaff: row.maxStaff ?? 1,
+    maxStores: row.maxStores ?? 1,
+    maxServices: row.maxServices ?? 1
+  }
+  selectedFeatures.value = row.features ? row.features.split(',').map(s => s.trim()).filter(Boolean) : []
   activeTab.value = 'basic'
   permissionTree.value = []
   dialogVisible.value = true
@@ -186,13 +202,18 @@ function handleExpandAll(val) {
 
 async function handleSubmit() {
   if (activeTab.value === 'basic') {
-    const valid = await formRef.value.validate().catch(() => false)
-    if (!valid) return
+    if (!formRef.value) {
+      await nextTick()
+    }
+    if (formRef.value) {
+      const valid = await formRef.value.validate().catch(() => false)
+      if (!valid) return
+    }
   }
 
   submitLoading.value = true
   try {
-    await updatePackage(editId.value, { ...form.value, id: editId.value })
+    await updatePackage(editId.value, { ...form.value, id: editId.value, features: selectedFeatures.value.join(',') })
 
     const checkedNodes = permTreeRef.value?.getCheckedNodes() || []
     const halfChecked = permTreeRef.value?.getHalfCheckedNodes() || []
@@ -210,7 +231,19 @@ async function handleSubmit() {
   }
 }
 
-onMounted(fetchData)
+async function loadFeatureOptions() {
+  try {
+    const res = await getFeatureList()
+    featureOptions.value = res.data || []
+  } catch {
+    featureOptions.value = []
+  }
+}
+
+onMounted(() => {
+  fetchData()
+  loadFeatureOptions()
+})
 </script>
 
 <style scoped>
