@@ -39,10 +39,12 @@ namespace MinBok.Migrations
                 columns: new[] { "DataRetentionDays", "Description", "Features", "MaxAdminUsers", "MaxDailyReservations", "MaxServices", "MaxStaff", "MaxStores", "Name", "Price" },
                 values: new object[] { 730, "适合大型连锁", "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment", 10, 2000, 200, 50, 10, "商务版", 399m });
 
-            migrationBuilder.InsertData(
+            migrationBuilder.UpdateData(
                 table: "sys_package",
-                columns: new[] { "Id", "CreateTime", "DataRetentionDays", "Description", "Features", "Level", "MaxAdminUsers", "MaxDailyReservations", "MaxServices", "MaxStaff", "MaxStores", "Name", "Price", "UpdateTime" },
-                values: new object[] { 5L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), -1, "全功能开放", "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment,feature:user_role,feature:card,feature:marketing,feature:report_advanced,feature:api", 4, -1, -1, -1, -1, -1, "旗舰版", 599m, null });
+                keyColumn: "Id",
+                keyValue: 5L,
+                columns: new[] { "DataRetentionDays", "Description", "Features", "Level", "MaxAdminUsers", "MaxDailyReservations", "MaxServices", "MaxStaff", "MaxStores", "Name", "Price" },
+                values: new object[] { -1, "全功能开放", "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment,feature:user_role,feature:card,feature:marketing,feature:report_advanced,feature:api", 4, -1, -1, -1, -1, -1, "旗舰版", 599m });
 
             migrationBuilder.UpdateData(
                 table: "sys_user",
