@@ -2870,6 +2870,10 @@ namespace MinBok.Migrations
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("FeatureCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
                     b.Property<string>("Icon")
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
@@ -3102,7 +3106,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$Eu95LsneXZ1nsPV5VWqTxOjFLZRX4Dfxt8cKFRZbSSDtqEh00WsRW",
+                            Password = "$2a$11$TEvGrBTb/F/Tr8GdAuSmNu9hyyGlg5R8LwVZq6rVwh/YihexToUnC",
                             Status = (byte)1,
                             Username = "admin"
                         });

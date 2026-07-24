@@ -824,6 +824,7 @@ public class TenantPermissionTreeItem
     public string Code { get; set; } = string.Empty;
     public byte Type { get; set; }
     public string Module { get; set; } = string.Empty;
+    public string? FeatureCode { get; set; }
     public string? Action { get; set; }
     public string? Path { get; set; }
     public string? Icon { get; set; }

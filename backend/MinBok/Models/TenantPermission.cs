@@ -23,6 +23,12 @@ public class TenantPermission : ISnowflakeEntity
     [Required, MaxLength(50)]
     public string Module { get; set; } = string.Empty;
 
+    /// <summary>
+    /// 关联的功能模块编码（如 feature:booking），为空则不限制
+    /// </summary>
+    [MaxLength(50)]
+    public string? FeatureCode { get; set; }
+
     [MaxLength(50)]
     public string? Action { get; set; }
 

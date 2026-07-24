@@ -48,6 +48,11 @@
           </template>
         </el-table-column>
         <el-table-column prop="module" label="模块" width="120" />
+        <el-table-column label="关联功能" width="150">
+          <template #default="{ row }">
+            {{ row.featureCode ? (featureMap[row.featureCode] || row.featureCode) : '—' }}
+          </template>
+        </el-table-column>
         <el-table-column prop="action" label="操作" width="100" />
         <el-table-column prop="sort" label="排序" width="70" />
         <el-table-column label="状态" width="80">
@@ -181,6 +186,7 @@ import {
   deleteTenantPermission,
   syncTenantPermissions
 } from '@/api/tenant-permission'
+import { getFeatureList } from '@/api/features'
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -204,7 +210,8 @@ const btnFormRef = ref()
 const btnForm = reactive({
   name: '',
   code: '',
-  sort: 0
+  sort: 0,
+  featureCode: ''
 })
 const btnFormRules = {
   name: [{ required: true, message: '请输入按钮名称', trigger: 'blur' }],
@@ -226,7 +233,8 @@ const form = reactive({
   icon: '',
   sort: 0,
   visible: 1,
-  status: 1
+  status: 1,
+  featureCode: ''
 })
 
 const formRules = {
@@ -251,6 +259,13 @@ const moduleOptions = computed(() => {
   return Array.from(set).sort()
 })
 
+const featureList = ref([])
+const featureMap = computed(() => {
+  const map = {}
+  featureList.value.forEach(f => { map[f.code] = f.name })
+  return map
+})
+
 const permissionOptions = computed(() => {
   const menus = filterMenuTree(permissionOptionsRaw.value || [])
   return [{ id: '0', name: '顶级权限' }, ...menus]
@@ -258,7 +273,15 @@ const permissionOptions = computed(() => {
 
 onMounted(async () => {
   await fetchData()
+  await fetchFeatureList()
 })
+
+async function fetchFeatureList() {
+  try {
+    const res = await getFeatureList()
+    featureList.value = res.data || []
+  } catch {}
+}
 
 function filterMenuTree(nodes) {
   return (nodes || [])
@@ -312,6 +335,7 @@ function openCreate(parentId) {
   form.sort = 0
   form.visible = 1
   form.status = 1
+  form.featureCode = ''
   buttonList.value = []
   dialogVisible.value = true
 }
@@ -330,6 +354,7 @@ function openEdit(row) {
   form.sort = row.sort
   form.visible = row.visible
   form.status = row.status
+  form.featureCode = row.featureCode || ''
 
   // Load button children for this menu
   const fullNode = findPermissionInTree(permissionOptionsRaw.value, row.id)
@@ -354,7 +379,8 @@ async function handleSubmit() {
       icon: form.icon || null,
       sort: form.sort,
       visible: form.visible,
-      status: form.status
+      status: form.status,
+      featureCode: form.featureCode || null
     }
     if (isEdit.value) {
       await updateTenantPermission(editId.value, { id: editId.value, ...data })
@@ -387,6 +413,7 @@ function openButtonCreate() {
   btnForm.name = ''
   btnForm.code = ''
   btnForm.sort = 0
+  btnForm.featureCode = form.featureCode || ''
   btnDialogVisible.value = true
 }
 
@@ -396,6 +423,7 @@ function openButtonEdit(row) {
   btnForm.name = row.name
   btnForm.code = row.code
   btnForm.sort = row.sort
+  btnForm.featureCode = row.featureCode || form.featureCode || ''
   btnDialogVisible.value = true
 }
 
@@ -412,7 +440,8 @@ async function handleButtonSubmit() {
         code: btnForm.code,
         sort: btnForm.sort,
         type: 1,
-        parentId: editId.value
+        parentId: editId.value,
+        featureCode: btnForm.featureCode || null
       })
       ElMessage.success('按钮更新成功')
     } else {
@@ -422,7 +451,8 @@ async function handleButtonSubmit() {
         sort: btnForm.sort,
         type: 1,
         parentId: editId.value,
-        visible: 0
+        visible: 0,
+        featureCode: btnForm.featureCode || null
       })
       ElMessage.success('按钮创建成功')
     }

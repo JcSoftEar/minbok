@@ -275,13 +275,13 @@ public class DataSeeder
         var list = new List<TenantPermission>();
         long id = 1;
 
-        void AddModule(string code, string name, string path, string icon, int sort, string[] actions)
+        void AddModule(string code, string name, string path, string icon, int sort, string[] actions, string? featureCode = null)
         {
             var parentId = id;
             list.Add(new TenantPermission
             {
                 Id = id++, ParentId = 0, Code = code, Name = name,
-                Type = 0, Module = code, Action = null,
+                Type = 0, Module = code, FeatureCode = featureCode, Action = null,
                 Path = path, Icon = icon, Sort = sort, Visible = 1, Status = 1,
                 CreateTime = Now
             });
@@ -296,31 +296,31 @@ public class DataSeeder
                 {
                     Id = id++, ParentId = parentId, Code = $"{code}:{act}",
                     Name = actionNames.GetValueOrDefault(act, act),
-                    Type = 1, Module = code, Action = act,
+                    Type = 1, Module = code, FeatureCode = featureCode, Action = act,
                     Path = null, Icon = null, Sort = i, Visible = 0, Status = 1,
                     CreateTime = Now
                 });
             }
         }
 
-        // Module permissions
-        AddModule("category", "分类管理", "/tenant/services/categories", "Menu", 1, new[] { "view", "create", "edit", "delete" });
-        AddModule("service", "服务项目", "/tenant/services/items", "ShoppingCart", 2, new[] { "view", "create", "edit", "delete" });
-        AddModule("staff", "员工管理", "/tenant/services/staff", "User", 3, new[] { "view", "create", "edit", "delete" });
-        AddModule("schedule", "排班管理", "/tenant/services/schedule", "Calendar", 4, new[] { "view", "create", "edit", "delete" });
-        AddModule("store", "门店管理", "/tenant/stores", "Shop", 5, new[] { "view", "create", "edit", "delete" });
-        AddModule("reservation", "预约管理", "/tenant/reservations", "Calendar", 6, new[] { "view", "create", "edit", "delete" });
-        AddModule("customer", "客户管理", "/tenant/customers", "User", 7, new[] { "view", "create", "edit", "delete" });
-        AddModule("member", "会员管理", "/tenant/members", "Avatar", 8, new[] { "view", "create", "edit", "delete" });
-        AddModule("card", "会员卡", "/tenant/cards", "CreditCard", 9, new[] { "view", "create", "edit", "delete" });
-        AddModule("marketing", "营销活动", "/tenant/marketing", "Promotion", 10, new[] { "view", "create", "edit", "delete" });
+        // Module permissions — featureCode 关联功能模块
+        AddModule("category", "分类管理", "/tenant/services/categories", "Menu", 1, new[] { "view", "create", "edit", "delete" }, "feature:booking");
+        AddModule("service", "服务项目", "/tenant/services/items", "ShoppingCart", 2, new[] { "view", "create", "edit", "delete" }, "feature:staff");
+        AddModule("staff", "员工管理", "/tenant/services/staff", "User", 3, new[] { "view", "create", "edit", "delete" }, "feature:staff");
+        AddModule("schedule", "排班管理", "/tenant/services/schedule", "Calendar", 4, new[] { "view", "create", "edit", "delete" }, "feature:scheduling");
+        AddModule("store", "门店管理", "/tenant/stores", "Shop", 5, new[] { "view", "create", "edit", "delete" }, "feature:store");
+        AddModule("reservation", "预约管理", "/tenant/reservations", "Calendar", 6, new[] { "view", "create", "edit", "delete" }, "feature:booking");
+        AddModule("customer", "客户管理", "/tenant/customers", "User", 7, new[] { "view", "create", "edit", "delete" }, "feature:member");
+        AddModule("member", "会员管理", "/tenant/members", "Avatar", 8, new[] { "view", "create", "edit", "delete" }, "feature:member");
+        AddModule("card", "会员卡", "/tenant/cards", "CreditCard", 9, new[] { "view", "create", "edit", "delete" }, "feature:card");
+        AddModule("marketing", "营销活动", "/tenant/marketing", "Promotion", 10, new[] { "view", "create", "edit", "delete" }, "feature:marketing");
 
         // report module (view only)
         var reportParentId = id;
         list.Add(new TenantPermission
         {
             Id = id++, ParentId = 0, Code = "report", Name = "报表",
-            Type = 0, Module = "report", Action = null,
+            Type = 0, Module = "report", FeatureCode = "feature:report_basic", Action = null,
             Path = "/tenant/reports", Icon = "DataAnalysis", Sort = 11, Visible = 1, Status = 1,
             CreateTime = Now
         });
@@ -328,15 +328,15 @@ public class DataSeeder
         {
             Id = id++, ParentId = reportParentId, Code = "report:view",
             Name = "查看报表",
-            Type = 1, Module = "report", Action = "view",
+            Type = 1, Module = "report", FeatureCode = "feature:report_basic", Action = "view",
             Path = null, Icon = null, Sort = 0, Visible = 0, Status = 1,
             CreateTime = Now
         });
 
-        // System permissions for tenant (user/role/settings)
-        AddModule("user", "用户管理", "/tenant/users", "User", 12, new[] { "view", "create", "edit", "delete" });
-        AddModule("role", "角色管理", "/tenant/roles", "Avatar", 13, new[] { "view", "create", "edit", "delete" });
-        AddModule("settings", "设置", "/tenant/settings", "Tools", 14, new[] { "view", "edit" });
+        // System permissions for tenant (user/role/settings) — 不限制功能模块
+        AddModule("user", "用户管理", "/tenant/users", "User", 12, new[] { "view", "create", "edit", "delete" }, null);
+        AddModule("role", "角色管理", "/tenant/roles", "Avatar", 13, new[] { "view", "create", "edit", "delete" }, null);
+        AddModule("settings", "设置", "/tenant/settings", "Tools", 14, new[] { "view", "edit" }, null);
 
         return list;
     }
