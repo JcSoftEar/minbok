@@ -18,6 +18,128 @@ namespace MinBok.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
+                name: "biz_activity_service_item",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    ActivityId = table.Column<long>(type: "bigint", nullable: false),
+                    ServiceItemId = table.Column<long>(type: "bigint", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_biz_activity_service_item", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "biz_coupon",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    Name = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    CouponType = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Amount = table.Column<decimal>(type: "decimal(65,30)", nullable: false),
+                    Threshold = table.Column<decimal>(type: "decimal(65,30)", nullable: false),
+                    ExpiryType = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    StartDate = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    EndDate = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    ValidDays = table.Column<int>(type: "int", nullable: true),
+                    LimitPerUser = table.Column<int>(type: "int", nullable: false),
+                    TotalCount = table.Column<int>(type: "int", nullable: false),
+                    ReceivedCount = table.Column<int>(type: "int", nullable: false),
+                    UsedCount = table.Column<int>(type: "int", nullable: false),
+                    Scope = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Description = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    UpdateTime = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_biz_coupon", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "biz_feature_toggle",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    Code = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Name = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Description = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Icon = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Sort = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    UpdateTime = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_biz_feature_toggle", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "biz_marketing_activity",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    Name = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    ActivityType = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    StartDate = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    EndDate = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    Description = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Rules = table.Column<string>(type: "varchar(2000)", maxLength: 2000, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    ParticipantCount = table.Column<int>(type: "int", nullable: false),
+                    Revenue = table.Column<decimal>(type: "decimal(65,30)", nullable: false),
+                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    UpdateTime = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_biz_marketing_activity", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "biz_package_feature",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    PackageId = table.Column<long>(type: "bigint", nullable: false),
+                    FeatureCode = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_biz_package_feature", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
                 name: "biz_package_permission",
                 columns: table => new
                 {
@@ -31,6 +153,81 @@ namespace MinBok.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_biz_package_permission", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "biz_schedule_shift",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    Name = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    ShiftType = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    StartTime = table.Column<string>(type: "varchar(5)", maxLength: 5, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    EndTime = table.Column<string>(type: "varchar(5)", maxLength: 5, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Color = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Sort = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    UpdateTime = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_biz_schedule_shift", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "biz_staff_shift",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    StaffId = table.Column<long>(type: "bigint", nullable: false),
+                    ShiftId = table.Column<long>(type: "bigint", nullable: false),
+                    WorkDate = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    Remark = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    UpdateTime = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_biz_staff_shift", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "biz_swap_request",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    ApplicantId = table.Column<long>(type: "bigint", nullable: false),
+                    ApplicantShiftId = table.Column<long>(type: "bigint", nullable: false),
+                    ApplicantDate = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    TargetId = table.Column<long>(type: "bigint", nullable: true),
+                    TargetShiftId = table.Column<long>(type: "bigint", nullable: true),
+                    TargetDate = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    Reason = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    UpdateTime = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_biz_swap_request", x => x.Id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -56,7 +253,9 @@ namespace MinBok.Migrations
                     StaffLimit = table.Column<int>(type: "int", nullable: false),
                     StoreLimit = table.Column<int>(type: "int", nullable: false),
                     SmsBalance = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    Status = table.Column<sbyte>(type: "tinyint", nullable: false),
+                    ApproverId = table.Column<long>(type: "bigint", nullable: true),
+                    ApprovalTime = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     UpdateTime = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     TenantId = table.Column<long>(type: "bigint", nullable: false)
@@ -64,6 +263,25 @@ namespace MinBok.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_biz_tenant", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "biz_tenant_approval",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    Action = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    OperatorId = table.Column<long>(type: "bigint", nullable: false),
+                    Reason = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_biz_tenant_approval", x => x.Id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -81,6 +299,8 @@ namespace MinBok.Migrations
                     Type = table.Column<byte>(type: "tinyint unsigned", nullable: false),
                     Module = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
+                    FeatureCode = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
                     Action = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Path = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
@@ -96,6 +316,49 @@ namespace MinBok.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_biz_tenant_permission", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "biz_user_coupon",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    CouponId = table.Column<long>(type: "bigint", nullable: false),
+                    CustomerId = table.Column<long>(type: "bigint", nullable: false),
+                    ClaimTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    UseTime = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    ReservationId = table.Column<long>(type: "bigint", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_biz_user_coupon", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "sys_admin_message",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    AdminId = table.Column<long>(type: "bigint", nullable: false),
+                    Title = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Content = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    IsRead = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    BizType = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    BizId = table.Column<long>(type: "bigint", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_sys_admin_message", x => x.Id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -195,6 +458,9 @@ namespace MinBok.Migrations
                     MaxStaff = table.Column<int>(type: "int", nullable: false),
                     MaxStores = table.Column<int>(type: "int", nullable: false),
                     MaxServices = table.Column<int>(type: "int", nullable: false),
+                    MaxAdminUsers = table.Column<int>(type: "int", nullable: false),
+                    MaxDailyReservations = table.Column<int>(type: "int", nullable: false),
+                    DataRetentionDays = table.Column<int>(type: "int", nullable: false),
                     Features = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Description = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
@@ -255,6 +521,32 @@ namespace MinBok.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_sys_role", x => x.Id);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
+                name: "sys_tenant_notification",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    ApprovalId = table.Column<long>(type: "bigint", nullable: false),
+                    Channel = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    TemplateId = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Content = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    RetryCount = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    ErrorMsg = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_sys_tenant_notification", x => x.Id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -478,37 +770,12 @@ namespace MinBok.Migrations
                     ConfirmTime = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     ArriveTime = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     CompleteTime = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    CancelTime = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                    CancelTime = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    ReminderSent = table.Column<bool>(type: "tinyint(1)", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_tenant_reservation", x => x.Id);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
-            migrationBuilder.CreateTable(
-                name: "tenant_reservation_item",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    TenantId = table.Column<long>(type: "bigint", nullable: false),
-                    ReservationId = table.Column<long>(type: "bigint", nullable: false),
-                    ServiceItemId = table.Column<long>(type: "bigint", nullable: false),
-                    StaffId = table.Column<long>(type: "bigint", nullable: true),
-                    StartTime = table.Column<string>(type: "varchar(5)", maxLength: 5, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    EndTime = table.Column<string>(type: "varchar(5)", maxLength: 5, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Price = table.Column<decimal>(type: "decimal(65,30)", nullable: false),
-                    Duration = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
-                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    UpdateTime = table.Column<DateTime>(type: "datetime(6)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_tenant_reservation_item", x => x.Id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -782,6 +1049,38 @@ namespace MinBok.Migrations
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
+            migrationBuilder.CreateTable(
+                name: "tenant_reservation_item",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
+                    TenantId = table.Column<long>(type: "bigint", nullable: false),
+                    ReservationId = table.Column<long>(type: "bigint", nullable: false),
+                    ServiceItemId = table.Column<long>(type: "bigint", nullable: false),
+                    StaffId = table.Column<long>(type: "bigint", nullable: true),
+                    StartTime = table.Column<string>(type: "varchar(5)", maxLength: 5, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    EndTime = table.Column<string>(type: "varchar(5)", maxLength: 5, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Price = table.Column<decimal>(type: "decimal(65,30)", nullable: false),
+                    Duration = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<byte>(type: "tinyint unsigned", nullable: false),
+                    CreateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    UpdateTime = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_tenant_reservation_item", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_tenant_reservation_item_tenant_reservation_ReservationId",
+                        column: x => x.ReservationId,
+                        principalTable: "tenant_reservation",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
             migrationBuilder.InsertData(
                 table: "sys_config",
                 columns: new[] { "Id", "ConfigKey", "ConfigValue", "CreateTime", "Description", "UpdateTime" },
@@ -790,19 +1089,25 @@ namespace MinBok.Migrations
                     { 1L, "site_title", "MinBok", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "网站标题", null },
                     { 2L, "site_keywords", "MinBok,RBAC后台管理", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "网站关键词", null },
                     { 3L, "site_icp", "", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "备案信息", null },
-                    { 4L, "site_copyright", "Copyright © 2026 MinBok. All rights reserved.", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "版权信息", null }
+                    { 4L, "site_copyright", "Copyright © 2026 MinBok. All rights reserved.", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "版权信息", null },
+                    { 5L, "dingtalk_webhook_url", "", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "钉钉Webhook地址", null },
+                    { 6L, "dingtalk_webhook_enabled", "false", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "是否启用钉钉通知", null },
+                    { 7L, "dingtalk_webhook_secret", "", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "钉钉签名密钥", null },
+                    { 8L, "approval_notify_admin", "true", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "新注册是否通知超管", null },
+                    { 9L, "notification_retry_times", "1", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "通知最大重试次数", null },
+                    { 10L, "notification_retry_interval", "30", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "重试间隔（秒）", null }
                 });
 
             migrationBuilder.InsertData(
                 table: "sys_package",
-                columns: new[] { "Id", "CreateTime", "Description", "Features", "Level", "MaxServices", "MaxStaff", "MaxStores", "Name", "Price", "UpdateTime" },
+                columns: new[] { "Id", "CreateTime", "DataRetentionDays", "Description", "Features", "Level", "MaxAdminUsers", "MaxDailyReservations", "MaxServices", "MaxStaff", "MaxStores", "Name", "Price", "UpdateTime" },
                 values: new object[,]
                 {
-                    { 1L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "适合个人试用", "基础预约服务,单门店管理", 0, 10, 5, 1, "免费版", 0m, null },
-                    { 2L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "适合小型店铺", "预约管理,员工管理,多门店支持(3个),基础数据统计", 1, 50, 20, 3, "基础版", 99m, null },
-                    { 3L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "适合中型连锁", "预约管理,员工管理,多门店支持(10个),营销活动,数据统计,会员管理", 2, 200, 50, 10, "标准版", 199m, null },
-                    { 4L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "适合大型连锁", "全功能开放,多门店支持(50个),批量操作,自定义品牌,API接口", 3, 1000, 200, 50, "商务版", 399m, null },
-                    { 5L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "适合集团客户", "全功能开放,门店不限,专属客服,定制开发,私有部署可选", 4, 99999, 99999, 999, "企业版", 599m, null }
+                    { 1L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 7, "适合个人试用", "feature:booking", 0, 0, 10, 10, 1, 1, "免费版", 0m, null },
+                    { 2L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 90, "适合小型店铺", "feature:booking,feature:staff", 1, 1, 100, 20, 3, 1, "基础版", 99m, null },
+                    { 3L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 365, "适合中型店铺", "feature:booking,feature:staff,feature:customer,feature:report_basic", 2, 3, 500, 50, 10, 3, "标准版", 199m, null },
+                    { 4L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 730, "适合大型连锁", "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment", 3, 10, 2000, 200, 50, 10, "商务版", 399m, null },
+                    { 5L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), -1, "全功能开放", "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment,feature:user_role,feature:card,feature:marketing,feature:report_advanced,feature:api", 4, -1, -1, -1, -1, -1, "旗舰版", 599m, null }
                 });
 
             migrationBuilder.InsertData(
@@ -873,7 +1178,7 @@ namespace MinBok.Migrations
             migrationBuilder.InsertData(
                 table: "sys_user",
                 columns: new[] { "Id", "CreateTime", "Email", "IsDeleted", "LockoutEndTime", "LoginFailCount", "Nickname", "Password", "Phone", "Status", "UpdateTime", "Username" },
-                values: new object[] { 1L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "admin@minbok.com", (byte)0, null, 0, "超级管理员", "$2a$11$IOHtQZRi0dgUtUZCMFlayuWqzEqL/jupv8hnC.UaAn75YHuMtT0HG", null, (byte)1, null, "admin" });
+                values: new object[] { 1L, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "admin@minbok.com", (byte)0, null, 0, "超级管理员", "$2a$11$Xjbz/RgDGoowWRK//7Q7.unJa9Q/7sq5JG603hOATSBZLRb6VIlpC", null, (byte)1, null, "admin" });
 
             migrationBuilder.InsertData(
                 table: "sys_role_permission",
@@ -932,7 +1237,13 @@ namespace MinBok.Migrations
                     { 50L, 50L, 1L },
                     { 51L, 51L, 1L },
                     { 52L, 52L, 1L },
-                    { 53L, 53L, 1L }
+                    { 53L, 53L, 1L },
+                    { 54L, 54L, 1L },
+                    { 55L, 55L, 1L },
+                    { 56L, 56L, 1L },
+                    { 57L, 57L, 1L },
+                    { 58L, 58L, 1L },
+                    { 59L, 59L, 1L }
                 });
 
             migrationBuilder.InsertData(
@@ -941,10 +1252,90 @@ namespace MinBok.Migrations
                 values: new object[] { 1L, 1L, 1L });
 
             migrationBuilder.CreateIndex(
+                name: "IX_biz_activity_service_item_ActivityId_ServiceItemId",
+                table: "biz_activity_service_item",
+                columns: new[] { "ActivityId", "ServiceItemId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_activity_service_item_TenantId_ActivityId",
+                table: "biz_activity_service_item",
+                columns: new[] { "TenantId", "ActivityId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_coupon_TenantId_CouponType",
+                table: "biz_coupon",
+                columns: new[] { "TenantId", "CouponType" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_coupon_TenantId_Status",
+                table: "biz_coupon",
+                columns: new[] { "TenantId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_feature_toggle_Code",
+                table: "biz_feature_toggle",
+                column: "Code",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_marketing_activity_TenantId_ActivityType",
+                table: "biz_marketing_activity",
+                columns: new[] { "TenantId", "ActivityType" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_marketing_activity_TenantId_Status",
+                table: "biz_marketing_activity",
+                columns: new[] { "TenantId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_package_feature_PackageId_FeatureCode",
+                table: "biz_package_feature",
+                columns: new[] { "PackageId", "FeatureCode" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_biz_package_permission_PackageId_PermissionCode",
                 table: "biz_package_permission",
                 columns: new[] { "PackageId", "PermissionCode" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_schedule_shift_TenantId_Name",
+                table: "biz_schedule_shift",
+                columns: new[] { "TenantId", "Name" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_schedule_shift_TenantId_ShiftType",
+                table: "biz_schedule_shift",
+                columns: new[] { "TenantId", "ShiftType" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_staff_shift_TenantId_StaffId_WorkDate",
+                table: "biz_staff_shift",
+                columns: new[] { "TenantId", "StaffId", "WorkDate" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_staff_shift_TenantId_WorkDate",
+                table: "biz_staff_shift",
+                columns: new[] { "TenantId", "WorkDate" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_swap_request_TenantId_Status",
+                table: "biz_swap_request",
+                columns: new[] { "TenantId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_tenant_approval_CreatedAt",
+                table: "biz_tenant_approval",
+                column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_tenant_approval_TenantId",
+                table: "biz_tenant_approval",
+                column: "TenantId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_biz_tenant_permission_Code",
@@ -956,6 +1347,31 @@ namespace MinBok.Migrations
                 name: "IX_biz_tenant_permission_ParentId",
                 table: "biz_tenant_permission",
                 column: "ParentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_user_coupon_TenantId_CouponId",
+                table: "biz_user_coupon",
+                columns: new[] { "TenantId", "CouponId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_user_coupon_TenantId_CustomerId_Status",
+                table: "biz_user_coupon",
+                columns: new[] { "TenantId", "CustomerId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_biz_user_coupon_TenantId_Status",
+                table: "biz_user_coupon",
+                columns: new[] { "TenantId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_sys_admin_message_AdminId_IsRead",
+                table: "sys_admin_message",
+                columns: new[] { "AdminId", "IsRead" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_sys_admin_message_CreatedAt",
+                table: "sys_admin_message",
+                column: "CreatedAt");
 
             migrationBuilder.CreateIndex(
                 name: "IX_sys_config_ConfigKey",
@@ -985,6 +1401,16 @@ namespace MinBok.Migrations
                 table: "sys_role_permission",
                 columns: new[] { "RoleId", "PermissionId" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_sys_tenant_notification_Status",
+                table: "sys_tenant_notification",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_sys_tenant_notification_TenantId",
+                table: "sys_tenant_notification",
+                column: "TenantId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_sys_user_Username",
@@ -1081,6 +1507,11 @@ namespace MinBok.Migrations
                 columns: new[] { "TenantId", "Status" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_tenant_reservation_item_ReservationId",
+                table: "tenant_reservation_item",
+                column: "ReservationId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_tenant_reservation_item_TenantId_StaffId_StartTime",
                 table: "tenant_reservation_item",
                 columns: new[] { "TenantId", "StaffId", "StartTime" });
@@ -1143,13 +1574,46 @@ namespace MinBok.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "biz_activity_service_item");
+
+            migrationBuilder.DropTable(
+                name: "biz_coupon");
+
+            migrationBuilder.DropTable(
+                name: "biz_feature_toggle");
+
+            migrationBuilder.DropTable(
+                name: "biz_marketing_activity");
+
+            migrationBuilder.DropTable(
+                name: "biz_package_feature");
+
+            migrationBuilder.DropTable(
                 name: "biz_package_permission");
+
+            migrationBuilder.DropTable(
+                name: "biz_schedule_shift");
+
+            migrationBuilder.DropTable(
+                name: "biz_staff_shift");
+
+            migrationBuilder.DropTable(
+                name: "biz_swap_request");
 
             migrationBuilder.DropTable(
                 name: "biz_tenant");
 
             migrationBuilder.DropTable(
+                name: "biz_tenant_approval");
+
+            migrationBuilder.DropTable(
                 name: "biz_tenant_permission");
+
+            migrationBuilder.DropTable(
+                name: "biz_user_coupon");
+
+            migrationBuilder.DropTable(
+                name: "sys_admin_message");
 
             migrationBuilder.DropTable(
                 name: "sys_config");
@@ -1165,6 +1629,9 @@ namespace MinBok.Migrations
 
             migrationBuilder.DropTable(
                 name: "sys_role_permission");
+
+            migrationBuilder.DropTable(
+                name: "sys_tenant_notification");
 
             migrationBuilder.DropTable(
                 name: "sys_user_role");
@@ -1186,9 +1653,6 @@ namespace MinBok.Migrations
 
             migrationBuilder.DropTable(
                 name: "tenant_perm");
-
-            migrationBuilder.DropTable(
-                name: "tenant_reservation");
 
             migrationBuilder.DropTable(
                 name: "tenant_reservation_item");
@@ -1228,6 +1692,9 @@ namespace MinBok.Migrations
 
             migrationBuilder.DropTable(
                 name: "sys_user");
+
+            migrationBuilder.DropTable(
+                name: "tenant_reservation");
         }
     }
 }

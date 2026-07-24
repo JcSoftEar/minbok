@@ -12,8 +12,8 @@ using MinBok.Data;
 namespace MinBok.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260721173921_AddScheduleManagement")]
-    partial class AddScheduleManagement
+    [Migration("20260724165344_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,33 @@ namespace MinBok.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
+
+            modelBuilder.Entity("MinBok.Models.ActivityServiceItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ActivityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ServiceItemId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId", "ServiceItemId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "ActivityId");
+
+                    b.ToTable("biz_activity_service_item");
+                });
 
             modelBuilder.Entity("MinBok.Models.AdminMessage", b =>
                 {
@@ -250,6 +277,83 @@ namespace MinBok.Migrations
                         });
                 });
 
+            modelBuilder.Entity("MinBok.Models.Coupon", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<string>("CouponType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<byte>("ExpiryType")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<int>("LimitPerUser")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("ReceivedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Scope")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("Threshold")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<int>("TotalCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("UsedCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ValidDays")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "CouponType");
+
+                    b.HasIndex("TenantId", "Status");
+
+                    b.ToTable("biz_coupon");
+                });
+
             modelBuilder.Entity("MinBok.Models.Customer", b =>
                 {
                     b.Property<long>("Id")
@@ -345,6 +449,111 @@ namespace MinBok.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("sys_exception_log");
+                });
+
+            modelBuilder.Entity("MinBok.Models.FeatureToggle", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("Sort")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("biz_feature_toggle");
+                });
+
+            modelBuilder.Entity("MinBok.Models.MarketingActivity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActivityType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("ParticipantCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Revenue")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<string>("Rules")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "ActivityType");
+
+                    b.HasIndex("TenantId", "Status");
+
+                    b.ToTable("biz_marketing_activity");
                 });
 
             modelBuilder.Entity("MinBok.Models.Member", b =>
@@ -599,6 +808,9 @@ namespace MinBok.Migrations
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int>("DataRetentionDays")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
@@ -608,6 +820,12 @@ namespace MinBok.Migrations
                         .HasColumnType("varchar(500)");
 
                     b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxAdminUsers")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxDailyReservations")
                         .HasColumnType("int");
 
                     b.Property<int>("MaxServices")
@@ -639,11 +857,14 @@ namespace MinBok.Migrations
                         {
                             Id = 1L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DataRetentionDays = 7,
                             Description = "适合个人试用",
-                            Features = "基础预约服务,单门店管理",
+                            Features = "feature:booking",
                             Level = 0,
+                            MaxAdminUsers = 0,
+                            MaxDailyReservations = 10,
                             MaxServices = 10,
-                            MaxStaff = 5,
+                            MaxStaff = 1,
                             MaxStores = 1,
                             Name = "免费版",
                             Price = 0m
@@ -652,12 +873,15 @@ namespace MinBok.Migrations
                         {
                             Id = 2L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DataRetentionDays = 90,
                             Description = "适合小型店铺",
-                            Features = "预约管理,员工管理,多门店支持(3个),基础数据统计",
+                            Features = "feature:booking,feature:staff",
                             Level = 1,
-                            MaxServices = 50,
-                            MaxStaff = 20,
-                            MaxStores = 3,
+                            MaxAdminUsers = 1,
+                            MaxDailyReservations = 100,
+                            MaxServices = 20,
+                            MaxStaff = 3,
+                            MaxStores = 1,
                             Name = "基础版",
                             Price = 99m
                         },
@@ -665,12 +889,15 @@ namespace MinBok.Migrations
                         {
                             Id = 3L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "适合中型连锁",
-                            Features = "预约管理,员工管理,多门店支持(10个),营销活动,数据统计,会员管理",
+                            DataRetentionDays = 365,
+                            Description = "适合中型店铺",
+                            Features = "feature:booking,feature:staff,feature:customer,feature:report_basic",
                             Level = 2,
-                            MaxServices = 200,
-                            MaxStaff = 50,
-                            MaxStores = 10,
+                            MaxAdminUsers = 3,
+                            MaxDailyReservations = 500,
+                            MaxServices = 50,
+                            MaxStaff = 10,
+                            MaxStores = 3,
                             Name = "标准版",
                             Price = 199m
                         },
@@ -678,12 +905,15 @@ namespace MinBok.Migrations
                         {
                             Id = 4L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DataRetentionDays = 730,
                             Description = "适合大型连锁",
-                            Features = "全功能开放,多门店支持(50个),批量操作,自定义品牌,API接口",
+                            Features = "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment",
                             Level = 3,
-                            MaxServices = 1000,
-                            MaxStaff = 200,
-                            MaxStores = 50,
+                            MaxAdminUsers = 10,
+                            MaxDailyReservations = 2000,
+                            MaxServices = 200,
+                            MaxStaff = 50,
+                            MaxStores = 10,
                             Name = "商务版",
                             Price = 399m
                         },
@@ -691,15 +921,45 @@ namespace MinBok.Migrations
                         {
                             Id = 5L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "适合集团客户",
-                            Features = "全功能开放,门店不限,专属客服,定制开发,私有部署可选",
+                            DataRetentionDays = -1,
+                            Description = "全功能开放",
+                            Features = "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment,feature:user_role,feature:card,feature:marketing,feature:report_advanced,feature:api",
                             Level = 4,
-                            MaxServices = 99999,
-                            MaxStaff = 99999,
-                            MaxStores = 999,
-                            Name = "企业版",
+                            MaxAdminUsers = -1,
+                            MaxDailyReservations = -1,
+                            MaxServices = -1,
+                            MaxStaff = -1,
+                            MaxStores = -1,
+                            Name = "旗舰版",
                             Price = 599m
                         });
+                });
+
+            modelBuilder.Entity("MinBok.Models.PackageFeature", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("FeatureCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long>("PackageId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PackageId", "FeatureCode")
+                        .IsUnique();
+
+                    b.ToTable("biz_package_feature");
                 });
 
             modelBuilder.Entity("MinBok.Models.PackagePermission", b =>
@@ -2613,6 +2873,10 @@ namespace MinBok.Migrations
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("FeatureCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
                     b.Property<string>("Icon")
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
@@ -2845,10 +3109,50 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$DSy1YZrTNCrP7VvHoqayJO.gIMPqVDm3I2yf5Pe3GoNiXZiF9wraq",
+                            Password = "$2a$11$Xjbz/RgDGoowWRK//7Q7.unJa9Q/7sq5JG603hOATSBZLRb6VIlpC",
                             Status = (byte)1,
                             Username = "admin"
                         });
+                });
+
+            modelBuilder.Entity("MinBok.Models.UserCoupon", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("ClaimTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<long>("CouponId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CustomerId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ReservationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UseTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "CouponId");
+
+                    b.HasIndex("TenantId", "Status");
+
+                    b.HasIndex("TenantId", "CustomerId", "Status");
+
+                    b.ToTable("biz_user_coupon");
                 });
 
             modelBuilder.Entity("MinBok.Models.UserRole", b =>
