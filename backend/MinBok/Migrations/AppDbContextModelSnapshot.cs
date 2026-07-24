@@ -856,7 +856,7 @@ namespace MinBok.Migrations
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DataRetentionDays = 7,
                             Description = "适合个人试用",
-                            Features = "基础预约服务",
+                            Features = "feature:booking",
                             Level = 0,
                             MaxAdminUsers = 0,
                             MaxDailyReservations = 10,
@@ -870,10 +870,26 @@ namespace MinBok.Migrations
                         {
                             Id = 2L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DataRetentionDays = 90,
+                            Description = "适合小型店铺",
+                            Features = "feature:booking,feature:staff",
+                            Level = 1,
+                            MaxAdminUsers = 1,
+                            MaxDailyReservations = 100,
+                            MaxServices = 20,
+                            MaxStaff = 3,
+                            MaxStores = 1,
+                            Name = "基础版",
+                            Price = 99m
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DataRetentionDays = 365,
                             Description = "适合中型店铺",
-                            Features = "预约管理,员工管理,排班管理,客户管理,客户小程序,用户角色",
-                            Level = 1,
+                            Features = "feature:booking,feature:staff,feature:customer,feature:report_basic",
+                            Level = 2,
                             MaxAdminUsers = 3,
                             MaxDailyReservations = 500,
                             MaxServices = 50,
@@ -884,12 +900,12 @@ namespace MinBok.Migrations
                         },
                         new
                         {
-                            Id = 3L,
+                            Id = 4L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DataRetentionDays = 730,
                             Description = "适合大型连锁",
-                            Features = "全功能,多门店,会员管理,基础报表",
-                            Level = 2,
+                            Features = "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment",
+                            Level = 3,
                             MaxAdminUsers = 10,
                             MaxDailyReservations = 2000,
                             MaxServices = 200,
@@ -900,18 +916,18 @@ namespace MinBok.Migrations
                         },
                         new
                         {
-                            Id = 4L,
+                            Id = 5L,
                             CreateTime = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             DataRetentionDays = -1,
-                            Description = "适合集团客户",
-                            Features = "全功能开放,不限门店,专属客服,定制开发,私有部署可选",
-                            Level = 3,
+                            Description = "全功能开放",
+                            Features = "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment,feature:user_role,feature:card,feature:marketing,feature:report_advanced,feature:api",
+                            Level = 4,
                             MaxAdminUsers = -1,
                             MaxDailyReservations = -1,
                             MaxServices = -1,
                             MaxStaff = -1,
                             MaxStores = -1,
-                            Name = "企业版",
+                            Name = "旗舰版",
                             Price = 599m
                         });
                 });
@@ -3090,7 +3106,7 @@ namespace MinBok.Migrations
                             IsDeleted = (byte)0,
                             LoginFailCount = 0,
                             Nickname = "超级管理员",
-                            Password = "$2a$11$Ud2Yn2yCE0OvRklzLW6T3up6YEmjJk3NfiPDijpoqBGDpGBlX79i.",
+                            Password = "$2a$11$xhdL2RgzpzPcvFw9mMazHu/Qpa2pJWFeXx4evXsuiG.Zg1F7pS1vK",
                             Status = (byte)1,
                             Username = "admin"
                         });
