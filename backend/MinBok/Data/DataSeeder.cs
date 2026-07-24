@@ -37,6 +37,7 @@ public class DataSeeder
 
     public async Task SeedAsync()
     {
+        await EnsureSystemSeedDataAsync();
         await SeedPermissionsAsync();
         await FixExistingPermissionsAsync();
         await EnsureRolePermissionsAsync();
@@ -459,5 +460,56 @@ public class DataSeeder
         });
 
         return bindings;
+    }
+    private async Task EnsureSystemSeedDataAsync()
+    {
+        // Role: 超级管理员
+        if (!await _db.Roles.AnyAsync())
+        {
+            _db.Roles.Add(new Role { Id = 1, Name = "超级管理员", Code = "super_admin", Description = "系统超级管理员", CreateTime = DateTime.UtcNow });
+            await _db.SaveChangesAsync();
+        }
+
+        // User: admin/admin123
+        if (!await _db.Users.AnyAsync())
+        {
+            var hash = BCrypt.Net.BCrypt.HashPassword("admin123");
+            _db.Users.Add(new User { Id = 1, Username = "admin", Password = hash, Nickname = "超级管理员", Email = "admin@minbok.com", Status = 1, CreateTime = DateTime.UtcNow });
+            await _db.SaveChangesAsync();
+        }
+
+        // UserRole: admin → super_admin
+        if (!await _db.UserRoles.AnyAsync())
+        {
+            _db.UserRoles.Add(new UserRole { Id = 1, UserId = 1, RoleId = 1 });
+            await _db.SaveChangesAsync();
+        }
+
+        // Config
+        if (!await _db.Configs.AnyAsync())
+        {
+            var now = DateTime.UtcNow;
+            _db.Configs.AddRange(
+                new Config { Id = 1, ConfigKey = "site_title", ConfigValue = "MinBok", Description = "网站标题", CreateTime = now },
+                new Config { Id = 2, ConfigKey = "site_keywords", ConfigValue = "MinBok", Description = "网站关键词", CreateTime = now },
+                new Config { Id = 3, ConfigKey = "site_icp", ConfigValue = "", Description = "备案信息", CreateTime = now },
+                new Config { Id = 4, ConfigKey = "site_copyright", ConfigValue = "Copyright © 2026 MinBok", Description = "版权信息", CreateTime = now }
+            );
+            await _db.SaveChangesAsync();
+        }
+
+        // Package: 5个套餐
+        if (!await _db.Packages.AnyAsync())
+        {
+            var now = DateTime.UtcNow;
+            _db.Packages.AddRange(
+                new Package { Id = 1, Level = PackageLevel.Free, Name = "免费版", Price = 0, MaxStaff = 1, MaxStores = 1, MaxServices = 10, Features = "feature:booking", Description = "适合个人试用", CreateTime = now },
+                new Package { Id = 2, Level = PackageLevel.Basic, Name = "基础版", Price = 99, MaxStaff = 3, MaxStores = 1, MaxServices = 20, Features = "feature:booking,feature:staff", Description = "适合小型店铺", CreateTime = now },
+                new Package { Id = 3, Level = PackageLevel.Standard, Name = "标准版", Price = 199, MaxStaff = 10, MaxStores = 3, MaxServices = 50, Features = "feature:booking,feature:staff,feature:customer,feature:report_basic", Description = "适合中型店铺", CreateTime = now },
+                new Package { Id = 4, Level = PackageLevel.Business, Name = "商务版", Price = 399, MaxStaff = 50, MaxStores = 10, MaxServices = 200, Features = "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment", Description = "适合大型连锁", CreateTime = now },
+                new Package { Id = 5, Level = PackageLevel.Flagship, Name = "旗舰版", Price = 599, MaxStaff = -1, MaxStores = -1, MaxServices = -1, Features = "feature:booking,feature:staff,feature:customer,feature:report_basic,feature:client_miniapp,feature:member,feature:multi-store,feature:online_payment,feature:user_role,feature:card,feature:marketing,feature:report_advanced,feature:api", Description = "全功能开放", CreateTime = now }
+            );
+            await _db.SaveChangesAsync();
+        }
     }
 }
