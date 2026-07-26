@@ -8,7 +8,6 @@ namespace MinBok.Controllers.System;
 
 [ApiController]
 [Route("api/v1/config")]
-[SystemAdminOnly]
 public class ConfigController : ControllerBase
 {
     private readonly ConfigService _configService;
@@ -26,6 +25,7 @@ public class ConfigController : ControllerBase
     }
 
     [HttpPut]
+    [SystemAdminOnly]
     [Authorize]
     [Permission("system:config:edit")]
     public async Task<ApiResponse> Update([FromBody] Dictionary<string, string> settings)
