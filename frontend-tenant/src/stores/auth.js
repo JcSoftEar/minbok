@@ -26,6 +26,8 @@ export const useAuthStore = defineStore('auth', {
     permissions: (state) => state.userInfo?.permissions || [],
     roles: (state) => state.userInfo?.roles || [],
     tenantName: (state) => state.userInfo?.tenantName || '',
+    packageId: (state) => state.userInfo?.packageId || 0,
+    packageName: (state) => state.userInfo?.packageName || '',
     realName: (state) => state.userInfo?.realName || state.userInfo?.nickname || ''
   },
 

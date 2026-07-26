@@ -358,6 +358,8 @@ public class TenantUserInfo
     public string TenantName { get; set; } = string.Empty;
     public long? RoleId { get; set; }
     public List<string> Permissions { get; set; } = new();
+    public long PackageId { get; set; }
+    public string PackageName { get; set; } = string.Empty;
 }
 
 public class UpdateTenantProfileRequest

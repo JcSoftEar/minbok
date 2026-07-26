@@ -72,6 +72,7 @@ public class TenantAuthService
 
         var token = GenerateToken(tenantUser, tenant);
         var permissions = await _roleService.GetUserPermissions(tenantUser.Id);
+        var package = await _db.Packages.FindAsync(tenant.PackageId);
 
         return ApiResponse.Success(new TenantLoginResponse
         {
@@ -86,7 +87,9 @@ public class TenantAuthService
                 Email = tenantUser.Email,
                 TenantName = tenant.TenantName,
                 RoleId = tenantUser.RoleId,
-                Permissions = permissions
+                Permissions = permissions,
+                PackageId = tenant.PackageId,
+                PackageName = package?.Name ?? string.Empty
             }
         }, "登录成功");
     }

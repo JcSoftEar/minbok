@@ -2,9 +2,9 @@
   <div class="app-layout">
     <div class="sidebar" :class="{ collapsed: appStore.sidebarCollapsed }">
       <div class="logo">
-        <img v-if="!appStore.sidebarCollapsed" src="@/assets/brand/favicon.png" class="logo-img" />
-        <span v-if="!appStore.sidebarCollapsed" class="logo-text">敏约</span>
-        <img v-else src="@/assets/brand/favicon.png" class="logo-img-small" />
+        <img v-if="!appStore.sidebarCollapsed" src="@/assets/logo.png" class="logo-img" />
+        
+        <img v-else src="@/assets/logo.png" class="logo-img-small" />
       </div>
       <Sidebar />
     </div>
@@ -81,8 +81,8 @@ onMounted(async () => {
 }
 
 .logo-img {
-  width: 28px;
-  height: 28px;
+  width: 160px;
+  height: 40px;
   object-fit: contain;
 }
 
