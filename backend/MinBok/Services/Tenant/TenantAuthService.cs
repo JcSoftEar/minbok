@@ -179,6 +179,7 @@ public class TenantAuthService
 
         var tenant = await _db.Tenants.FindAsync(tenantUser.TenantId);
         var permissions = await _roleService.GetUserPermissions(tenantUserId);
+        var package = tenant != null ? await _db.Packages.FindAsync(tenant.PackageId) : null;
 
         return new TenantUserInfo
         {
@@ -190,7 +191,9 @@ public class TenantAuthService
             Email = tenantUser.Email,
             TenantName = tenant?.TenantName ?? "",
             RoleId = tenantUser.RoleId,
-            Permissions = permissions
+            Permissions = permissions,
+            PackageId = tenant?.PackageId ?? 0,
+            PackageName = package?.Name ?? ""
         };
     }
 
