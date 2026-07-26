@@ -7,6 +7,11 @@
             <el-option v-for="m in moduleOptions" :key="m" :label="m" :value="m" />
           </el-select>
         </el-form-item>
+        <el-form-item label="关联功能">
+          <el-select v-model="query.featureCode" placeholder="全部功能" clearable style="width: 180px">
+            <el-option v-for="f in featureList" :key="f.code" :label="f.name" :value="f.code" />
+          </el-select>
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="search">查询</el-button>
           <el-button @click="resetSearch">重置</el-button>
@@ -101,6 +106,11 @@
             </el-form-item>
             <el-form-item label="模块" prop="module">
               <el-input v-model="form.module" placeholder="如：store / feature" />
+            </el-form-item>
+            <el-form-item label="关联功能">
+              <el-select v-model="form.featureCode" placeholder="选择关联的功能模块" clearable style="width: 100%">
+                <el-option v-for="f in featureList" :key="f.code" :label="f.name" :value="f.code" />
+              </el-select>
             </el-form-item>
             <el-form-item label="路由地址" v-if="form.type === 0">
               <el-input v-model="form.path" placeholder="如：/tenant/stores" />
@@ -221,7 +231,7 @@ const btnFormRules = {
 const permissionList = ref([])
 const permissionOptionsRaw = ref([])
 
-const query = reactive({ module: '' })
+const query = reactive({ module: '', featureCode: '' })
 
 const form = reactive({
   parentId: null,
@@ -285,7 +295,12 @@ async function fetchFeatureList() {
 
 function filterMenuTree(nodes) {
   return (nodes || [])
-    .filter(n => n.type === 0 || n.type === 2)
+    .filter(n => {
+      if (n.type !== 0 && n.type !== 2) return false
+      if (query.module && n.module !== query.module) return false
+      if (query.featureCode && n.featureCode !== query.featureCode) return false
+      return true
+    })
     .map(n => ({
       ...n,
       children: n.children ? filterMenuTree(n.children) : []
@@ -315,7 +330,7 @@ async function fetchData() {
 }
 
 function search() { fetchData() }
-function resetSearch() { query.module = ''; fetchData() }
+function resetSearch() { query.module = ''; query.featureCode = ''; fetchData() }
 
 function handleRowClick(row) {
   tableRef.value?.toggleRowExpansion(row)

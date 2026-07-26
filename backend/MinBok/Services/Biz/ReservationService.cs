@@ -170,6 +170,13 @@ public class ReservationService
             CreateTime = ChinaTime.Now
         };
 
+        // Free tier auto-confirms
+        if (tenant.PackageId == 1)
+        {
+            reservation.Status = 1;
+            reservation.ConfirmTime = ChinaTime.Now;
+        }
+
         _db.Reservations.Add(reservation);
         await _db.SaveChangesAsync();
 
@@ -186,14 +193,15 @@ public class ReservationService
                 EndTime = endTime,
                 Price = serviceItem.Price,
                 Duration = serviceItem.Duration,
-                Status = 0, // Pending
+                Status = (byte)(tenant.PackageId == 1 ? 1 : 0), // Free tier auto-confirms
                 CreateTime = ChinaTime.Now
             });
         }
 
         await _db.SaveChangesAsync();
 
-        return ApiResponse.Success(new { reservation.Id }, "预约创建成功，等待确认");
+        var message = tenant.PackageId == 1 ? "预约创建成功" : "预约创建成功，等待确认";
+        return ApiResponse.Success(new { reservation.Id }, message);
     }
 
     public async Task<ApiResponse> Confirm(long id, ConfirmReservationRequest request)
