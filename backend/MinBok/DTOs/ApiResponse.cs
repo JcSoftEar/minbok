@@ -387,6 +387,21 @@ public class RegisterRequest
 
     [MaxLength(20)]
     public string? Plan { get; set; } // "free", "basic", "standard", "business", "enterprise"
+
+    public byte IndustryType { get; set; } = 9;
+
+    [Required(ErrorMessage = "门店名称不能为空")]
+    [StringLength(100, MinimumLength = 1, ErrorMessage = "门店名称长度1-100个字符")]
+    public string StoreName { get; set; } = string.Empty;
+
+    [StringLength(200)]
+    public string? StoreAddress { get; set; }
+
+    [StringLength(20)]
+    public string? StorePhone { get; set; }
+
+    [StringLength(50)]
+    public string? BusinessHours { get; set; }
 }
 
 public class RegisterResponse

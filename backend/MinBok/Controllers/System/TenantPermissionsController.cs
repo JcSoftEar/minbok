@@ -9,6 +9,7 @@ namespace MinBok.Controllers.System;
 [ApiController]
 [Route("api/v1/system/tenant-permissions")]
 [Authorize]
+[SystemAdminOnly]
 public class TenantPermissionsController : ControllerBase
 {
     private readonly TenantPermissionService _service;

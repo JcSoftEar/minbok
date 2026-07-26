@@ -8,6 +8,7 @@ namespace MinBok.Controllers.System;
 
 [ApiController]
 [Route("api/v1/features")]
+[SystemAdminOnly]
 public class FeatureToggleController : ControllerBase
 {
     private readonly FeatureToggleService _featureToggleService;

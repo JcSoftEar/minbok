@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.IdentityModel.Tokens;
+using System.Threading;
 using MinBok.Common;
 using MinBok.Data;
 using MinBok.DTOs;
@@ -28,6 +29,7 @@ public class AuthController : ControllerBase
     private readonly IMemoryCache _cache;
     private readonly IConfiguration _config;
     private readonly ILogger<AuthController> _logger;
+    private static readonly SemaphoreSlim _rateLimitLock = new(1, 1);
 
     public AuthController(
         AuthService authService,
@@ -138,11 +140,20 @@ public class AuthController : ControllerBase
     [AllowAnonymous]
     public async Task<ApiResponse> Register([FromBody] RegisterRequest request)
     {
-        // Rate limit: same IP 5 times per hour
+        // Rate limit: same IP 5 times per hour (atomic check+increment)
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         var ipKey = $"rate:register:ip:{ip}";
-        if (_cache.TryGetValue(ipKey, out int ipCount) && ipCount >= 5)
-            return ApiResponse.Error("操作太频繁，请稍后再试", 429);
+        await _rateLimitLock.WaitAsync();
+        try
+        {
+            if (_cache.TryGetValue(ipKey, out int ipCount) && ipCount >= 5)
+                return ApiResponse.Error("操作太频繁，请稍后再试", 429);
+            _cache.Set(ipKey, ipCount + 1, TimeSpan.FromHours(1));
+        }
+        finally
+        {
+            _rateLimitLock.Release();
+        }
 
         // Validate input
         if (string.IsNullOrWhiteSpace(request.Username) || request.Username.Length < 2 || request.Username.Length > 20)
@@ -155,6 +166,11 @@ public class AuthController : ControllerBase
             return ApiResponse.Error("密码长度 6-20 位", 422);
         if (!Regex.IsMatch(request.Password, @"[a-zA-Z]") || !Regex.IsMatch(request.Password, @"\d"))
             return ApiResponse.Error("密码需含字母和数字", 422);
+
+        if (string.IsNullOrWhiteSpace(request.StoreName) || request.StoreName.Length < 2 || request.StoreName.Length > 50)
+            return ApiResponse.Error("门店名称长度 2-50 个字符", 422);
+        if (!Enum.IsDefined(typeof(IndustryType), request.IndustryType))
+            return ApiResponse.Error("无效的行业类型", 422);
 
         // Check phone uniqueness - handle re-registration for rejected tenants
         if (await _db.TenantUsers.AnyAsync(u => u.Phone == request.Phone))
@@ -172,14 +188,21 @@ public class AuthController : ControllerBase
                 if (existingTenant.Status == 2)
                     return ApiResponse.Error("该账号已被禁用，无法重新注册", 409);
 
-                // Status == -1 (rejected): allow re-registration, overwrite old
-                // Mark old approval records as logically deleted by creating new ones
-                // Update tenant info with new submission
+                // Status == -1 (rejected): allow re-registration
                 var existingUser = await _db.TenantUsers
                     .FirstOrDefaultAsync(u => u.TenantId == existingTenant.Id && u.Phone == request.Phone);
 
                 if (existingUser != null)
                 {
+                    // Check if new username is taken by another user
+                    if (existingUser.Username != request.Username)
+                    {
+                        var usernameTaken = await _db.TenantUsers
+                            .AnyAsync(u => u.Username == request.Username && u.Id != existingUser.Id);
+                        if (usernameTaken)
+                            return ApiResponse.Error("用户名已被占用", 422);
+                    }
+
                     existingUser.Username = request.Username;
                     existingUser.Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
                     existingUser.RealName = request.RealName;
@@ -187,9 +210,10 @@ public class AuthController : ControllerBase
                     existingUser.UpdateTime = ChinaTime.Now;
                 }
 
-                existingTenant.TenantName = $"{request.RealName}的店铺";
+                existingTenant.TenantName = request.StoreName;
                 existingTenant.ContactName = request.RealName;
                 existingTenant.ContactPhone = request.Phone;
+                existingTenant.IndustryType = request.IndustryType;
                 existingTenant.Status = 0;
                 existingTenant.ApproverId = null;
                 existingTenant.ApprovalTime = null;
@@ -198,10 +222,10 @@ public class AuthController : ControllerBase
                 await _db.SaveChangesAsync();
 
                 // Notify admin about new registration
-                _ = NotifyAdminNewRegistrationAsync(existingTenant);
-
-                // Increment rate limit
-                _cache.Set(ipKey, ipCount + 1, TimeSpan.FromHours(1));
+                var reRegConfigService = HttpContext.RequestServices.GetRequiredService<ConfigService>();
+                var reRegSiteNotificationService = HttpContext.RequestServices.GetRequiredService<SiteNotificationService>();
+                var reRegDingtalkSender = HttpContext.RequestServices.GetRequiredService<DingTalkWebhookSender>();
+                _ = NotifyAdminNewRegistrationAsync(existingTenant, reRegConfigService, reRegSiteNotificationService, reRegDingtalkSender);
 
                 return ApiResponse.Success(new RegisterPendingResponse
                 {
@@ -210,6 +234,8 @@ public class AuthController : ControllerBase
                     TenantName = existingTenant.TenantName,
                     ContactName = existingTenant.ContactName,
                     ContactPhone = existingTenant.ContactPhone,
+                    StoreName = request.StoreName,
+                    IndustryType = request.IndustryType,
                 }, "注册申请已重新提交");
             }
         }
@@ -218,7 +244,7 @@ public class AuthController : ControllerBase
         if (await _db.TenantUsers.AnyAsync(u => u.Username == request.Username))
             return ApiResponse.Error("用户名已被占用", 409);
 
-        // Generate tenant code
+        // Generate tenant code with uniqueness retry
         var maxCode = await _db.Tenants
             .OrderByDescending(t => t.TenantCode)
             .Select(t => t.TenantCode)
@@ -226,6 +252,14 @@ public class AuthController : ControllerBase
         var tenantCode = "00001";
         if (!string.IsNullOrEmpty(maxCode) && maxCode.Length == 5 && int.TryParse(maxCode, out var num))
             tenantCode = (num + 1).ToString("D5");
+        int maxRetries = 10;
+        for (int i = 0; i < maxRetries; i++)
+        {
+            if (!await _db.Tenants.AnyAsync(t => t.TenantCode == tenantCode))
+                break;
+            if (int.TryParse(tenantCode, out var retryNum))
+                tenantCode = (retryNum + 1).ToString("D5");
+        }
 
         // Determine package ID from request
         long packageId = 1; // Default to free
@@ -249,12 +283,15 @@ public class AuthController : ControllerBase
         int staffLimit = pkg?.MaxStaff ?? 10;
         int storeLimit = pkg?.MaxStores ?? 1;
 
+        using var tx = await _db.Database.BeginTransactionAsync();
+
         var tenant = new Models.Tenant
         {
-            TenantName = $"{request.RealName}的店铺",
+            TenantName = request.StoreName,
             TenantCode = tenantCode,
             ContactName = request.RealName,
             ContactPhone = request.Phone,
+            IndustryType = request.IndustryType,
             PackageId = packageId,
             Status = 0, // Pending approval
             StaffLimit = staffLimit,
@@ -337,11 +374,30 @@ public class AuthController : ControllerBase
         }
         await _db.SaveChangesAsync();
 
-        // Increment rate limit
-        _cache.Set(ipKey, ipCount + 1, TimeSpan.FromHours(1));
+        // Create default store
+        var store = new Store
+        {
+            TenantId = tenant.Id,
+            StoreName = request.StoreName,
+            ContactName = request.RealName,
+            ContactPhone = request.StorePhone ?? request.Phone,
+            Address = request.StoreAddress,
+            BusinessHours = request.BusinessHours ?? "09:00-21:00",
+            Status = 1
+        };
+        _db.Stores.Add(store);
+        await _db.SaveChangesAsync();
 
-        // Notify admin about new registration
-        _ = NotifyAdminNewRegistrationAsync(tenant);
+        // Create default service categories and items based on industry type
+        await CreateDefaultServicesAsync(tenant.Id, (IndustryType)request.IndustryType);
+
+        await tx.CommitAsync();
+
+        // Resolve services for notification while HttpContext is still valid
+        var configService = HttpContext.RequestServices.GetRequiredService<ConfigService>();
+        var siteNotificationService = HttpContext.RequestServices.GetRequiredService<SiteNotificationService>();
+        var dingtalkSender = HttpContext.RequestServices.GetRequiredService<DingTalkWebhookSender>();
+        _ = NotifyAdminNewRegistrationAsync(tenant, configService, siteNotificationService, dingtalkSender);
 
         return ApiResponse.Success(new RegisterPendingResponse
         {
@@ -350,21 +406,124 @@ public class AuthController : ControllerBase
             TenantName = tenant.TenantName,
             ContactName = tenant.ContactName,
             ContactPhone = tenant.ContactPhone,
+            StoreName = request.StoreName,
+            IndustryType = request.IndustryType,
         }, "注册申请已提交，请等待审核结果通知");
     }
 
-    private async Task NotifyAdminNewRegistrationAsync(Models.Tenant tenant)
+    private async Task CreateDefaultServicesAsync(long tenantId, IndustryType industryType)
+    {
+        var defaults = GetDefaultServicesByIndustry(industryType);
+
+        // Batch save all categories first
+        var categoryList = new List<(ServiceCategory Category, List<(string Name, int Duration, decimal Price)> Items)>();
+        foreach (var (catName, catSort, items) in defaults)
+        {
+            var category = new ServiceCategory
+            {
+                TenantId = tenantId,
+                Name = catName,
+                Sort = catSort
+            };
+            _db.ServiceCategories.Add(category);
+            categoryList.Add((category, items));
+        }
+        await _db.SaveChangesAsync();
+
+        // Batch save all items
+        foreach (var (category, items) in categoryList)
+        {
+            foreach (var (itemName, duration, price) in items)
+            {
+                _db.ServiceItems.Add(new ServiceItem
+                {
+                    TenantId = tenantId,
+                    CategoryId = category.Id,
+                    Name = itemName,
+                    Duration = duration,
+                    Price = price,
+                    Status = 1
+                });
+            }
+        }
+        await _db.SaveChangesAsync();
+    }
+
+    private static List<(string Name, int Sort, List<(string Name, int Duration, decimal Price)> Items)>
+        GetDefaultServicesByIndustry(IndustryType industryType)
+    {
+        return industryType switch
+        {
+            IndustryType.BeautyHair => new()
+            {
+                ("剪发", 1, new() { ("普通剪发", 30, 38), ("精剪", 45, 68) }),
+                ("烫发", 2, new() { ("冷烫", 120, 168), ("热烫", 150, 268) }),
+                ("染发", 3, new() { ("普通染发", 90, 128), ("挑染", 120, 198) }),
+                ("护理", 4, new() { ("基础护理", 30, 58), ("深层护理", 60, 128) }),
+                ("美容", 5, new() { ("面部清洁", 40, 88), ("补水保湿", 60, 158) })
+            },
+            IndustryType.Education => new()
+            {
+                ("一对一", 1, new() { ("一对一辅导", 60, 200) }),
+                ("小班课", 2, new() { ("小班教学", 90, 80) }),
+                ("兴趣班", 3, new() { ("兴趣课程", 120, 60) })
+            },
+            IndustryType.Fitness => new()
+            {
+                ("私教", 1, new() { ("私教课", 60, 300) }),
+                ("团课", 2, new() { ("团课", 60, 50) }),
+                ("体验", 3, new() { ("体验课", 30, 0) })
+            },
+            IndustryType.Medical => new()
+            {
+                ("问诊", 1, new() { ("普通门诊", 15, 25), ("专家门诊", 20, 50) }),
+                ("检查", 2, new() { ("常规检查", 30, 80) }),
+                ("治疗", 3, new() { ("基础治疗", 30, 100) })
+            },
+            IndustryType.PetService => new()
+            {
+                ("美容", 1, new() { ("洗澡", 60, 80), ("造型", 90, 120) }),
+                ("医疗", 2, new() { ("疫苗", 15, 80), ("体检", 30, 60) }),
+                ("寄养", 3, new() { ("日托", 480, 50) })
+            },
+            IndustryType.Photography => new()
+            {
+                ("写真", 1, new() { ("个人写真", 120, 399) }),
+                ("证件照", 2, new() { ("证件照", 20, 30) }),
+                ("合影", 3, new() { ("合影", 30, 80) })
+            },
+            IndustryType.AutoService => new()
+            {
+                ("洗车", 1, new() { ("普通洗车", 20, 30), ("精洗", 40, 60) }),
+                ("保养", 2, new() { ("小保养", 60, 200) }),
+                ("维修", 3, new() { ("故障检测", 30, 50) })
+            },
+            IndustryType.Housekeeping => new()
+            {
+                ("日常保洁", 1, new() { ("日常保洁", 120, 80) }),
+                ("深度清洁", 2, new() { ("深度清洁", 180, 150) }),
+                ("维修", 3, new() { ("上门维修", 60, 50) })
+            },
+            _ => new()
+            {
+                ("默认服务", 1, new() { ("咨询服务", 30, 0) })
+            }
+        };
+    }
+
+    private async Task NotifyAdminNewRegistrationAsync(
+        Models.Tenant tenant,
+        ConfigService configService,
+        SiteNotificationService siteNotificationService,
+        DingTalkWebhookSender dingtalkSender)
     {
         try
         {
-            var configService = HttpContext.RequestServices.GetRequiredService<Services.System.ConfigService>();
-            
             // Check if admin notification is enabled
             var notifyAdminEnabled = await configService.GetConfigValue("approval_notify_admin");
             if (notifyAdminEnabled != "true") return;
 
-            var notifyService = HttpContext.RequestServices.GetRequiredService<Services.Notification.SiteNotificationService>();
-            await notifyService.NotifyNewRegistration(
+            await siteNotificationService.NotifyNewRegistration(
                 tenant.TenantName,
                 tenant.ContactName,
                 tenant.ContactPhone,
@@ -375,7 +534,6 @@ public class AuthController : ControllerBase
             if (dingtalkEnabled == "true")
             {
                 // Send DingTalk webhook
-                var dingtalk = HttpContext.RequestServices.GetRequiredService<Services.Notification.DingTalkWebhookSender>();
                 var body = $"### 新租户注册申请\n\n" +
                     $"- **商户名称**：{tenant.TenantName}\n" +
                     $"- **联系人**：{tenant.ContactName}\n" +
@@ -384,7 +542,7 @@ public class AuthController : ControllerBase
                     $"- **状态**：待审批\n\n" +
                     $"请前往管理后台 → 租户审批 进行处理。";
 
-                await dingtalk.SendAsync(new Services.Notification.NotificationMessage
+                await dingtalkSender.SendAsync(new Services.Notification.NotificationMessage
                 {
                     To = "",
                     Title = "新租户注册通知",

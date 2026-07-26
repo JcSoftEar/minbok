@@ -9,7 +9,7 @@ namespace MinBok.Controllers.Biz;
 [ApiController]
 [Route("api/v1/service-categories")]
 [Authorize]
-[PackagePermission("feature:staff")]
+[PackagePermission("feature:booking")]
 public class ServiceCategoryController : ControllerBase
 {
     private readonly ServiceCategoryService _service;

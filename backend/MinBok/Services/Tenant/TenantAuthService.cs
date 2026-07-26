@@ -100,8 +100,15 @@ public class TenantAuthService
             ? await _roleService.GetUserPermissions(tenantUserId.Value)
             : new List<string>();
 
+        // 查询套餐绑定的功能列表
+        var features = await _db.PackageFeatures
+            .Where(pf => pf.PackageId == tenant.PackageId)
+            .Select(pf => pf.FeatureCode)
+            .ToListAsync();
+        var featureSet = features.ToHashSet();
+
         bool HasPerm(string code) => permissions.Contains(code);
-        bool HasFeature(string code) => permissions.Contains(code);
+        bool HasFeature(string code) => featureSet.Contains(code);
 
         var menus = new List<object>();
 

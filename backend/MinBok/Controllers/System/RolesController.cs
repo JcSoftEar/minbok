@@ -9,6 +9,7 @@ namespace MinBok.Controllers.System;
 [ApiController]
 [Route("api/v1/roles")]
 [Authorize]
+[SystemAdminOnly]
 public class RolesController : ControllerBase
 {
     private readonly RoleService _roleService;

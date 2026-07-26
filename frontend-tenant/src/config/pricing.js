@@ -2,95 +2,117 @@ export const pricingPlans = [
   {
     id: 'free',
     title: '免费版',
-    subtitle: '基础经营工具',
+    subtitle: '零门槛开始经营',
     price: 0,
     priceNote: '永久免费',
     badge: '',
     recommended: false,
     features: [
-      '基础预约服务（查看/创建）',
-      '客户管理（查看）',
-      '员工管理（查看）',
-      '门店管理（查看）',
-      '服务分类/项目（查看/创建/编辑）',
-      '排班功能'
+      { name: '预约管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 基础' },
+      { name: '门店管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 1家' },
+      { name: '服务管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 基础' },
+      { name: '员工管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 5人' },
+      { name: '排班管理', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '客户管理', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '会员体系', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '数据报表', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '营销工具', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '管理员账号', value: '1 个' },
     ],
-    cta: { text: '免费注册', route: '/register' }
+    cta: { text: '免费注册', route: '/register' },
+    trial: false
   },
   {
     id: 'basic',
     title: '基础版',
-    subtitle: '适合小型店铺',
+    subtitle: '适合个体店铺',
     price: 99,
-    priceNote: '仅 ¥99/年',
+    priceNote: '仅 ¥8.3/月',
     badge: '',
     recommended: false,
     features: [
-      '免费版全部功能',
-      '服务分类/项目完整管理（增删改）',
-      '员工管理（增删改）',
-      '排班管理（增删改）',
-      '最多 3 个门店',
-      '最多 20 名员工'
+      { name: '预约管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 基础' },
+      { name: '门店管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 3家' },
+      { name: '服务管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 完整' },
+      { name: '员工管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 20人' },
+      { name: '排班管理', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '客户管理', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '会员体系', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '数据报表', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '营销工具', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '管理员账号', value: '2 个' },
     ],
-    cta: { text: '立即购买', route: '/register?plan=basic' }
+    cta: { text: '免费试用 7 天', route: '/register?plan=basic' },
+    trial: true
   },
   {
     id: 'standard',
     title: '标准版',
-    subtitle: '适合中型连锁',
+    subtitle: '适合成长型店铺',
     price: 199,
-    priceNote: '仅 ¥199/年',
+    priceNote: '仅 ¥16.6/月',
     badge: '最受欢迎',
     recommended: true,
     features: [
-      '基础版全部功能',
-      '预约完整管理（增删改）',
-      '客户完整管理（增删改）',
-      '门店管理（增删改）',
-      '员工完整管理（增删改）',
-      '数据报表',
-      '最多 10 个门店',
-      '最多 50 名员工'
+      { name: '预约管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 完整' },
+      { name: '门店管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 10家' },
+      { name: '服务管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 完整' },
+      { name: '员工管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 50人' },
+      { name: '排班管理', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '客户管理', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '会员体系', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '数据报表', value: '<span style="color:#10B981;font-weight:bold">✓</span> 基础' },
+      { name: '营销工具', value: '<span style="color:#EF4444">✗</span>' },
+      { name: '管理员账号', value: '5 个' },
     ],
-    cta: { text: '立即购买', route: '/register?plan=standard' }
+    cta: { text: '免费试用 7 天', route: '/register?plan=standard' },
+    trial: true
   },
   {
     id: 'business',
     title: '商务版',
-    subtitle: '适合大型连锁',
+    subtitle: '适合连锁品牌',
     price: 399,
-    priceNote: '仅 ¥399/年',
+    priceNote: '仅 ¥33.3/月',
     badge: '',
     recommended: false,
     features: [
-      '标准版全部功能',
-      '会员管理',
-      '会员卡（含储值）',
-      '门店完整管理（增删改）',
-      '多门店功能',
-      '最多 50 个门店',
-      '最多 200 名员工'
+      { name: '预约管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 完整' },
+      { name: '门店管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 50家' },
+      { name: '服务管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 完整' },
+      { name: '员工管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 200人' },
+      { name: '排班管理', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '客户管理', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '会员体系', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '数据报表', value: '<span style="color:#10B981;font-weight:bold">✓</span> 高级' },
+      { name: '营销工具', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '管理员账号', value: '10 个' },
     ],
-    cta: { text: '立即购买', route: '/register?plan=business' }
+    cta: { text: '免费试用 7 天', route: '/register?plan=business' },
+    trial: true
   },
   {
     id: 'enterprise',
-    title: '企业版',
+    title: '旗舰版',
     subtitle: '适合集团客户',
     price: 599,
-    priceNote: '仅 ¥599/年',
+    priceNote: '仅 ¥49.9/月',
     badge: '',
     recommended: false,
     features: [
-      '商务版全部功能',
-      '营销活动管理',
-      '门店不限',
-      '专属客服',
-      '定制开发',
-      '私有部署可选'
+      { name: '预约管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 完整' },
+      { name: '门店管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 不限' },
+      { name: '服务管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 完整' },
+      { name: '员工管理', value: '<span style="color:#10B981;font-weight:bold">✓</span> 不限' },
+      { name: '排班管理', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '客户管理', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '会员体系', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '数据报表', value: '<span style="color:#10B981;font-weight:bold">✓</span> 高级' },
+      { name: '营销工具', value: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '管理员账号', value: '不限' },
     ],
-    cta: { text: '联系销售', route: '/register?plan=enterprise' }
+    cta: { text: '免费试用 7 天', route: '/register?plan=enterprise' },
+    trial: true
   }
 ]
 
@@ -98,49 +120,74 @@ export const featureRows = [
   {
     category: '预约管理',
     items: [
-      { name: '在线预约', free: '✅ 查看/创建', basic: '✅ 查看/创建', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
-      { name: '排班管理', free: '✅ 基础', basic: '✅ 完整', standard: '✅ 完整', business: '✅ 完整', enterprise: '✅ 完整' }
-    ]
-  },
-  {
-    category: '客户管理',
-    items: [
-      { name: '客户档案', free: '✅ 查看', basic: '✅ 查看', standard: '✅ 增改', business: '✅ 完整管理', enterprise: '✅ 完整管理' }
+      { name: '客户自助预约', free: '<span style="color:#10B981;font-weight:bold">✓</span>', basic: '<span style="color:#10B981;font-weight:bold">✓</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '预约确认/取消/完成', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '排班管理', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#10B981;font-weight:bold">✓</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '预约提醒通知', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' }
     ]
   },
   {
     category: '服务管理',
     items: [
-      { name: '服务分类', free: '✅ 增改', basic: '✅ 完整管理', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
-      { name: '服务项目', free: '✅ 增改', basic: '✅ 完整管理', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
-      { name: '员工管理', free: '✅ 查看', basic: '✅ 增改', standard: '✅ 完整管理', business: '✅ 完整管理', enterprise: '✅ 完整管理' }
+      { name: '服务分类', free: '<span style="color:#10B981;font-weight:bold">✓</span> 3个', basic: '<span style="color:#10B981;font-weight:bold">✓</span> 不限', standard: '<span style="color:#10B981;font-weight:bold">✓</span> 不限', business: '<span style="color:#10B981;font-weight:bold">✓</span> 不限', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span> 不限' },
+      { name: '服务项目', free: '<span style="color:#10B981;font-weight:bold">✓</span> 5个', basic: '<span style="color:#10B981;font-weight:bold">✓</span> 不限', standard: '<span style="color:#10B981;font-weight:bold">✓</span> 不限', business: '<span style="color:#10B981;font-weight:bold">✓</span> 不限', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span> 不限' },
+      { name: '服务图片', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#10B981;font-weight:bold">✓</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' }
+    ]
+  },
+  {
+    category: '员工管理',
+    items: [
+      { name: '员工信息', free: '<span style="color:#10B981;font-weight:bold">✓</span> 5人', basic: '<span style="color:#10B981;font-weight:bold">✓</span> 20人', standard: '<span style="color:#10B981;font-weight:bold">✓</span> 50人', business: '<span style="color:#10B981;font-weight:bold">✓</span> 200人', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span> 不限' },
+      { name: '员工排班', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#10B981;font-weight:bold">✓</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '员工业绩', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' }
+    ]
+  },
+  {
+    category: '客户管理',
+    items: [
+      { name: '客户档案', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '客户预约记录', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '客户标签', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' }
     ]
   },
   {
     category: '门店管理',
     items: [
-      { name: '门店信息', free: '✅ 查看', basic: '✅ 查看', standard: '✅ 增改', business: '✅ 完整管理', enterprise: '✅ 完整管理' },
-      { name: '多门店功能', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' }
+      { name: '门店信息', free: '<span style="color:#10B981;font-weight:bold">✓</span> 1家', basic: '<span style="color:#10B981;font-weight:bold">✓</span> 3家', standard: '<span style="color:#10B981;font-weight:bold">✓</span> 10家', business: '<span style="color:#10B981;font-weight:bold">✓</span> 50家', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span> 不限' },
+      { name: '多门店管理', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '门店数据汇总', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' }
     ]
   },
   {
     category: '会员体系',
     items: [
-      { name: '会员管理', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' },
-      { name: '会员卡', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' },
-      { name: '会员等级', free: '❌', basic: '❌', standard: '❌', business: '✅', enterprise: '✅' }
+      { name: '会员管理', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '会员卡（储值/次卡）', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '会员等级与积分', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' }
     ]
   },
   {
     category: '营销工具',
     items: [
-      { name: '营销活动', free: '❌', basic: '❌', standard: '❌', business: '❌', enterprise: '✅' }
+      { name: '优惠券', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '营销活动', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#EF4444">✗</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '积分商城', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#EF4444">✗</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' }
     ]
   },
   {
     category: '数据报表',
     items: [
-      { name: '报表功能', free: '❌', basic: '❌', standard: '✅', business: '✅', enterprise: '✅' }
+      { name: '基础报表', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '高级报表', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '数据导出', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' }
+    ]
+  },
+  {
+    category: '技术支持',
+    items: [
+      { name: '在线客服', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#10B981;font-weight:bold">✓</span>', standard: '<span style="color:#10B981;font-weight:bold">✓</span>', business: '<span style="color:#10B981;font-weight:bold">✓</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '专属客服', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#EF4444">✗</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' },
+      { name: '定制开发', free: '<span style="color:#EF4444">✗</span>', basic: '<span style="color:#EF4444">✗</span>', standard: '<span style="color:#EF4444">✗</span>', business: '<span style="color:#EF4444">✗</span>', enterprise: '<span style="color:#10B981;font-weight:bold">✓</span>' }
     ]
   }
 ]

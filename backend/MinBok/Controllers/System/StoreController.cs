@@ -9,6 +9,7 @@ namespace MinBok.Controllers.System;
 [ApiController]
 [Route("api/v1/stores")]
 [Authorize]
+[SystemAdminOnly]
 public class StoreController : ControllerBase
 {
     private readonly StoreService _storeService;

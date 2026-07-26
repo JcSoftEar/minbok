@@ -30,10 +30,29 @@ public class PackagePermissionService
 
     public async Task<ApiResponse> GetBoundTree(long packageId)
     {
-        var permissions = await _db.TenantPermissions.Where(p => p.Type == 2).OrderBy(p => p.Sort).ToListAsync();
+        // 使用 Type=1（操作级）权限，与 PackagePermission 表中存储的 action 级编码匹配
+        var permissions = await _db.TenantPermissions.Where(p => p.Type == 1).OrderBy(p => p.Module).ThenBy(p => p.Sort).ToListAsync();
         var boundCodes = (await GetAllowedCodes(packageId)).ToHashSet();
-        var tree = TenantPermissionService.BuildTreeWithCheck(permissions, 0, boundCodes);
-        return ApiResponse.Success(tree);
+        // 扁平列表，每个操作权限一行，带 checkbox
+        var items = permissions.Select(p => new TenantPermissionTreeItem
+        {
+            Id = p.Id,
+            ParentId = p.ParentId,
+            Name = p.Name,
+            Code = p.Code,
+            Type = p.Type,
+            Module = p.Module,
+            FeatureCode = p.FeatureCode,
+            Action = p.Action,
+            Path = p.Path,
+            Icon = p.Icon,
+            Sort = p.Sort,
+            Visible = p.Visible,
+            Status = p.Status,
+            IsChecked = boundCodes.Contains(p.Code),
+            Children = new List<TenantPermissionTreeItem>()
+        }).ToList();
+        return ApiResponse.Success(items);
     }
 
     public async Task<ApiResponse> Update(long packageId, UpdatePackagePermissionsRequest request)

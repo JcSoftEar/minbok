@@ -9,6 +9,7 @@ namespace MinBok.Controllers.System;
 
 [ApiController]
 [Route("api/v1/packages")]
+[SystemAdminOnly]
 public class PackageController : ControllerBase
 {
     private readonly PackageService _packageService;

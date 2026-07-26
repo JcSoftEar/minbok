@@ -66,6 +66,10 @@ public class AppDbContext : DbContext
     public DbSet<ActivityServiceItem> ActivityServiceItems => Set<ActivityServiceItem>();
     public DbSet<FeatureToggle> FeatureToggles => Set<FeatureToggle>();
     public DbSet<PackageFeature> PackageFeatures => Set<PackageFeature>();
+    public DbSet<AiKnowledge> AiKnowledges => Set<AiKnowledge>();
+    public DbSet<AiChatLog> AiChatLogs => Set<AiChatLog>();
+    public DbSet<AiAssistantLog> AiAssistantLogs => Set<AiAssistantLog>();
+    public DbSet<AiUsage> AiUsages => Set<AiUsage>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

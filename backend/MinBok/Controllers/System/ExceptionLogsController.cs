@@ -9,6 +9,7 @@ namespace MinBok.Controllers.System;
 [ApiController]
 [Route("api/v1/exception-logs")]
 [Authorize]
+[SystemAdminOnly]
 public class ExceptionLogsController : ControllerBase
 {
     private readonly LogService _logService;

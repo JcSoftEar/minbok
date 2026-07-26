@@ -10,6 +10,7 @@ namespace MinBok.Controllers.System;
 [ApiController]
 [Route("api/v1/admin/tenant-approvals")]
 [Authorize]
+[SystemAdminOnly]
 public class TenantApprovalController : ControllerBase
 {
     private readonly TenantApprovalService _approvalService;

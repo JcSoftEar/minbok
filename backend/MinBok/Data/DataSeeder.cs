@@ -85,14 +85,14 @@ public class DataSeeder
 
     public async Task SeedAsync()
     {
-        await EnsureSystemSeedDataAsync();
-        await SeedPermissionsAsync();
-        await FixExistingPermissionsAsync();
-        await EnsureRolePermissionsAsync();
-        await EnsureTenantPermissionCatalogAsync();
-        await EnsureDefaultTenantRolesAsync();
-        await EnsureDefaultMemberLevelsAsync();
-        await EnsureFeatureTogglesAsync();
+        try { await EnsureSystemSeedDataAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureSystemSeedDataAsync 失败: {ex.Message}"); }
+        try { await SeedPermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] SeedPermissionsAsync 失败: {ex.Message}"); }
+        try { await FixExistingPermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] FixExistingPermissionsAsync 失败: {ex.Message}"); }
+        try { await EnsureRolePermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureRolePermissionsAsync 失败: {ex.Message}"); }
+        try { await EnsureTenantPermissionCatalogAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureTenantPermissionCatalogAsync 失败: {ex.Message}"); }
+        try { await EnsureDefaultTenantRolesAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureDefaultTenantRolesAsync 失败: {ex.Message}"); }
+        try { await EnsureDefaultMemberLevelsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureDefaultMemberLevelsAsync 失败: {ex.Message}"); }
+        try { await EnsureFeatureTogglesAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureFeatureTogglesAsync 失败: {ex.Message}"); }
     }
 
     private async Task SeedPermissionsAsync()
@@ -166,53 +166,99 @@ public class DataSeeder
     /// </summary>
     private async Task EnsureTenantPermissionCatalogAsync()
     {
+        Console.WriteLine("[DataSeeder] EnsureTenantPermissionCatalogAsync 开始");
         await EnsureTenantPermissionsAsync();
+        Console.WriteLine("[DataSeeder] EnsureTenantPermissionsAsync 完成");
         await EnsurePackagePermissionsAsync();
+        Console.WriteLine("[DataSeeder] EnsurePackagePermissionsAsync 完成");
         await EnsurePackageFeaturesAsync();
+        Console.WriteLine("[DataSeeder] EnsurePackageFeaturesAsync 完成");
     }
 
     private async Task EnsureTenantPermissionsAsync()
     {
-        var seedCatalog = BuildTenantPermissionCatalog();
-        var existingCodes = await _db.TenantPermissions.Select(p => p.Code).ToListAsync();
-
-        var toAdd = seedCatalog.Where(p => !existingCodes.Contains(p.Code)).ToList();
-        if (toAdd.Count > 0)
+        try
         {
-            _db.TenantPermissions.AddRange(toAdd);
-            await _db.SaveChangesAsync();
+            var seedCatalog = BuildTenantPermissionCatalog();
+            Console.WriteLine($"[DataSeeder] EnsureTenantPermissionsAsync: 种子数据={seedCatalog.Count} 条");
+
+            var existingCodes = await _db.TenantPermissions.Select(p => p.Code).ToListAsync();
+            Console.WriteLine($"[DataSeeder] EnsureTenantPermissionsAsync: 已有={existingCodes.Count} 条");
+
+            var toAdd = seedCatalog.Where(p => !existingCodes.Contains(p.Code)).ToList();
+            Console.WriteLine($"[DataSeeder] EnsureTenantPermissionsAsync: 待新增={toAdd.Count} 条");
+
+            if (toAdd.Count > 0)
+            {
+                _db.TenantPermissions.AddRange(toAdd);
+                var saved = await _db.SaveChangesAsync();
+                Console.WriteLine($"[DataSeeder] EnsureTenantPermissionsAsync: SaveChangesAsync 写入={saved} 行");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DataSeeder] EnsureTenantPermissionsAsync 异常: {ex.GetType().Name}: {ex.Message}");
+            Console.WriteLine($"[DataSeeder] 堆栈: {ex.StackTrace}");
         }
     }
 
     private async Task EnsurePackagePermissionsAsync()
     {
-        var seedBindings = BuildPackagePermissionBindings();
-        var existing = await _db.PackagePermissions.ToListAsync();
-
-        var toAdd = seedBindings
-            .Where(b => !existing.Any(e => e.PackageId == b.PackageId && e.PermissionCode == b.PermissionCode))
-            .ToList();
-
-        if (toAdd.Count > 0)
+        try
         {
-            _db.PackagePermissions.AddRange(toAdd);
-            await _db.SaveChangesAsync();
+            var seedBindings = BuildPackagePermissionBindings();
+            Console.WriteLine($"[DataSeeder] EnsurePackagePermissionsAsync: 种子数据={seedBindings.Count} 条");
+
+            var existing = await _db.PackagePermissions.ToListAsync();
+            Console.WriteLine($"[DataSeeder] EnsurePackagePermissionsAsync: 已有={existing.Count} 条");
+
+            var toAdd = seedBindings
+                .Where(b => !existing.Any(e => e.PackageId == b.PackageId && e.PermissionCode == b.PermissionCode))
+                .ToList();
+
+            Console.WriteLine($"[DataSeeder] EnsurePackagePermissionsAsync: 待新增={toAdd.Count} 条");
+
+            if (toAdd.Count > 0)
+            {
+                _db.PackagePermissions.AddRange(toAdd);
+                var saved = await _db.SaveChangesAsync();
+                Console.WriteLine($"[DataSeeder] EnsurePackagePermissionsAsync: SaveChangesAsync 写入={saved} 行");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DataSeeder] EnsurePackagePermissionsAsync 异常: {ex.GetType().Name}: {ex.Message}");
+            Console.WriteLine($"[DataSeeder] 堆栈: {ex.StackTrace}");
         }
     }
 
     private async Task EnsurePackageFeaturesAsync()
     {
-        var seedBindings = BuildPackageFeatureBindings();
-        var existing = await _db.PackageFeatures.ToListAsync();
-
-        var toAdd = seedBindings
-            .Where(b => !existing.Any(e => e.PackageId == b.PackageId && e.FeatureCode == b.FeatureCode))
-            .ToList();
-
-        if (toAdd.Count > 0)
+        try
         {
-            _db.PackageFeatures.AddRange(toAdd);
-            await _db.SaveChangesAsync();
+            var seedBindings = BuildPackageFeatureBindings();
+            Console.WriteLine($"[DataSeeder] EnsurePackageFeaturesAsync: 种子数据={seedBindings.Count} 条");
+
+            var existing = await _db.PackageFeatures.ToListAsync();
+            Console.WriteLine($"[DataSeeder] EnsurePackageFeaturesAsync: 已有={existing.Count} 条");
+
+            var toAdd = seedBindings
+                .Where(b => !existing.Any(e => e.PackageId == b.PackageId && e.FeatureCode == b.FeatureCode))
+                .ToList();
+
+            Console.WriteLine($"[DataSeeder] EnsurePackageFeaturesAsync: 待新增={toAdd.Count} 条");
+
+            if (toAdd.Count > 0)
+            {
+                _db.PackageFeatures.AddRange(toAdd);
+                var saved = await _db.SaveChangesAsync();
+                Console.WriteLine($"[DataSeeder] EnsurePackageFeaturesAsync: SaveChangesAsync 写入={saved} 行");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DataSeeder] EnsurePackageFeaturesAsync 异常: {ex.GetType().Name}: {ex.Message}");
+            Console.WriteLine($"[DataSeeder] 堆栈: {ex.StackTrace}");
         }
     }
 
@@ -311,6 +357,9 @@ public class DataSeeder
             new() { Code = "feature:api", Name = "API接口", Sort = 11, Status = 1, Description = "开放API接口", CreateTime = DateTime.UtcNow },
             new() { Code = "feature:user_role", Name = "用户角色管理", Sort = 12, Status = 1, Description = "用户管理、角色权限分配", CreateTime = DateTime.UtcNow },
             new() { Code = "feature:online_payment", Name = "在线支付", Sort = 13, Status = 1, Description = "微信/支付宝在线支付", CreateTime = DateTime.UtcNow },
+            new() { Code = "ai_chat_bot", Name = "AI智能客服", Description = "7×24自动接待客户咨询，引导预约", Icon = "robot", Sort = 100, CreateTime = DateTime.UtcNow },
+            new() { Code = "ai_assistant", Name = "AI经营助手", Description = "自然语言查询经营数据，智能建议", Icon = "brain", Sort = 101, CreateTime = DateTime.UtcNow },
+            new() { Code = "wechat_official_account", Name = "公众号对接", Description = "租户自有公众号消息推送、菜单导流", Icon = "wechat", Sort = 102, CreateTime = DateTime.UtcNow },
         };
 
         var existingCodes = await _db.FeatureToggles.Select(f => f.Code).ToListAsync();

@@ -14,19 +14,22 @@ public class TenantApprovalService
     private readonly SiteNotificationService _siteNotificationService;
     private readonly TenantPermService _tenantPermService;
     private readonly ILogger<TenantApprovalService> _logger;
+    private readonly IServiceScopeFactory _scopeFactory;
 
     public TenantApprovalService(
         AppDbContext db,
         NotificationDispatcher notificationDispatcher,
         SiteNotificationService siteNotificationService,
         TenantPermService tenantPermService,
-        ILogger<TenantApprovalService> logger)
+        ILogger<TenantApprovalService> logger,
+        IServiceScopeFactory scopeFactory)
     {
         _db = db;
         _notificationDispatcher = notificationDispatcher;
         _siteNotificationService = siteNotificationService;
         _tenantPermService = tenantPermService;
         _logger = logger;
+        _scopeFactory = scopeFactory;
     }
 
     public async Task<ApiResponse> GetList(TenantApprovalQuery query)
@@ -58,6 +61,8 @@ public class TenantApprovalService
                 ContactName = t.ContactName,
                 ContactPhone = t.ContactPhone,
                 ContactEmail = null,
+                StoreName = null,
+                IndustryType = t.IndustryType,
                 RegisteredAt = t.CreateTime,
                 Status = t.Status,
                 StatusText = t.Status == 1 ? "已通过" : t.Status == -1 ? "已驳回" : t.Status == 2 ? "封禁" : "待审",
@@ -134,9 +139,6 @@ public class TenantApprovalService
             await _db.SaveChangesAsync();
             await tx.CommitAsync();
 
-            // Async notification (eventual consistency)
-            _ = SendNotificationAsync(tenant, record, request.Action, request.Reason);
-
             // 审批通过后，如果租户没有权限则从套餐分配
             if (request.Action == 1 && tenant.PackageId > 0)
             {
@@ -147,6 +149,15 @@ public class TenantApprovalService
                     await _tenantPermService.CopyFromPackage(tenantId, tenant.PackageId);
                 }
             }
+
+            // 审批通知（独立 scope，避免 DbContext 并发冲突）
+            _ = Task.Run(async () =>
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var notificationDispatcher = scope.ServiceProvider.GetRequiredService<NotificationDispatcher>();
+                var logger = scope.ServiceProvider.GetRequiredService<ILogger<TenantApprovalService>>();
+                await SendNotificationAsync(notificationDispatcher, logger, tenant, record, request.Action, request.Reason);
+            });
         }
         catch (Exception ex)
         {
@@ -206,7 +217,13 @@ public class TenantApprovalService
         });
     }
 
-    private async Task SendNotificationAsync(Models.Tenant tenant, TenantApprovalRecord record, byte action, string? reason)
+    private static async Task SendNotificationAsync(
+        NotificationDispatcher notificationDispatcher,
+        ILogger logger,
+        Models.Tenant tenant,
+        TenantApprovalRecord record,
+        byte action,
+        string? reason)
     {
         try
         {
@@ -215,7 +232,7 @@ public class TenantApprovalService
                 ? $"【MinBok】尊敬的{tenant.ContactName}，您的商户\"{tenant.TenantName}\"已通过审核，账号已开通。请前往登录系统。如有疑问请联系客服。"
                 : $"【MinBok】尊敬的{tenant.ContactName}，您的商户\"{tenant.TenantName}\"注册申请未通过审核。原因：{reason}。如有疑问请联系客服。";
 
-            _ = _notificationDispatcher.DispatchAsync(new NotificationMessage
+            _ = notificationDispatcher.DispatchAsync(new NotificationMessage
             {
                 To = tenant.ContactPhone,
                 Title = action == 1 ? "账号已开通通知" : "注册申请审核结果",
@@ -227,7 +244,7 @@ public class TenantApprovalService
 
             // 邮件发送暂时移除 - 没有邮箱字段
             // Send email to contact (disabled - no email field)
-            // _ = _notificationDispatcher.DispatchAsync(new NotificationMessage
+            // _ = notificationDispatcher.DispatchAsync(new NotificationMessage
             // {
             //     To = tenant.ContactPhone,
             //     Title = action == 1 ? "账号已开通通知" : "注册申请审核结果",
@@ -241,7 +258,7 @@ public class TenantApprovalService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "发送审批通知失败, TenantId={TenantId}", tenant.Id);
+            logger.LogError(ex, "发送审批通知失败, TenantId={TenantId}", tenant.Id);
         }
     }
 }

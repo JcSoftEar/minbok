@@ -10,6 +10,7 @@ namespace MinBok.Controllers.System;
 [ApiController]
 [Route("api/v1/users")]
 [Authorize]
+[SystemAdminOnly]
 public class UsersController : ControllerBase
 {
     private readonly UserService _userService;

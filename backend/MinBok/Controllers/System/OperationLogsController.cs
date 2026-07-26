@@ -9,6 +9,7 @@ namespace MinBok.Controllers.System;
 [ApiController]
 [Route("api/v1/operation-logs")]
 [Authorize]
+[SystemAdminOnly]
 public class OperationLogsController : ControllerBase
 {
     private readonly LogService _logService;

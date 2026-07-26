@@ -66,7 +66,10 @@
               {{ p.cta.text }}
             </el-button>
             <ul class="card-features">
-              <li v-for="f in p.features" :key="f">{{ f }}</li>
+              <li v-for="f in p.features" :key="f.name" :class="{ disabled: f.value === '❌' }">
+                <span class="feature-name">{{ f.name }}</span>
+                <span class="feature-value">{{ f.value }}</span>
+              </li>
             </ul>
           </div>
         </div>
@@ -438,24 +441,40 @@ function isDisabled(val) {
 .card-features {
   list-style: none;
   padding: 0;
-  margin: 0;
-  flex: 1;
+  margin: 20px 0 0;
+  text-align: left;
+  border-top: 1px solid #F1F5F9;
+  padding-top: 16px;
 }
 .card-features li {
-  padding: 6px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
   font-size: 13px;
-  color: #475569;
-  border-bottom: 1px solid #F1F5F9;
+  color: #334155;
+  border-bottom: 1px solid #F8FAFC;
 }
 .card-features li:last-child {
   border-bottom: none;
 }
-.card-features li::before {
-  content: '✓ ';
-  color: #22C55E;
-  font-weight: 700;
+.card-features li.disabled {
+  color: #CBD5E1;
 }
-
+.feature-name {
+  font-weight: 500;
+}
+.feature-value {
+  font-size: 12px;
+  color: #6366F1;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+.card-features li.disabled .feature-value {
+  color: #CBD5E1;
+}
 /* Feature Table */
 .feature-section {
   padding: 60px 0;

@@ -463,19 +463,14 @@
               </tr>
             </thead>
             <tbody>
-              <template v-for="group in featureRows" :key="group.category">
-                <tr class="compare-group-row">
-                  <td colspan="6" class="compare-group-label">{{ group.category }}</td>
-                </tr>
-                <tr v-for="item in group.items" :key="item.name" class="compare-row">
-                  <td class="compare-td compare-td-label">{{ item.name }}</td>
-                  <td class="compare-td" v-html="item.free"></td>
-                  <td class="compare-td" v-html="item.basic"></td>
-                  <td class="compare-td" v-html="item.standard"></td>
-                  <td class="compare-td" v-html="item.business"></td>
-                  <td class="compare-td" v-html="item.enterprise"></td>
-                </tr>
-              </template>
+              <tr v-for="(item, index) in flatFeatures" :key="index" class="compare-row">
+                <td class="compare-td compare-td-label">{{ item.name }}</td>
+                <td class="compare-td" v-html="item.free"></td>
+                <td class="compare-td" v-html="item.basic"></td>
+                <td class="compare-td" v-html="item.standard"></td>
+                <td class="compare-td" v-html="item.business"></td>
+                <td class="compare-td" v-html="item.enterprise"></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -605,8 +600,8 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { getPublicPackages } from '../../api/packages'
 import { featureRows, pricingPlans } from '../../config/pricing'
+const flatFeatures = featureRows.flatMap(g => g.items || [])
 import {
   ArrowRight, Check, StarFilled, ArrowDown,
   Calendar, User, CreditCard, DataAnalysis, Promotion, Clock
@@ -677,19 +672,19 @@ const screenshots = [
 ]
 
 const planMeta = [
-  { level: 0, badge: '推荐', recommended: true, subtitle: '基础经营工具', priceNote: '永久免费', ctaText: '免费注册' },
-  { level: 1, badge: '', recommended: false, subtitle: '适合小型店铺', priceNote: '仅 ¥99/年', ctaText: '立即购买' },
-  { level: 2, badge: '最受欢迎', recommended: true, subtitle: '适合中型连锁', priceNote: '仅 ¥199/年', ctaText: '立即购买' },
-  { level: 3, badge: '', recommended: false, subtitle: '适合大型连锁', priceNote: '仅 ¥399/年', ctaText: '立即购买' },
-  { level: 4, badge: '', recommended: false, subtitle: '适合集团客户', priceNote: '仅 ¥599/年', ctaText: '联系销售' }
+  { level: 0, badge: '', recommended: false, subtitle: '零门槛开始经营', priceNote: '永久免费', ctaText: '免费注册' },
+  { level: 1, badge: '', recommended: false, subtitle: '适合个体店铺', priceNote: '仅 ¥8.3/月', ctaText: '免费试用 7 天' },
+  { level: 2, badge: '最受欢迎', recommended: true, subtitle: '适合成长型店铺', priceNote: '仅 ¥16.6/月', ctaText: '免费试用 7 天' },
+  { level: 3, badge: '', recommended: false, subtitle: '适合连锁品牌', priceNote: '仅 ¥33.3/月', ctaText: '免费试用 7 天' },
+  { level: 4, badge: '', recommended: false, subtitle: '适合集团客户', priceNote: '仅 ¥49.9/月', ctaText: '免费试用 7 天' }
 ]
 
 const defaultFeatures = {
-  0: ['基础预约服务', '客户管理', '员工管理', '门店管理', '服务分类/项目', '排班功能'],
-  1: ['免费版全部功能', '服务项目完整管理', '员工管理', '排班管理', '最多 3 个门店', '最多 20 名员工'],
-  2: ['基础版全部功能', '预约完整管理', '客户完整管理', '门店管理', '员工完整管理', '数据报表', '最多 10 个门店', '最多 50 名员工'],
-  3: ['标准版全部功能', '会员管理', '会员卡', '门店完整管理', '多门店功能', '最多 50 个门店', '最多 200 名员工'],
-  4: ['商务版全部功能', '营销活动管理', '门店不限', '专属客服', '定制开发', '私有部署可选']
+  0: ['在线预约', '服务分类管理', '服务项目管理', '门店信息展示', '员工信息展示', '基础预约看板'],
+  1: ['免费版全部功能', '服务项目增删改', '员工增删改', '排班管理', '门店信息编辑'],
+  2: ['基础版全部功能', '预约确认/取消/完成', '客户档案管理', '门店增删改', '员工权限分配', '基础数据报表'],
+  3: ['标准版全部功能', '客户小程序', '会员管理', '会员卡(储值/次卡)', '多门店管理', '在线支付', '高级数据报表'],
+  4: ['商务版全部功能', '用户角色管理', '营销活动', '优惠券', '积分商城', 'API接口', '专属客服', '定制开发']
 }
 
 function mapPackages(apiData) {
@@ -698,32 +693,20 @@ function mapPackages(apiData) {
     return {
       ...p,
       ...meta,
-      featureList: p.featureList && p.featureList.length > 0
-        ? p.featureList
-        : defaultFeatures[p.level] || defaultFeatures[0]
+      featureList: defaultFeatures[p.level] || defaultFeatures[0]
     }
   })
 }
 
-async function fetchPackages() {
-  try {
-    const res = await getPublicPackages()
-    if (res.code === 200 && res.data) {
-      packages.value = mapPackages(res.data)
-    } else {
-      throw new Error('API returned error')
-    }
-  } catch {
-    packages.value = mapPackages([
-      { id: 1, level: 0, name: '免费版', price: 0, maxStaff: 5, maxStores: 1, maxServices: 10, permissionCount: 20, featureList: [] },
-      { id: 2, level: 1, name: '基础版', price: 99, maxStaff: 20, maxStores: 3, maxServices: 30, permissionCount: 40, featureList: [] },
-      { id: 3, level: 2, name: '标准版', price: 199, maxStaff: 50, maxStores: 10, maxServices: 100, permissionCount: 60, featureList: [] },
-      { id: 4, level: 3, name: '商务版', price: 399, maxStaff: 200, maxStores: 50, maxServices: 200, permissionCount: 80, featureList: [] },
-      { id: 5, level: 4, name: '企业版', price: 599, maxStaff: 99999, maxStores: 99999, maxServices: 99999, permissionCount: 100, featureList: [] }
-    ])
-  } finally {
-    loading.value = false
-  }
+function fetchPackages() {
+  packages.value = mapPackages([
+    { id: 1, level: 0, name: '免费版', price: 0, maxStaff: 5, maxStores: 1, maxServices: 10, permissionCount: 20 },
+    { id: 2, level: 1, name: '基础版', price: 99, maxStaff: 20, maxStores: 3, maxServices: 30, permissionCount: 40 },
+    { id: 3, level: 2, name: '标准版', price: 199, maxStaff: 50, maxStores: 10, maxServices: 100, permissionCount: 60 },
+    { id: 4, level: 3, name: '商务版', price: 399, maxStaff: 200, maxStores: 50, maxServices: 200, permissionCount: 80 },
+    { id: 5, level: 4, name: '企业版', price: 599, maxStaff: 99999, maxStores: 99999, maxServices: 99999, permissionCount: 100 }
+  ])
+  loading.value = false
 }
 
 function goRegister(level) {
@@ -2462,6 +2445,19 @@ onUnmounted(() => {
 
 .compare-row:last-child .compare-td {
   border-bottom: none;
+}
+
+.feat-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.feat-dot-light {
+  background: #D1FAE5;
+}
+.feat-dot-full {
+  background: #10B981;
 }
 
 /* ===== Responsive: Comparison Table ===== */

@@ -8,6 +8,7 @@ namespace MinBok.Controllers.System;
 
 [ApiController]
 [Route("api/v1/config")]
+[SystemAdminOnly]
 public class ConfigController : ControllerBase
 {
     private readonly ConfigService _configService;
