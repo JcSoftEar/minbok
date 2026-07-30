@@ -109,34 +109,60 @@ public class TenantAuthService
             .ToListAsync();
         var featureSet = features.ToHashSet();
 
-        var menus = new List<object>();
-
-        // 首页 - always show
-        menus.Add(new { name = "首页", path = "/dashboard", icon = "HomeFilled" });
-
-        // 从 TenantPermission 表动态生成菜单（Type=0 为菜单模块，ParentId=0 为顶级）
-        var modules = await _db.TenantPermissions
-            .Where(p => p.Type == 0 && p.ParentId == 0 && p.Status == 1 && p.Visible == 1)
+        // Load all visible permissions (type=0 menu, type=2 feature toggle)
+        var allPermissions = await _db.TenantPermissions
+            .Where(p => (p.Type == 0 || p.Type == 2) && p.Status == 1 && p.Visible == 1)
             .OrderBy(p => p.Sort)
             .ToListAsync();
 
-        foreach (var module in modules)
+        // Build parent → children lookup
+        var childrenMap = allPermissions
+            .GroupBy(p => p.ParentId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        // Recursively build menu tree
+        List<Dictionary<string, object?>> BuildChildren(long parentId)
         {
-            // 权限检查：必须有 {code}:view
-            if (!permissions.Contains($"{module.Code}:view"))
-                continue;
+            if (!childrenMap.TryGetValue(parentId, out var items))
+                return new List<Dictionary<string, object?>>();
 
-            // 功能模块检查：如果有 FeatureCode，套餐必须包含该功能
-            if (!string.IsNullOrEmpty(module.FeatureCode) && !featureSet.Contains(module.FeatureCode))
-                continue;
-
-            menus.Add(new
+            var result = new List<Dictionary<string, object?>>();
+            foreach (var item in items)
             {
-                name = module.Name,
-                path = module.Path,
-                icon = module.Icon
-            });
+                // Permission check: user must have {code}:view
+                if (!permissions.Contains($"{item.Code}:view"))
+                    continue;
+
+                // Feature code check: if bound to a feature, package must include it
+                if (!string.IsNullOrEmpty(item.FeatureCode) && !featureSet.Contains(item.FeatureCode))
+                    continue;
+
+                var menuItem = new Dictionary<string, object?>
+                {
+                    ["name"] = item.Name,
+                    ["path"] = item.Path,
+                    ["icon"] = item.Icon,
+                };
+
+                var subItems = BuildChildren(item.Id);
+                if (subItems.Count > 0)
+                    menuItem["children"] = subItems;
+
+                result.Add(menuItem);
+            }
+            return result;
         }
+
+        var menus = new List<object>
+        {
+            new Dictionary<string, object?>
+            {
+                ["name"] = "首页",
+                ["path"] = "/dashboard",
+                ["icon"] = "HomeFilled"
+            }
+        };
+        menus.AddRange(BuildChildren(0));
 
         return menus;
     }

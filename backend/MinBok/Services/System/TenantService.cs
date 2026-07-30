@@ -35,7 +35,20 @@ public class TenantService
             .OrderByDescending(t => t.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(t => new
+            .ToListAsync();
+
+        // Load related data in batch to avoid N+1
+        var packageIds = list.Select(t => t.PackageId == 0 ? 1 : t.PackageId).Distinct().ToList();
+        var packages = await _db.Packages.Where(p => packageIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.Name);
+        var features = await _db.PackageFeatures.Where(pf => packageIds.Contains(pf.PackageId))
+            .GroupBy(pf => pf.PackageId)
+            .ToDictionaryAsync(g => g.Key, g => g.Select(pf => pf.FeatureCode).ToHashSet());
+
+        var result = list.Select(t =>
+        {
+            var effectivePkgId = t.PackageId == 0 ? 1 : t.PackageId;
+            var pkgFeatures = features.GetValueOrDefault(effectivePkgId) ?? new HashSet<string>();
+            return new
             {
                 t.Id,
                 t.TenantName,
@@ -43,26 +56,26 @@ public class TenantService
                 t.ContactName,
                 t.ContactPhone,
                 t.PackageId,
-                PackageName = _db.Packages.Where(p => p.Id == (t.PackageId == 0 ? 1 : t.PackageId)).Select(p => p.Name).FirstOrDefault() ?? "未设置",
+                PackageName = packages.GetValueOrDefault(effectivePkgId) ?? "未设置",
                 t.PackageExpireTime,
                 t.IndustryType,
                 t.StaffLimit,
                 t.StoreLimit,
                 t.MonthOrderLimit,
                 t.SmsBalance,
-                HasSchedule = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && pf.FeatureCode == "feature:scheduling"),
-                HasMember = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && pf.FeatureCode == "feature:member"),
-                HasCard = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && pf.FeatureCode == "feature:card"),
-                HasMarketing = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && pf.FeatureCode == "feature:marketing"),
-                HasReport = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && (pf.FeatureCode == "feature:report_basic" || pf.FeatureCode == "feature:report_advanced")),
-                HasMultiStore = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && pf.FeatureCode == "feature:multi-store"),
+                HasSchedule = pkgFeatures.Contains("feature:scheduling"),
+                HasMember = pkgFeatures.Contains("feature:member"),
+                HasCard = pkgFeatures.Contains("feature:card"),
+                HasMarketing = pkgFeatures.Contains("feature:marketing"),
+                HasReport = pkgFeatures.Contains("feature:report_basic") || pkgFeatures.Contains("feature:report_advanced"),
+                HasMultiStore = pkgFeatures.Contains("feature:multi-store"),
                 t.Status,
                 t.CreateTime,
                 t.UpdateTime
-            })
-            .ToListAsync();
+            };
+        }).ToList();
 
-        return ApiResponse.SuccessWithTotal(list, total);
+        return ApiResponse.SuccessWithTotal(result, total);
     }
 
     public async Task<ApiResponse> Create(CreateTenantRequest request)

@@ -225,7 +225,10 @@ const btnForm = reactive({
 })
 const btnFormRules = {
   name: [{ required: true, message: '请输入按钮名称', trigger: 'blur' }],
-  code: [{ required: true, message: '请输入权限编码', trigger: 'blur' }]
+  code: [
+    { required: true, message: '请输入权限编码', trigger: 'blur' },
+    { pattern: /^[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$/, message: '权限编码格式为 模块:操作（如 store:view）', trigger: 'blur' }
+  ]
 }
 
 const permissionList = ref([])
@@ -250,7 +253,8 @@ const form = reactive({
 const formRules = {
   name: [{ required: true, message: '请输入名称', trigger: 'blur' }],
   code: [
-    { required: true, message: '请输入权限编码', trigger: 'blur' }
+    { required: true, message: '请输入权限编码', trigger: 'blur' },
+    { pattern: /^[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$/, message: '权限编码格式为 模块:操作（如 store:view）', trigger: 'blur' }
   ],
   type: [{ required: true, message: '请选择类型', trigger: 'change' }],
   module: [{ required: true, message: '请输入模块', trigger: 'blur' }]

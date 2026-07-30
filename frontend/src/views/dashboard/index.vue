@@ -297,6 +297,7 @@ const statCards = computed(() => [
 ])
 
 // Recent tenants
+// Mock fallback — 无真实数据时演示，后续替换为 API 返回
 const recentTenants = computed(() => {
   const real = dashboardData.value?.recentTenants ?? []
   return real.length > 0 ? real : [
@@ -308,7 +309,7 @@ const recentTenants = computed(() => {
   ]
 })
 
-// Top tenants mock
+// Top tenants mock — 无真实数据时展示，后续替换为 API 数据
 const topTenants = computed(() => [
   { id: 1, tenantName: '美之约美容院', activity: 1452 },
   { id: 2, tenantName: '丝念理发店', activity: 1134 },
@@ -339,6 +340,7 @@ function renderCharts() {
   // Revenue trend
   if (revenueChartRef.value) {
     if (!revenueChart) revenueChart = echarts.init(revenueChartRef.value)
+    // Mock data — 后续替换为 API 返回的营收趋势数据
     const dates = []
     const values = []
     const count = parseInt(revenuePeriod.value)
@@ -367,6 +369,7 @@ function renderCharts() {
   // Service pie
   if (serviceChartRef.value) {
     if (!serviceChart) serviceChart = echarts.init(serviceChartRef.value)
+    // Mock data — 后续替换为 API 返回的服务类型分布数据
     serviceChart.setOption({
       tooltip: { trigger: 'item', backgroundColor: '#fff', borderColor: '#e5e7eb', textStyle: { color: '#374151' } },
       legend: { bottom: '0', left: 'center', itemGap: 16, icon: 'circle', textStyle: { color: '#6b7280' } },
@@ -389,6 +392,7 @@ function renderCharts() {
   // Tenant growth
   if (tenantChartRef.value) {
     if (!tenantChart) tenantChart = echarts.init(tenantChartRef.value)
+    // Mock data — 后续替换为 API 返回的租户增长数据
     const isMonth = tenantPeriod.value === 'month'
     const labels = isMonth
       ? ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']

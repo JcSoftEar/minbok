@@ -5,7 +5,6 @@ using MinBok.Common;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Services.System;
-using System.Security.Claims;
 
 namespace MinBok.Controllers.Tenant;
 
@@ -16,23 +15,19 @@ public class TenantSettingsController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly TenantPermService _tenantPermService;
+    private readonly TenantContext _tenantContext;
 
-    public TenantSettingsController(AppDbContext db, TenantPermService tenantPermService)
+    public TenantSettingsController(AppDbContext db, TenantPermService tenantPermService, TenantContext tenantContext)
     {
         _db = db;
         _tenantPermService = tenantPermService;
+        _tenantContext = tenantContext;
     }
-
-    private long GetTenantId() =>
-        long.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
-
-    private long GetTenantIdFromClaim() =>
-        long.Parse(User.FindFirst("tenant_id")?.Value ?? "0");
 
     [HttpGet]
     public async Task<ApiResponse> Get()
     {
-        var tenantId = GetTenantIdFromClaim();
+        var tenantId = _tenantContext.GetRequiredTenantId();
         var tenant = await _db.Tenants.FindAsync(tenantId);
         if (tenant == null)
             return ApiResponse.Error("租户不存在", 404);
@@ -61,7 +56,7 @@ public class TenantSettingsController : ControllerBase
     [HttpPut]
     public async Task<ApiResponse> Update([FromBody] UpdateTenantSettingsRequest request)
     {
-        var tenantId = GetTenantIdFromClaim();
+        var tenantId = _tenantContext.GetRequiredTenantId();
         var tenant = await _db.Tenants.FindAsync(tenantId);
         if (tenant == null)
             return ApiResponse.Error("租户不存在", 404);
@@ -82,7 +77,7 @@ public class TenantSettingsController : ControllerBase
     [HttpPost("upgrade")]
     public async Task<ApiResponse> Upgrade([FromBody] UpgradePackageRequest request)
     {
-        var tenantId = GetTenantIdFromClaim();
+        var tenantId = _tenantContext.GetRequiredTenantId();
         var tenant = await _db.Tenants.FindAsync(tenantId);
         if (tenant == null)
             return ApiResponse.Error("租户不存在", 404);
@@ -94,41 +89,55 @@ public class TenantSettingsController : ControllerBase
         if (newPackage.Id <= tenant.PackageId)
             return ApiResponse.Error("只能升级到更高等级的套餐", 400);
 
-        // Update tenant package
-        tenant.PackageId = newPackage.Id;
-        tenant.PackageExpireTime = request.ExpireTime;
-        tenant.StaffLimit = newPackage.MaxStaff;
-        tenant.StoreLimit = newPackage.MaxStores;
-        tenant.UpdateTime = ChinaTime.Now;
-        await _db.SaveChangesAsync();
+        if (request.ExpireTime.HasValue && request.ExpireTime.Value <= ChinaTime.Now)
+            return ApiResponse.Error("到期时间必须晚于当前时间", 400);
 
-        // Sync permissions for admin
-        await _tenantPermService.CopyFromPackage(tenantId, newPackage.Id);
+        using var tx = await _db.Database.BeginTransactionAsync();
 
-        // Sync permissions for built-in roles (店长)
-        var managerRole = await _db.TenantRoles
-            .FirstOrDefaultAsync(r => r.TenantId == tenantId && r.IsSystem && r.Name == "店长");
-        if (managerRole != null)
+        try
         {
-            var packageCodes = await _db.PackagePermissions
-                .Where(pp => pp.PackageId == newPackage.Id)
-                .Select(pp => pp.PermissionCode)
-                .ToListAsync();
-
-            var existing = await _db.TenantRolePermissions
-                .Where(rp => rp.RoleId == managerRole.Id)
-                .ToListAsync();
-            _db.TenantRolePermissions.RemoveRange(existing);
-
-            foreach (var code in packageCodes)
-            {
-                _db.TenantRolePermissions.Add(new Models.TenantRolePermission
-                {
-                    RoleId = managerRole.Id,
-                    PermissionCode = code
-                });
-            }
+            tenant.PackageId = newPackage.Id;
+            tenant.PackageExpireTime = request.ExpireTime;
+            tenant.StaffLimit = newPackage.MaxStaff;
+            tenant.StoreLimit = newPackage.MaxStores;
+            tenant.UpdateTime = ChinaTime.Now;
             await _db.SaveChangesAsync();
+
+            // Sync permissions for admin
+            await _tenantPermService.CopyFromPackage(tenantId, newPackage.Id);
+
+            // Sync permissions for built-in roles (店长)
+            var managerRole = await _db.TenantRoles
+                .FirstOrDefaultAsync(r => r.TenantId == tenantId && r.IsSystem && r.Name == "店长");
+            if (managerRole != null)
+            {
+                var packageCodes = await _db.PackagePermissions
+                    .Where(pp => pp.PackageId == newPackage.Id)
+                    .Select(pp => pp.PermissionCode)
+                    .ToListAsync();
+
+                var existing = await _db.TenantRolePermissions
+                    .Where(rp => rp.RoleId == managerRole.Id)
+                    .ToListAsync();
+                _db.TenantRolePermissions.RemoveRange(existing);
+
+                foreach (var code in packageCodes)
+                {
+                    _db.TenantRolePermissions.Add(new Models.TenantRolePermission
+                    {
+                        RoleId = managerRole.Id,
+                        PermissionCode = code
+                    });
+                }
+                await _db.SaveChangesAsync();
+            }
+
+            await tx.CommitAsync();
+        }
+        catch
+        {
+            await tx.RollbackAsync();
+            throw;
         }
 
         return ApiResponse.Success(null, "升级成功");

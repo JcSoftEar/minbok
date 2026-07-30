@@ -342,6 +342,10 @@ public class AuthController : ControllerBase
         _db.TenantRoles.Add(staffRole);
         await _db.SaveChangesAsync();
 
+        // Assign admin user to 店长 role
+        tenantUser.RoleId = managerRole.Id;
+        await _db.SaveChangesAsync();
+
         // Copy package permissions to 店长 role
         var packageCodes = await _db.PackagePermissions
             .Where(pp => pp.PackageId == packageId)

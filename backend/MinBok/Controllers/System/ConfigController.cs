@@ -18,7 +18,7 @@ public class ConfigController : ControllerBase
     }
 
     [HttpGet]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<ApiResponse> GetAll()
     {
         return await _configService.GetAll();

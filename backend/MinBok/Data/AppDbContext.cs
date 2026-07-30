@@ -111,6 +111,8 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Permission>().HasIndex(p => p.Code).IsUnique();
         modelBuilder.Entity<Config>().HasIndex(c => c.ConfigKey).IsUnique();
 
+        modelBuilder.Entity<Tenant>().HasIndex(t => t.TenantCode).IsUnique();
+
         // Composite indexes
         modelBuilder.Entity<UserRole>().HasIndex(ur => new { ur.UserId, ur.RoleId }).IsUnique();
         modelBuilder.Entity<RolePermission>().HasIndex(rp => new { rp.RoleId, rp.PermissionId }).IsUnique();
