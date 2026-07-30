@@ -35,6 +35,31 @@ public class TenantService
             .OrderByDescending(t => t.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
+            .Select(t => new
+            {
+                t.Id,
+                t.TenantName,
+                t.TenantCode,
+                t.ContactName,
+                t.ContactPhone,
+                t.PackageId,
+                PackageName = _db.Packages.Where(p => p.Id == (t.PackageId == 0 ? 1 : t.PackageId)).Select(p => p.Name).FirstOrDefault() ?? "未设置",
+                t.PackageExpireTime,
+                t.IndustryType,
+                t.StaffLimit,
+                t.StoreLimit,
+                t.MonthOrderLimit,
+                t.SmsBalance,
+                HasSchedule = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && pf.FeatureCode == "feature:scheduling"),
+                HasMember = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && pf.FeatureCode == "feature:member"),
+                HasCard = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && pf.FeatureCode == "feature:card"),
+                HasMarketing = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && pf.FeatureCode == "feature:marketing"),
+                HasReport = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && (pf.FeatureCode == "feature:report_basic" || pf.FeatureCode == "feature:report_advanced")),
+                HasMultiStore = _db.PackageFeatures.Any(pf => pf.PackageId == (t.PackageId == 0 ? 1 : t.PackageId) && pf.FeatureCode == "feature:multi-store"),
+                t.Status,
+                t.CreateTime,
+                t.UpdateTime
+            })
             .ToListAsync();
 
         return ApiResponse.SuccessWithTotal(list, total);

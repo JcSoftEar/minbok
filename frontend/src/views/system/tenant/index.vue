@@ -40,8 +40,8 @@
         <el-table-column prop="contactPhone" header-align="center" align="center"  label="联系电话" width="140" />
         <el-table-column prop="packageId" header-align="center" align="center"  label="套餐" width="100">
           <template #default="{ row }">
-            <el-tag :type="Number(row.packageId) === 4 ? 'danger' : Number(row.packageId) >= 2 ? 'warning' : 'info'">
-              {{ { 0: '免费版', 1: '基础版', 2: '标准版', 3: '商务版', 4: '企业版' }[Number(row.packageId)] || '未设置' }}
+            <el-tag :type="Number(row.packageId) >= 5 ? 'danger' : Number(row.packageId) >= 2 ? 'warning' : 'info'">
+              {{ row.packageName || '未设置' }}
             </el-tag>
           </template>
         </el-table-column>
@@ -124,11 +124,11 @@
         </el-form-item>
         <el-form-item label="套餐">
           <el-select v-model="form.packageId" placeholder="请选择套餐" style="width: 100%">
-            <el-option :value="0" label="免费版" />
-            <el-option :value="1" label="基础版 - 99元/年" />
-            <el-option :value="2" label="标准版 - 199元/年" />
-            <el-option :value="3" label="商务版 - 399元/年" />
-            <el-option :value="4" label="企业版 - 599元/年" />
+            <el-option :value="1" label="免费版" />
+            <el-option :value="2" label="基础版 - 99元/年" />
+            <el-option :value="3" label="标准版 - 199元/年" />
+            <el-option :value="4" label="商务版 - 399元/年" />
+            <el-option :value="5" label="旗舰版 - 599元/年" />
           </el-select>
         </el-form-item>
         <el-form-item label="到期时间">
@@ -155,11 +155,11 @@
         </el-form-item>
         <el-form-item label="套餐等级" prop="packageLevel">
           <el-select v-model="pkgForm.packageLevel" style="width: 100%">
-            <el-option :value="0" label="免费版" />
-            <el-option :value="1" label="基础版 - 99元/年" />
-            <el-option :value="2" label="标准版 - 199元/年" />
-            <el-option :value="3" label="商务版 - 399元/年" />
-            <el-option :value="4" label="企业版 - 599元/年" />
+            <el-option :value="1" label="免费版" />
+            <el-option :value="2" label="基础版 - 99元/年" />
+            <el-option :value="3" label="标准版 - 199元/年" />
+            <el-option :value="4" label="商务版 - 399元/年" />
+            <el-option :value="5" label="旗舰版 - 599元/年" />
           </el-select>
         </el-form-item>
         <el-form-item label="到期时间" prop="expireTime">
@@ -258,7 +258,7 @@ const form = reactive({
   contactName: '',
   contactPhone: '',
   email: '',
-  packageId: 0,
+  packageId: null,
   packageExpireTime: null,
   status: 1,
   staffLimit: 10,
@@ -284,7 +284,7 @@ const pkgLoading = ref(false)
 const pkgForm = reactive({
   tenantId: null,
   tenantName: '',
-  packageLevel: 0,
+  packageLevel: null,
   expireTime: null
 })
 
@@ -416,7 +416,7 @@ async function loadTenantPermissions(tenantId) {
       getTenantPermissions(tenantId)
     ])
     permissionTree.value = treeRes.data || []
-    const checkedCodes = permRes.data?.permissionCodes || []
+    const checkedCodes = permRes.data || []
     const checkedIds = findNodeIdsByCodes(permissionTree.value, checkedCodes)
     await nextTick()
     permTreeRef.value?.setCheckedKeys(checkedIds)

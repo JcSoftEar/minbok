@@ -32,57 +32,182 @@
     <div class="page-container">
       <div class="table-actions">
         <el-button type="primary" @click="openCreate">新增预约</el-button>
+        <div style="margin-left: auto">
+          <el-button-group>
+            <el-button :type="viewMode === 'calendar' ? 'primary' : 'default'" @click="switchToCalendar">日历视图</el-button>
+            <el-button :type="viewMode === 'list' ? 'primary' : 'default'" @click="viewMode = 'list'">列表视图</el-button>
+          </el-button-group>
+        </div>
       </div>
 
-      <el-table :data="list" v-loading="loading" stripe style="width: 100%">
-        <el-table-column prop="customerName" label="客户" width="100" />
-        <el-table-column prop="customerPhone" label="客户手机" width="120" />
-        <el-table-column prop="storeName" label="门店" width="120" />
-        <el-table-column label="预约日期" width="110">
-          <template #default="{ row }">{{ formatDate(row.appointmentDate) }}</template>
-        </el-table-column>
-        <el-table-column label="服务项目" min-width="160">
-          <template #default="{ row }">
-            <el-tag v-for="item in row.items" :key="item.id" size="small" style="margin-right: 4px; margin-bottom: 2px">
-              {{ item.serviceItemName }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="总时长" width="80">
-          <template #default="{ row }">{{ row.totalDuration }}分</template>
-        </el-table-column>
-        <el-table-column label="状态" width="80">
-          <template #default="{ row }">
-            <el-tag :type="statusTagType(row.status)" size="small">{{ statusLabel(row.status) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="280" fixed="right">
-          <template #default="{ row }">
-            <el-button type="primary" link size="small" @click="openDetail(row)">详情</el-button>
-            <el-button v-if="row.status === 0" type="success" link size="small" @click="openConfirm(row)">确认</el-button>
-            <el-button v-if="row.status === 1" type="warning" link size="small" @click="handleArrive(row)">已上门</el-button>
-            <el-button v-if="row.status === 2" type="primary" link size="small" @click="handleComplete(row)">完成</el-button>
-            <el-button v-if="row.status < 3" type="danger" link size="small" @click="openCancel(row)">取消</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <!-- List View -->
+      <template v-if="viewMode === 'list'">
+        <el-table :data="list" v-loading="loading" stripe style="width: 100%">
+          <el-table-column prop="customerName" label="客户" width="100" />
+          <el-table-column prop="customerPhone" label="客户手机" width="120" />
+          <el-table-column prop="storeName" label="门店" width="120" />
+          <el-table-column label="预约日期" width="110">
+            <template #default="{ row }">{{ formatDate(row.appointmentDate) }}</template>
+          </el-table-column>
+          <el-table-column label="时间" width="140">
+            <template #default="{ row }">
+              <template v-if="row.items && row.items.length > 0">
+                <span v-for="(item, idx) in row.items" :key="item.id">
+                  <template v-if="item.startTime">{{ item.startTime }}-{{ item.endTime }}</template>
+                  <template v-else>-</template>
+                  <template v-if="idx < row.items.length - 1"> / </template>
+                </span>
+              </template>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="服务项目" min-width="160">
+            <template #default="{ row }">
+              <el-tag v-for="item in row.items" :key="item.id" size="small" style="margin-right: 4px; margin-bottom: 2px">
+                {{ item.serviceItemName }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="总时长" width="80">
+            <template #default="{ row }">{{ row.totalDuration }}分</template>
+          </el-table-column>
+          <el-table-column label="状态" width="80">
+            <template #default="{ row }">
+              <el-tag :type="statusTagType(row.status)" size="small">{{ statusLabel(row.status) }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="280" fixed="right">
+            <template #default="{ row }">
+              <el-button type="primary" link size="small" @click="openDetail(row)">详情</el-button>
+              <el-button v-if="row.status === 0" type="success" link size="small" @click="openConfirm(row)">确认</el-button>
+              <el-button v-if="row.status === 1" type="warning" link size="small" @click="handleArrive(row)">已上门</el-button>
+              <el-button v-if="row.status === 2" type="primary" link size="small" @click="handleComplete(row)">完成</el-button>
+              <el-button v-if="row.status < 3" type="danger" link size="small" @click="openCancel(row)">取消</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
 
-      <el-pagination
-        v-model:current-page="query.page"
-        v-model:page-size="query.pageSize"
-        :total="total"
-        :page-sizes="[10, 20, 50]"
-        layout="total, sizes, prev, pager, next, jumper"
-        @change="fetchData"
-        style="margin-top: 16px; justify-content: flex-end"
-      />
-    </div>
+        <el-pagination
+          v-model:current-page="query.page"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          :page-sizes="[10, 20, 50]"
+          layout="total, sizes, prev, pager, next, jumper"
+          @change="fetchData"
+          style="margin-top: 16px; justify-content: flex-end"
+        />
+      </template>
 
-    <!-- Create/Edit Dialog -->
+      <!-- Calendar View -->
+      <template v-if="viewMode === 'calendar'">
+        <div class="cal-wrap">
+          <div class="cal-panel">
+            <div class="cal-top">
+              <button class="cal-nav-btn" @click="calMonthOffset(-1)">‹</button>
+              <span class="cal-month">{{ calYear }} 年 {{ calMonth + 1 }} 月</span>
+              <button class="cal-nav-btn" @click="calMonthOffset(1)">›</button>
+              <button class="cal-today-btn" @click="calGoToday">今天</button>
+              <div class="cal-spacer" />
+              <div class="cal-legend">
+                <span><i class="cal-dot" style="background:#BA7517"></i>待确认</span>
+                <span><i class="cal-dot" style="background:#0F6E56"></i>已确认</span>
+                <span><i class="cal-dot" style="background:#888780"></i>已完成</span>
+                <span><i class="cal-dot" style="background:#A32D2D"></i>已取消</span>
+              </div>
+            </div>
+            <div class="cal-grid-wrap">
+              <div class="cal-week">
+                <div v-for="w in weekDays" :key="w">{{ w }}</div>
+              </div>
+              <div class="cal-grid">
+                <div
+                  v-for="(cell, idx) in calCells"
+                  :key="idx"
+                  :class="['cal-cell', { out: !cell.isCurrent, today: cell.isToday, sel: cell.date === calSelected }]"
+                  @click="selectCalendarDate(cell.date)"
+                >
+                  <div class="cal-d">{{ cell.day }}</div>
+                  <div v-if="calendarReservations[cell.date]" class="cal-events">
+                    <div
+                      v-for="ev in calendarReservations[cell.date].slice(0, 3)"
+                      :key="ev.id"
+                      class="cal-ev"
+                      @click.stop="openDetail(ev)"
+                    >
+                      <i class="cal-dot-sm" :style="{ background: dotColor(ev.status) }" />
+                      <span class="cal-ev-time">{{ ev.items?.[0]?.startTime || '' }}</span>
+                      <span class="cal-ev-name">{{ ev.customerName }}</span>
+                    </div>
+                    <div v-if="calendarReservations[cell.date].length > 3" class="cal-more">
+                      +{{ calendarReservations[cell.date].length - 3 }} 更多
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cal-detail">
+            <div class="dh">
+              <span class="dh-title">{{ selectedDateLabel }}</span>
+              <span class="dh-count">{{ calendarDayReservations.length }} 单</span>
+            </div>
+            <div class="cal-store-filter" v-if="storeList.length > 0">
+              <el-select v-model="calStoreFilter" placeholder="全部门店" clearable size="small" style="width: 100%" @change="filterCalendarDayData">
+                <el-option v-for="s in storeList" :key="s.id" :label="s.storeName" :value="s.id" />
+              </el-select>
+            </div>
+            <div class="cal-stat">
+              <div class="cs">
+                <div class="cs-l">待确认</div>
+                <div class="cs-v" style="color:#BA7517">{{ calStatByStatus(0) }}</div>
+              </div>
+              <div class="cs">
+                <div class="cs-l">已确认</div>
+                <div class="cs-v" style="color:#0F6E56">{{ calStatByStatus(1) }}</div>
+              </div>
+              <div class="cs">
+                <div class="cs-l">已完成</div>
+                <div class="cs-v" style="color:#888780">{{ calStatByStatus(3) }}</div>
+              </div>
+              <div class="cs">
+                <div class="cs-l">已取消</div>
+                <div class="cs-v" style="color:#A32D2D">{{ calStatByStatus(4) }}</div>
+              </div>
+            </div>
+            <div v-if="calLoading" v-loading="true" style="height: 200px" />
+            <template v-else>
+              <div v-if="calendarDayReservations.length === 0" class="cal-empty">
+                该日期暂无预约
+              </div>
+              <div v-else class="cal-list">
+                <div v-for="res in calendarDayReservations" :key="res.id" class="cal-card" @click="openDetail(res)">
+                  <div class="cal-card-top">
+                    <span class="cal-card-time">{{ res.items?.[0]?.startTime || '--' }}</span>
+                    <span :class="['badge', statusBadge(res.status)]">{{ statusLabel(res.status) }}</span>
+                  </div>
+                  <div class="cal-card-body">
+                    <span class="cal-card-name">{{ res.customerName }}</span>
+                    <span class="cal-card-phone">{{ res.customerPhone }}</span>
+                  </div>
+                  <div class="cal-card-items">
+                    <span v-for="it in res.items" :key="it.id" class="cal-card-svc">
+                      {{ it.serviceItemName }}<template v-if="it.staffName"> · {{ it.staffName }}</template>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      </div>
+
+      <!-- Create Dialog -->
     <el-dialog v-model="createVisible" title="新增预约" width="650px" :close-on-click-modal="false">
       <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-width="100px">
         <el-form-item label="门店" prop="storeId">
-          <el-select v-model="createForm.storeId" placeholder="选择门店" filterable style="width: 100%">
+          <el-select v-model="createForm.storeId" placeholder="选择门店" filterable style="width: 100%" @change="onStoreChange">
             <el-option v-for="s in storeList" :key="s.id" :label="s.storeName" :value="s.id" />
           </el-select>
         </el-form-item>
@@ -101,11 +226,24 @@
         </el-form-item>
         <el-form-item label="服务项目" prop="items">
           <div style="width: 100%">
-            <div v-for="(item, idx) in createForm.items" :key="idx" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center">
-              <el-select v-model="item.serviceItemId" placeholder="选择项目" filterable style="width: 200px">
+            <div v-for="(item, idx) in createForm.items" :key="idx" class="create-item-row">
+              <el-select v-model="item.serviceItemId" placeholder="选择项目" filterable style="width: 160px" @change="onServiceItemChange(idx)">
                 <el-option v-for="si in serviceItemList" :key="si.id" :label="si.name" :value="si.id" />
               </el-select>
-              <el-time-picker v-model="item.startTime" format="HH:mm" placeholder="开始时间" style="width: 130px" />
+              <el-time-select
+                v-model="item.startTime"
+                start="00:00"
+                end="23:55"
+                step="00:05"
+                placeholder="开始时间"
+                style="width: 130px"
+              />
+              <el-select v-if="!isFreeVersion" v-model="item.staffId" placeholder="选择员工" filterable clearable style="width: 140px">
+                <el-option v-for="s in staffList" :key="s.id" :label="s.name" :value="s.id" />
+              </el-select>
+              <span v-if="item.startTime && item.serviceItemId" class="time-preview">
+                {{ item.startTime }}-{{ calcEndTime(item) }}
+              </span>
               <el-button type="danger" :icon="Delete" circle size="small" @click="removeItem(idx)" />
             </div>
             <el-button type="primary" link @click="addItem">+ 添加项目</el-button>
@@ -132,7 +270,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="开始时间">
-            <el-time-picker v-model="item.startTime" format="HH:mm" placeholder="开始时间" style="width: 100%" />
+            <el-time-select v-model="item.startTime" start="00:00" end="23:55" step="00:05" placeholder="开始时间" style="width: 100%" />
           </el-form-item>
         </div>
       </el-form>
@@ -189,13 +327,17 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { getReservationList, createReservation, confirmReservation, markArrived, completeReservation, cancelReservation } from '../../../api/reservations'
 import { getStoreList } from '../../../api/stores'
 import { getServiceItemList } from '../../../api/service-items'
 import { getAllStaff } from '../../../api/staff'
+import { useAuthStore } from '../../../stores/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Delete } from '@element-plus/icons-vue'
+
+const authStore = useAuthStore()
+const isFreeVersion = computed(() => authStore.packageId === 1)
 
 const loading = ref(false)
 const list = ref([])
@@ -230,6 +372,149 @@ function formatTime(val) {
   if (!val) return ''
   const d = new Date(val)
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+// ---- Calendar View ----
+const viewMode = ref('calendar')
+const calYear = ref(2026)
+const calMonth = ref(6) // 0-indexed
+const calSelected = ref('')
+const weekDays = ['日', '一', '二', '三', '四', '五', '六']
+const calCells = ref([])
+const calendarReservations = ref({})
+const calendarDayReservations = ref([])
+const calLoading = ref(false)
+const calStoreFilter = ref(null)
+const selectedDate = ref('')
+
+const selectedDateLabel = computed(() => {
+  if (!selectedDate.value) return '请选择日期'
+  return formatDate(selectedDate.value)
+})
+
+const dotColors = { 0: '#BA7517', 1: '#0F6E56', 2: '#6C5CE7', 3: '#888780', 4: '#A32D2D' }
+function dotColor(s) { return dotColors[s] || '#888780' }
+
+function statusBadge(s) {
+  const map = { 0: 'pending', 1: 'confirmed', 2: 'arrived', 3: 'done', 4: 'cancelled' }
+  return map[s] || 'done'
+}
+
+function generateCalCells(year, month) {
+  const firstDay = new Date(year, month, 1)
+  const lastDay = new Date(year, month + 1, 0)
+  const startWeekday = firstDay.getDay()
+  const daysInMonth = lastDay.getDate()
+  const today = new Date()
+  const todayStr = formatDate(today)
+  const cells = []
+
+  // Previous month padding
+  const prevLastDay = new Date(year, month, 0).getDate()
+  for (let i = startWeekday - 1; i >= 0; i--) {
+    const d = prevLastDay - i
+    const date = formatDate(new Date(year, month - 1, d))
+    cells.push({ day: d, date, isCurrent: false, isToday: date === todayStr })
+  }
+
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = formatDate(new Date(year, month, d))
+    cells.push({ day: d, date, isCurrent: true, isToday: date === todayStr })
+  }
+
+  // Next month padding (fill to 42)
+  const remaining = 42 - cells.length
+  for (let d = 1; d <= remaining; d++) {
+    const date = formatDate(new Date(year, month + 1, d))
+    cells.push({ day: d, date, isCurrent: false, isToday: date === todayStr })
+  }
+
+  return cells
+}
+
+function calMonthOffset(offset) {
+  calMonth.value += offset
+  if (calMonth.value < 0) { calMonth.value = 11; calYear.value-- }
+  if (calMonth.value > 11) { calMonth.value = 0; calYear.value++ }
+  calCells.value = generateCalCells(calYear.value, calMonth.value)
+  loadCalendarMonth()
+}
+
+function calGoToday() {
+  const now = new Date()
+  calYear.value = now.getFullYear()
+  calMonth.value = now.getMonth()
+  calCells.value = generateCalCells(calYear.value, calMonth.value)
+  selectCalendarDate(formatDate(now))
+  loadCalendarMonth()
+}
+
+function calStatByStatus(status) {
+  return calendarDayReservations.value.filter(r => r.status === status).length
+}
+
+async function switchToCalendar() {
+  viewMode.value = 'calendar'
+  const now = new Date()
+  calYear.value = now.getFullYear()
+  calMonth.value = now.getMonth()
+  calCells.value = generateCalCells(calYear.value, calMonth.value)
+  selectedDate.value = formatDate(now)
+  calSelected.value = selectedDate.value
+  await loadCalendarMonth()
+}
+
+function selectCalendarDate(dayStr) {
+  selectedDate.value = dayStr
+  calSelected.value = dayStr
+  filterCalendarDayData()
+}
+
+function filterCalendarDayData() {
+  const raw = calendarReservations.value[selectedDate.value] || []
+  if (calStoreFilter.value) {
+    calendarDayReservations.value = raw.filter(r => r.storeId === calStoreFilter.value)
+  } else {
+    calendarDayReservations.value = raw
+  }
+}
+
+async function loadCalendarMonth() {
+  calLoading.value = true
+  try {
+    const monthStart = new Date(calYear.value, calMonth.value, 1)
+    const monthEnd = new Date(calYear.value, calMonth.value + 1, 0)
+
+    const params = {
+      page: 1,
+      pageSize: 999,
+      dateFrom: monthStart.toISOString(),
+      dateTo: monthEnd.toISOString(),
+      storeId: query.storeId || undefined,
+      customerPhone: query.customerPhone || undefined,
+      status: query.status || undefined
+    }
+    Object.keys(params).forEach(k => { if (params[k] === undefined || params[k] === '') delete params[k] })
+
+    const res = await getReservationList(params)
+    const data = res.data || []
+
+    // Group by date
+    const grouped = {}
+    for (const r of data) {
+      const dateKey = formatDate(r.appointmentDate)
+      if (!grouped[dateKey]) grouped[dateKey] = []
+      grouped[dateKey].push(r)
+    }
+    calendarReservations.value = grouped
+    filterCalendarDayData()
+  } catch {
+    calendarReservations.value = {}
+    calendarDayReservations.value = []
+  } finally {
+    calLoading.value = false
+  }
 }
 
 function search() {
@@ -289,11 +574,44 @@ const createRules = {
 }
 
 function addItem() {
-  createForm.items.push({ serviceItemId: null, startTime: null })
+  createForm.items.push({ serviceItemId: null, staffId: null, startTime: null })
 }
 
 function removeItem(idx) {
   createForm.items.splice(idx, 1)
+}
+
+function getServiceItemDuration(serviceItemId) {
+  const item = serviceItemList.value.find(s => s.id === serviceItemId)
+  return item ? item.duration : 0
+}
+
+function calcEndTime(item) {
+  if (!item.startTime || !item.serviceItemId) return ''
+  const dur = getServiceItemDuration(item.serviceItemId)
+  if (!dur) return ''
+  const [h, m] = item.startTime.split(':').map(Number)
+  const totalMin = h * 60 + m + dur
+  const endH = Math.floor(totalMin / 60) % 24
+  const endM = totalMin % 60
+  return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`
+}
+
+function getStoreBusinessHours(storeId) {
+  const store = storeList.value.find(s => s.id === storeId)
+  return store?.businessHours || ''
+}
+
+function onStoreChange() {
+  // Clear items when store changes to avoid stale data
+}
+
+function onServiceItemChange(idx) {
+  // Clear time if duration changes
+  const item = createForm.items[idx]
+  if (item.startTime && !getServiceItemDuration(item.serviceItemId)) {
+    item.startTime = null
+  }
 }
 
 function openCreate() {
@@ -301,7 +619,7 @@ function openCreate() {
   createForm.customerName = ''
   createForm.customerPhone = ''
   createForm.appointmentDate = null
-  createForm.items = [{ serviceItemId: null, startTime: null }]
+  createForm.items = [{ serviceItemId: null, staffId: null, startTime: null }]
   createForm.remark = ''
   createVisible.value = true
 }
@@ -317,6 +635,36 @@ async function handleCreate() {
     ElMessage.error('请为每个项目选择服务项目')
     return
   }
+  if (createForm.items.some(item => !item.startTime)) {
+    ElMessage.error('请为每个项目选择开始时间')
+    return
+  }
+
+  // Check business hours for each item
+  const businessHours = getStoreBusinessHours(createForm.storeId)
+  if (businessHours) {
+    const match = businessHours.match(/(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})/)
+    if (match) {
+      const openTime = match[1]
+      const closeTime = match[2]
+      for (const item of createForm.items) {
+        const endTime = calcEndTime(item)
+        if (item.startTime < openTime || (endTime && endTime > closeTime)) {
+          try {
+            await ElMessageBox.confirm(
+              `预约时间 ${item.startTime}-${endTime} 超出营业范围（${businessHours}），是否继续？`,
+              '营业时间提醒',
+              { confirmButtonText: '继续创建', cancelButtonText: '取消', type: 'warning' }
+            )
+          } catch {
+            return // User cancelled
+          }
+          break // Only show once
+        }
+      }
+    }
+  }
+
   submitLoading.value = true
   try {
     await createReservation({
@@ -327,7 +675,8 @@ async function handleCreate() {
       remark: createForm.remark,
       items: createForm.items.map(item => ({
         serviceItemId: item.serviceItemId,
-        startTime: formatTime(item.startTime)
+        staffId: item.staffId || null,
+        startTime: item.startTime
       }))
     })
     ElMessage.success('预约创建成功')
@@ -353,13 +702,12 @@ function openConfirm(row) {
     itemId: item.id,
     serviceItemName: item.serviceItemName,
     staffId: item.staffId || null,
-    startTime: item.startTime ? new Date(`2000-01-01T${item.startTime}:00`) : null
+    startTime: item.startTime || null
   }))
   confirmVisible.value = true
 }
 
 async function handleConfirm() {
-  // Validate all items have staff and time assigned
   for (const item of confirmItems.value) {
     if (!item.staffId) {
       ElMessage.error(`请为「${item.serviceItemName}」选择员工`)
@@ -376,7 +724,7 @@ async function handleConfirm() {
       items: confirmItems.value.map(item => ({
         itemId: item.itemId,
         staffId: item.staffId,
-        startTime: formatTime(item.startTime)
+        startTime: item.startTime
       }))
     })
     ElMessage.success('已确认')
@@ -455,9 +803,426 @@ onMounted(async () => {
   storeList.value = storesRes.data || []
   staffList.value = staffRes.data || []
   serviceItemList.value = servicesRes.data || []
-  fetchData()
+  const now = new Date()
+  calYear.value = now.getFullYear()
+  calMonth.value = now.getMonth()
+  calCells.value = generateCalCells(calYear.value, calMonth.value)
+  selectedDate.value = formatDate(now)
+  calSelected.value = selectedDate.value
+  await Promise.all([fetchData(), loadCalendarMonth()])
 })
 </script>
 <style scoped>
+.create-item-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.time-preview {
+  font-size: 12px;
+  color: #909399;
+  white-space: nowrap;
+}
+
 :deep(.el-divider) { margin: 16px 0; }
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* ===== Calendar View ===== */
+
+.cal-wrap {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 16px;
+}
+
+.cal-panel {
+  flex: 0 1 1200px;
+  max-width: 1200px;
+  min-width: 0;
+}
+
+.cal-detail {
+  flex: 1 1 360px;
+  min-width: 320px;
+  background: #fff;
+  border: 1px solid #E7E5DF;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+/* Top bar */
+.cal-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.cal-nav-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #E7E5DF;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2C2C2A;
+  transition: all 0.15s;
+}
+
+.cal-nav-btn:hover {
+  background: #F3F1FE;
+  border-color: #6C5CE7;
+  color: #6C5CE7;
+}
+
+.cal-month {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2C2C2A;
+  min-width: 140px;
+  text-align: center;
+}
+
+.cal-today-btn {
+  margin-left: 4px;
+  padding: 6px 14px;
+  border: 1px solid #E7E5DF;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  color: #2C2C2A;
+  transition: all 0.15s;
+}
+
+.cal-today-btn:hover {
+  background: #F3F1FE;
+  border-color: #6C5CE7;
+  color: #6C5CE7;
+}
+
+.cal-spacer {
+  flex: 1;
+}
+
+.cal-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: #6B6B68;
+}
+
+.cal-legend span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Week header */
+.cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: #FAF9F6;
+  border: 1px solid #E7E5DF;
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+}
+
+.cal-week div {
+  padding: 10px 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6B6B68;
+  border-right: 1px solid #E7E5DF;
+}
+
+.cal-week div:last-child { border-right: none; }
+
+/* Grid */
+.cal-grid-wrap {
+  border: 1px solid #E7E5DF;
+  border-radius: 0 0 14px 14px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.cal-cell {
+  min-height: 104px;
+  padding: 8px;
+  border-right: 1px solid #F0EFEA;
+  border-bottom: 1px solid #F0EFEA;
+  cursor: pointer;
+  transition: background 0.1s;
+  position: relative;
+}
+
+.cal-cell:nth-child(7n) { border-right: none; }
+
+.cal-cell:hover {
+  background: #FBFAF8;
+}
+
+.cal-cell.out {
+  background: #FCFBF9;
+}
+
+.cal-cell.out .cal-d {
+  color: #C5C4BF;
+}
+
+.cal-cell.today {
+  box-shadow: inset 0 0 0 2px #6C5CE7;
+}
+
+.cal-cell.sel {
+  background: #F3F1FE;
+}
+
+.cal-d {
+  font-size: 14px;
+  font-weight: 500;
+  color: #2C2C2A;
+  margin-bottom: 4px;
+}
+
+/* Event chips */
+.cal-events {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cal-ev {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border: 1px solid #E7E5DF;
+  background: #fff;
+  overflow: hidden;
+}
+
+.cal-ev:hover {
+  background: #F3F1FE;
+  border-color: #6C5CE7;
+}
+
+.cal-dot-sm {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cal-ev-time {
+  color: #6B6B68;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.cal-ev-name {
+  color: #2C2C2A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-more {
+  font-size: 11px;
+  color: #6C5CE7;
+  padding: 2px 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.cal-more:hover {
+  text-decoration: underline;
+}
+
+/* Detail sidebar */
+.dh {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+
+.dh-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2C2C2A;
+}
+
+.dh-count {
+  font-size: 13px;
+  color: #6B6B68;
+}
+
+/* Stat cards */
+.cal-stat {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.cs {
+  background: #F7F6F3;
+  border-radius: 10px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.cs-l {
+  font-size: 11px;
+  color: #6B6B68;
+  margin-bottom: 4px;
+}
+
+.cs-v {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Reservation cards */
+.cal-empty {
+  text-align: center;
+  padding: 48px 0;
+  color: #C5C4BF;
+  font-size: 14px;
+}
+
+.cal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.cal-card {
+  border: 1px solid #E7E5DF;
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: #fff;
+}
+
+.cal-card:hover {
+  border-color: #6C5CE7;
+  box-shadow: 0 2px 8px rgba(108, 92, 231, 0.08);
+}
+
+.cal-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.cal-card-time {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6C5CE7;
+}
+
+.cal-card-body {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.cal-card-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2C2C2A;
+}
+
+.cal-card-phone {
+  font-size: 12px;
+  color: #6B6B68;
+}
+
+.cal-card-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cal-card-svc {
+  font-size: 12px;
+  color: #6B6B68;
+  background: #F7F6F3;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.cal-store-filter {
+  margin-bottom: 14px;
+}
+
+/* Status badges */
+.badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.badge.pending {
+  background: #FEF3D7;
+  color: #BA7517;
+}
+
+.badge.confirmed {
+  background: #E0F2E9;
+  color: #0F6E56;
+}
+
+.badge.arrived {
+  background: #F3F1FE;
+  color: #6C5CE7;
+}
+
+.badge.done {
+  background: #F0EFEA;
+  color: #6B6B68;
+}
+
+.badge.cancelled {
+  background: #FBE6E6;
+  color: #A32D2D;
+}
 </style>

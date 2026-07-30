@@ -103,71 +103,40 @@ public class TenantAuthService
             ? await _roleService.GetUserPermissions(tenantUserId.Value)
             : new List<string>();
 
-        // 查询套餐绑定的功能列表
         var features = await _db.PackageFeatures
             .Where(pf => pf.PackageId == tenant.PackageId)
             .Select(pf => pf.FeatureCode)
             .ToListAsync();
         var featureSet = features.ToHashSet();
 
-        bool HasPerm(string code) => permissions.Contains(code);
-        bool HasFeature(string code) => featureSet.Contains(code);
-
         var menus = new List<object>();
 
+        // 首页 - always show
         menus.Add(new { name = "首页", path = "/dashboard", icon = "HomeFilled" });
 
-        if (HasPerm("store:view"))
-            menus.Add(new { name = "门店管理", path = "/tenant/stores", icon = "Shop" });
+        // 从 TenantPermission 表动态生成菜单（Type=0 为菜单模块，ParentId=0 为顶级）
+        var modules = await _db.TenantPermissions
+            .Where(p => p.Type == 0 && p.ParentId == 0 && p.Status == 1 && p.Visible == 1)
+            .OrderBy(p => p.Sort)
+            .ToListAsync();
 
-        bool hasServiceMenu = HasPerm("category:view") || HasPerm("service:view") || (HasFeature("feature:scheduling") && HasPerm("staff:view"));
-        if (hasServiceMenu)
+        foreach (var module in modules)
         {
-            var serviceChildren = new List<object>();
-            if (HasPerm("category:view"))
-                serviceChildren.Add(new { name = "服务分类", path = "/tenant/services/categories", icon = "Menu" });
-            if (HasPerm("service:view"))
-                serviceChildren.Add(new { name = "服务项目", path = "/tenant/services/items", icon = "ShoppingCart" });
-            if (HasFeature("feature:scheduling") && HasPerm("staff:view"))
-                serviceChildren.Add(new { name = "员工管理", path = "/tenant/services/staff", icon = "User" });
-            if (HasFeature("feature:scheduling") && HasPerm("schedule:view"))
-                serviceChildren.Add(new { name = "排班管理", path = "/tenant/services/schedule", icon = "Calendar" });
+            // 权限检查：必须有 {code}:view
+            if (!permissions.Contains($"{module.Code}:view"))
+                continue;
 
-            if (serviceChildren.Count > 0)
-                menus.Add(new { name = "服务管理", icon = "List", children = serviceChildren });
+            // 功能模块检查：如果有 FeatureCode，套餐必须包含该功能
+            if (!string.IsNullOrEmpty(module.FeatureCode) && !featureSet.Contains(module.FeatureCode))
+                continue;
+
+            menus.Add(new
+            {
+                name = module.Name,
+                path = module.Path,
+                icon = module.Icon
+            });
         }
-
-        bool hasSystemMenu = HasPerm("user:view") || HasPerm("role:view");
-        if (hasSystemMenu)
-        {
-            var systemChildren = new List<object>();
-            if (HasPerm("user:view"))
-                systemChildren.Add(new { name = "用户管理", path = "/tenant/users", icon = "User" });
-            if (HasPerm("role:view"))
-                systemChildren.Add(new { name = "角色管理", path = "/tenant/roles", icon = "Avatar" });
-
-            if (systemChildren.Count > 0)
-                menus.Add(new { name = "系统管理", icon = "Setting", children = systemChildren });
-        }
-
-        if (HasPerm("settings:view"))
-            menus.Add(new { name = "设置", path = "/tenant/settings", icon = "Tools" });
-
-        if (HasFeature("feature:booking"))
-        {
-            if (HasPerm("reservation:view"))
-                menus.Add(new { name = "预约管理", path = "/tenant/reservations", icon = "Calendar" });
-            if (HasPerm("customer:view"))
-                menus.Add(new { name = "客户管理", path = "/tenant/customers", icon = "User" });
-        }
-        if (HasFeature("feature:member") && HasPerm("member:view"))
-            menus.Add(new { name = "会员管理", path = "/tenant/members", icon = "Avatar" });
-        if (HasFeature("feature:card") && HasPerm("card:view"))
-            menus.Add(new { name = "会员卡", path = "/tenant/cards", icon = "CreditCard" });
-        if (HasFeature("feature:marketing") && HasPerm("marketing:view"))
-            menus.Add(new { name = "营销", path = "/tenant/marketing", icon = "Promotion" });
-        if (HasFeature("feature:report") && HasPerm("report:view"))
-            menus.Add(new { name = "报表", path = "/tenant/reports", icon = "DataAnalysis" });
 
         return menus;
     }

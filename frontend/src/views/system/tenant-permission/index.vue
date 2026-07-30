@@ -250,8 +250,7 @@ const form = reactive({
 const formRules = {
   name: [{ required: true, message: '请输入名称', trigger: 'blur' }],
   code: [
-    { required: true, message: '请输入权限编码', trigger: 'blur' },
-    { pattern: /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/i, message: '格式应为 module:action', trigger: 'blur' }
+    { required: true, message: '请输入权限编码', trigger: 'blur' }
   ],
   type: [{ required: true, message: '请选择类型', trigger: 'change' }],
   module: [{ required: true, message: '请输入模块', trigger: 'blur' }]

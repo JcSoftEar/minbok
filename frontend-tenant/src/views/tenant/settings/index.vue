@@ -5,129 +5,417 @@
     </div>
 
     <el-tabs v-model="activeTab">
-      <el-tab-pane label="基本信息" name="profile">
-        <el-form ref="profileFormRef" :model="profileForm" :rules="profileRules" label-width="100px" style="max-width: 500px; margin-top: 20px">
-          <el-form-item label="租户名称">
-            <el-input :model-value="authStore.tenantName" disabled />
-          </el-form-item>
-          <el-form-item label="用户名">
-            <el-input :model-value="authStore.userInfo?.username || ''" disabled />
-          </el-form-item>
-          <el-form-item label="姓名" prop="realName">
-            <el-input v-model="profileForm.realName" placeholder="姓名" />
-          </el-form-item>
-          <el-form-item label="电话" prop="phone">
-            <el-input v-model="profileForm.phone" placeholder="电话" />
-          </el-form-item>
-          <el-form-item label="邮箱" prop="email">
-            <el-input v-model="profileForm.email" placeholder="邮箱" />
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" :loading="profileLoading" @click="handleUpdateProfile">保存</el-button>
-          </el-form-item>
-        </el-form>
+      <!-- Tab 1: 租户信息 -->
+      <el-tab-pane label="租户信息" name="info">
+        <div class="settings-layout">
+          <div class="settings-form-section">
+            <h3 class="section-title">基本信息</h3>
+            <el-form ref="infoFormRef" :model="infoForm" :rules="infoRules" label-width="100px" style="max-width: 500px">
+              <el-form-item label="租户名称">
+                <el-input :model-value="tenantInfo.tenantName" disabled />
+              </el-form-item>
+              <el-form-item label="联系人" prop="contactName">
+                <el-input v-model="infoForm.contactName" placeholder="联系人姓名" />
+              </el-form-item>
+              <el-form-item label="联系电话" prop="contactPhone">
+                <el-input v-model="infoForm.contactPhone" placeholder="联系电话" />
+              </el-form-item>
+              <el-form-item label="所属行业">
+                <el-input :model-value="industryLabels[tenantInfo.industryType] || '未设置'" disabled />
+              </el-form-item>
+              <el-form-item>
+                <el-button type="primary" :loading="infoLoading" @click="handleUpdateInfo">保存</el-button>
+              </el-form-item>
+            </el-form>
+          </div>
+
+          <div class="settings-package-section">
+            <h3 class="section-title">当前套餐</h3>
+            <el-card shadow="never" class="package-card">
+              <div class="package-name">{{ packageInfo.packageName || '未设置' }}</div>
+              <div class="package-level-tag">
+                <el-tag :type="levelTagType" size="small">{{ packageInfo.levelLabel }}</el-tag>
+              </div>
+              <el-divider />
+              <div class="package-details">
+                <div class="detail-row">
+                  <span class="detail-label">到期时间</span>
+                  <span class="detail-value">{{ packageInfo.packageExpireTime || '永久' }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">员工上限</span>
+                  <span class="detail-value">{{ packageInfo.staffLimit > 0 ? packageInfo.staffLimit + ' 人' : '不限' }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">门店上限</span>
+                  <span class="detail-value">{{ packageInfo.storeLimit > 0 ? packageInfo.storeLimit + ' 个' : '不限' }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">月订单上限</span>
+                  <span class="detail-value">{{ packageInfo.monthOrderLimit > 0 ? packageInfo.monthOrderLimit + ' 单' : '不限' }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">短信余额</span>
+                  <span class="detail-value">{{ packageInfo.smsBalance }} 条</span>
+                </div>
+              </div>
+              <el-divider />
+              <el-button type="primary" plain @click="activeTab = 'upgrade'">升级套餐</el-button>
+            </el-card>
+          </div>
+        </div>
       </el-tab-pane>
 
-      <el-tab-pane label="修改密码" name="password">
-        <el-form ref="pwdFormRef" :model="pwdForm" :rules="pwdRules" label-width="120px" style="max-width: 500px; margin-top: 20px">
-          <el-form-item label="旧密码" prop="oldPassword">
-            <el-input v-model="pwdForm.oldPassword" type="password" show-password placeholder="旧密码" />
-          </el-form-item>
-          <el-form-item label="新密码" prop="newPassword">
-            <el-input v-model="pwdForm.newPassword" type="password" show-password placeholder="新密码" />
-          </el-form-item>
-          <el-form-item label="确认密码" prop="confirmPassword">
-            <el-input v-model="pwdForm.confirmPassword" type="password" show-password placeholder="确认密码" />
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" :loading="pwdLoading" @click="handleChangePassword">确认修改</el-button>
-          </el-form-item>
-        </el-form>
+      <!-- Tab 2: 升级套餐 -->
+      <el-tab-pane label="升级套餐" name="upgrade">
+        <div style="margin-top: 16px">
+          <div v-if="upgradeLoading" v-loading="true" style="height: 200px" />
+          <template v-else>
+            <div v-if="upgradeError" class="error-state">
+              <el-result icon="error" title="加载失败" :sub-title="upgradeError">
+                <template #extra>
+                  <el-button type="primary" @click="loadPackages">重新加载</el-button>
+                </template>
+              </el-result>
+            </div>
+            <template v-else>
+              <div class="upgrade-hint">
+                当前套餐：<strong>{{ tenantInfo.packageName || '未设置' }}</strong>
+                <span v-if="!canUpgrade" style="margin-left: 12px; color: #909399">（已是最高级套餐）</span>
+              </div>
+              <el-row :gutter="20" style="margin-top: 16px">
+                <el-col v-for="pkg in availablePackages" :key="pkg.id" :span="8">
+                  <el-card
+                    shadow="hover"
+                    :class="['package-option', { 'is-selected': upgradeForm.packageId === pkg.id, 'is-current': pkg.id === tenantInfo.packageId }]"
+                    @click="selectPackage(pkg)"
+                  >
+                    <div class="package-option-header">
+                      <span class="package-option-name">{{ pkg.name }}</span>
+                      <el-tag v-if="pkg.id === tenantInfo.packageId" type="info" size="small">当前</el-tag>
+                    </div>
+                    <div class="package-option-price">¥{{ pkg.price }}/月</div>
+                    <el-divider />
+                    <div class="package-option-features">
+                      <div class="feature-item" v-for="f in pkg.featureList" :key="f">
+                        <el-icon><Check /></el-icon> {{ f }}
+                      </div>
+                    </div>
+                  </el-card>
+                </el-col>
+              </el-row>
+              <div v-if="upgradeForm.packageId" style="margin-top: 24px">
+                <el-button type="primary" :loading="upgradeSubmitLoading" size="large" @click="handleUpgrade">
+                  确认升级至 {{ selectedPackage?.name }}
+                </el-button>
+              </div>
+            </template>
+          </template>
+        </div>
       </el-tab-pane>
-    </el-tabs>
+
+      </el-tabs>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { useAuthStore } from '../../../stores/auth'
-import { updateProfile, changePassword } from '../../../api/auth'
-import { ElMessage } from 'element-plus'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Check } from '@element-plus/icons-vue'
+import { getTenantSettings, updateTenantSettings, upgradeTenantPackage } from '../../../api/tenant-settings'
+import { getPublicPackages } from '../../../api/packages'
 
-const authStore = useAuthStore()
-const activeTab = ref('profile')
+const activeTab = ref('info')
 
-// Profile
-const profileFormRef = ref(null)
-const profileLoading = ref(false)
-const profileForm = reactive({
-  realName: '',
-  phone: '',
-  email: ''
-})
-const profileRules = {
-  realName: [{ required: true, message: '请输入姓名', trigger: 'blur' }]
+const industryLabels = {
+  0: '餐饮',
+  1: '美容美发',
+  2: '医疗健康',
+  3: '教育培训',
+  4: '家政服务',
+  5: '其他'
 }
 
-// Password
-const pwdFormRef = ref(null)
-const pwdLoading = ref(false)
-const pwdForm = reactive({
-  oldPassword: '',
-  newPassword: '',
-  confirmPassword: ''
+// ---- Tenant info ----
+const tenantInfo = reactive({
+  id: 0,
+  tenantName: '',
+  contactName: '',
+  contactPhone: '',
+  industryType: null,
+  packageId: 0,
+  packageName: ''
 })
-const pwdRules = {
-  oldPassword: [{ required: true, message: '请输入旧密码', trigger: 'blur' }],
-  newPassword: [{ required: true, message: '请输入新密码', trigger: 'blur' }, { min: 6, message: '密码至少6位', trigger: 'blur' }],
-  confirmPassword: [{ required: true, message: '请确认新密码', trigger: 'blur' }]
-}
 
-onMounted(() => {
-  if (authStore.userInfo) {
-    profileForm.realName = authStore.userInfo.realName || ''
-    profileForm.phone = authStore.userInfo.phone || ''
-    profileForm.email = authStore.userInfo.email || ''
+const packageInfo = computed(() => {
+  const levelNames = ['', '免费版', '基础版', '标准版', '高级版', '旗舰版']
+  const level = tenantInfo.packageLevel || 0
+  return {
+    packageName: tenantInfo.packageName || '未设置',
+    packageExpireTime: tenantInfo.packageExpireTime
+      ? new Date(tenantInfo.packageExpireTime).toLocaleDateString('zh-CN')
+      : '永久',
+    staffLimit: tenantInfo.staffLimit,
+    storeLimit: tenantInfo.storeLimit,
+    monthOrderLimit: tenantInfo.monthOrderLimit,
+    smsBalance: tenantInfo.smsBalance,
+    levelLabel: levelNames[level] || '未知',
+    level: level
   }
 })
 
-async function handleUpdateProfile() {
-  const valid = await profileFormRef.value.validate().catch(() => false)
-  if (!valid) return
-  profileLoading.value = true
+const levelTagType = computed(() => {
+  const map = ['', 'info', 'info', 'warning', 'success', 'danger']
+  return map[packageInfo.value.level] || 'info'
+})
+
+const infoFormRef = ref(null)
+const infoLoading = ref(false)
+const infoForm = reactive({
+  contactName: '',
+  contactPhone: ''
+})
+const infoRules = {
+  contactName: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
+  contactPhone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }]
+}
+
+// ---- Package upgrade ----
+const upgradeLoading = ref(false)
+const upgradeError = ref('')
+const packages = ref([])
+const upgradeForm = reactive({ packageId: 0 })
+const upgradeSubmitLoading = ref(false)
+
+const availablePackages = computed(() => {
+  return packages.value.filter(p => p.level > (tenantInfo.packageLevel || 0))
+})
+
+const canUpgrade = computed(() => availablePackages.value.length > 0)
+
+const selectedPackage = computed(() => {
+  return packages.value.find(p => p.id === upgradeForm.packageId) || null
+})
+
+function selectPackage(pkg) {
+  if (pkg.id === tenantInfo.packageId) return
+  upgradeForm.packageId = pkg.id
+}
+
+onMounted(async () => {
+  await loadTenantSettings()
+  await loadPackages()
+})
+
+async function loadTenantSettings() {
   try {
-    await updateProfile({ nickname: profileForm.realName, phone: profileForm.phone, email: profileForm.email })
-    await authStore.fetchProfile()
+    const res = await getTenantSettings()
+    const data = res.data
+    Object.assign(tenantInfo, data)
+    infoForm.contactName = data.contactName || ''
+    infoForm.contactPhone = data.contactPhone || ''
+  } catch {
+    // handled by interceptor
+  }
+}
+
+async function loadPackages() {
+  upgradeLoading.value = true
+  upgradeError.value = ''
+  try {
+    const res = await getPublicPackages()
+    packages.value = res.data || []
+  } catch (e) {
+    upgradeError.value = e.message || '加载套餐列表失败'
+  } finally {
+    upgradeLoading.value = false
+  }
+}
+
+async function handleUpdateInfo() {
+  const valid = await infoFormRef.value.validate().catch(() => false)
+  if (!valid) return
+  infoLoading.value = true
+  try {
+    await updateTenantSettings({
+      tenantName: tenantInfo.tenantName,
+      contactName: infoForm.contactName,
+      contactPhone: infoForm.contactPhone
+    })
     ElMessage.success('保存成功')
+    await loadTenantSettings()
   } catch {
     // handled by interceptor
   } finally {
-    profileLoading.value = false
+    infoLoading.value = false
   }
 }
 
-async function handleChangePassword() {
-  const valid = await pwdFormRef.value.validate().catch(() => false)
-  if (!valid) return
-  if (pwdForm.newPassword !== pwdForm.confirmPassword) {
-    ElMessage.error('两次密码不一致')
+async function handleUpgrade() {
+  if (!upgradeForm.packageId) return
+  try {
+    await ElMessageBox.confirm(
+      `确认升级套餐至「${selectedPackage.value?.name}」？升级后套餐权限将立即生效。`,
+      '确认升级',
+      { type: 'warning', confirmButtonText: '确认升级', cancelButtonText: '取消' }
+    )
+  } catch {
     return
   }
-  pwdLoading.value = true
+
+  upgradeSubmitLoading.value = true
   try {
-    await changePassword({
-      oldPassword: pwdForm.oldPassword,
-      newPassword: pwdForm.newPassword,
-      confirmPassword: pwdForm.confirmPassword
+    const expireTime = new Date()
+    expireTime.setFullYear(expireTime.getFullYear() + 1)
+    await upgradeTenantPackage({
+      packageId: upgradeForm.packageId,
+      expireTime: expireTime.toISOString()
     })
-    ElMessage.success('密码修改成功')
-    pwdForm.oldPassword = ''
-    pwdForm.newPassword = ''
-    pwdForm.confirmPassword = ''
+    ElMessage.success('升级成功，套餐权限已更新')
+    upgradeForm.packageId = 0
+    await loadTenantSettings()
+    activeTab.value = 'info'
   } catch {
     // handled by interceptor
   } finally {
-    pwdLoading.value = false
+    upgradeSubmitLoading.value = false
   }
 }
+
 </script>
+
+<style scoped>
+.settings-layout {
+  display: flex;
+  gap: 32px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.settings-form-section {
+  flex: 1;
+  min-width: 400px;
+}
+
+.settings-package-section {
+  width: 360px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1E293B;
+  margin: 0 0 16px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.package-card {
+  border-radius: 8px;
+}
+
+.package-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1E293B;
+}
+
+.package-level-tag {
+  margin-top: 8px;
+}
+
+.package-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.detail-label {
+  color: #64748B;
+}
+
+.detail-value {
+  color: #1E293B;
+  font-weight: 500;
+}
+
+.upgrade-hint {
+  font-size: 14px;
+  color: #64748B;
+  padding: 12px 16px;
+  background: #F8FAFC;
+  border-radius: 6px;
+  border: 1px solid #E2E8F0;
+}
+
+.package-option {
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 2px solid transparent;
+  margin-bottom: 16px;
+}
+
+.package-option:hover {
+  border-color: #409EFF;
+}
+
+.package-option.is-selected {
+  border-color: #409EFF;
+  background: #F0F9FF;
+}
+
+.package-option.is-current {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.package-option-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.package-option-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.package-option-price {
+  font-size: 14px;
+  color: #F56C6C;
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.package-option-features {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.feature-item .el-icon {
+  color: #67C23A;
+  font-size: 14px;
+}
+
+.error-state {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+</style>
