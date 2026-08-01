@@ -73,7 +73,9 @@ public class DataSeeder
         new() { Id = 56, ParentId = 54, Name = "审批处理", Code = "system:tenant-approval:approve", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
         new() { Id = 57, ParentId = 1, Name = "功能模块管理", Code = "system:feature", Type = 0, Path = "/system/features", Component = "system/feature/index", Icon = "Setting", Sort = 9, Visible = 1, CreateTime = Now },
         new() { Id = 58, ParentId = 57, Name = "查询功能模块", Code = "system:feature:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
-        new() { Id = 59, ParentId = 57, Name = "编辑功能模块", Code = "system:feature:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = Now }
+        new() { Id = 59, ParentId = 57, Name = "编辑功能模块", Code = "system:feature:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
+        new() { Id = 60, ParentId = 57, Name = "新增功能模块", Code = "system:feature:add", Type = 1, Sort = 2, Visible = 0, CreateTime = Now },
+        new() { Id = 61, ParentId = 57, Name = "删除功能模块", Code = "system:feature:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = Now }
     };
 
     private static readonly DateTime Now = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);

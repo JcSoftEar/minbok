@@ -133,6 +133,36 @@ public class UpdateRoleRequest
     public string? Description { get; set; }
 }
 
+public class CreateFeatureRequest
+{
+    [Required(ErrorMessage = "功能编码不能为空")]
+    [StringLength(50, MinimumLength = 1)]
+    public string Code { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "功能名称不能为空")]
+    [StringLength(50, MinimumLength = 1)]
+    public string Name { get; set; } = string.Empty;
+
+    [MaxLength(200)]
+    public string? Description { get; set; }
+
+    [MaxLength(50)]
+    public string? Icon { get; set; }
+
+    public int Sort { get; set; } = 0;
+
+    public byte Status { get; set; } = 1;
+}
+
+public class UpdateFeatureRequest
+{
+    public long? Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public string? Icon { get; set; }
+    public int Sort { get; set; } = 0;
+}
+
 public class CreatePermissionRequest
 {
     public long ParentId { get; set; } = 0;
