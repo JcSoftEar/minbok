@@ -31,7 +31,6 @@
 
     <div class="page-container">
       <div class="table-actions">
-        <el-button type="primary" @click="openCreate">新增预约</el-button>
         <div style="margin-left: auto">
           <el-button-group>
             <el-button :type="viewMode === 'calendar' ? 'primary' : 'default'" @click="switchToCalendar">日历视图</el-button>
@@ -42,6 +41,9 @@
 
       <!-- List View -->
       <template v-if="viewMode === 'list'">
+        <div style="margin-bottom: 12px">
+          <el-button type="primary" :icon="Plus" @click="openCreate()">新增预约</el-button>
+        </div>
         <el-table :data="list" v-loading="loading" stripe style="width: 100%">
           <el-table-column prop="customerName" label="客户" width="100" />
           <el-table-column prop="customerPhone" label="客户手机" width="120" />
@@ -114,6 +116,7 @@
                 <span><i class="cal-dot" style="background:#888780"></i>已完成</span>
                 <span><i class="cal-dot" style="background:#A32D2D"></i>已取消</span>
               </div>
+              <el-button type="primary" :icon="Plus" class="cal-add-btn" @click="openCreate(selectedDate)">新增预约</el-button>
             </div>
             <div class="cal-grid-wrap">
               <div class="cal-week">
@@ -126,7 +129,15 @@
                   :class="['cal-cell', { out: !cell.isCurrent, today: cell.isToday, sel: cell.date === calSelected }]"
                   @click="selectCalendarDate(cell.date)"
                 >
-                  <div class="cal-d">{{ cell.day }}</div>
+                  <div class="cal-d-row">
+                    <div class="cal-d">{{ cell.day }}</div>
+                    <button
+                      v-if="cell.isCurrent"
+                      class="cal-cell-add"
+                      title="为该日期新增预约"
+                      @click.stop="openCreate(cell.date)"
+                    >+</button>
+                  </div>
                   <div v-if="calendarReservations[cell.date]" class="cal-events">
                     <div
                       v-for="ev in calendarReservations[cell.date].slice(0, 3)"
@@ -334,7 +345,7 @@ import { getServiceItemList } from '../../../api/service-items'
 import { getAllStaff } from '../../../api/staff'
 import { useAuthStore } from '../../../stores/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Delete } from '@element-plus/icons-vue'
+import { Delete, Plus } from '@element-plus/icons-vue'
 
 const authStore = useAuthStore()
 const isFreeVersion = computed(() => authStore.packageId === 1)
@@ -614,11 +625,11 @@ function onServiceItemChange(idx) {
   }
 }
 
-function openCreate() {
+function openCreate(dateStr) {
   createForm.storeId = storeList.value.length === 1 ? storeList.value[0].id : null
   createForm.customerName = ''
   createForm.customerPhone = ''
-  createForm.appointmentDate = null
+  createForm.appointmentDate = dateStr ? new Date(dateStr) : null
   createForm.items = [{ serviceItemId: null, staffId: null, startTime: null }]
   createForm.remark = ''
   createVisible.value = true
@@ -908,6 +919,10 @@ onMounted(async () => {
   transition: all 0.15s;
 }
 
+.cal-add-btn {
+  margin-left: 8px;
+}
+
 .cal-today-btn:hover {
   background: #F3F1FE;
   border-color: #6C5CE7;
@@ -1009,6 +1024,43 @@ onMounted(async () => {
   font-weight: 500;
   color: #2C2C2A;
   margin-bottom: 4px;
+}
+
+.cal-d-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.cal-d-row .cal-d {
+  margin-bottom: 0;
+}
+
+.cal-cell-add {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: #6C5CE7;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.cal-cell-add:hover {
+  background: #5a4ad8;
+  transform: scale(1.08);
+}
+
+.cal-cell:hover .cal-cell-add {
+  display: flex;
 }
 
 /* Event chips */
