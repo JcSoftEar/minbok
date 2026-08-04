@@ -5,7 +5,7 @@
       <view class="header-sub">选择门店开始预约</view>
     </view>
 
-    <view v-if="loading" class="loading">加载中...</view>
+    <view v-if="loading || isRedirecting" class="loading">加载中...</view>
     <view v-else-if="stores.length === 0" class="empty">暂无门店</view>
     <view v-else class="store-list">
       <view
@@ -67,7 +67,13 @@ onLoad(() => {
   const match = path.match(/^\/book\/(\d+)/)
   if (match) {
     isRedirecting.value = true
-    uni.redirectTo({ url: `/pages/public/book?tenantId=${match[1]}` })
+    // history 模式下跳转到预约页，再用 replaceState 把 URL 改回 /book/xxx 保持美观
+    uni.redirectTo({
+      url: `/pages/public/book?tenantId=${match[1]}`,
+      complete: () => {
+        history.replaceState(null, '', `/book/${match[1]}`)
+      }
+    })
   }
   // #endif
 })
