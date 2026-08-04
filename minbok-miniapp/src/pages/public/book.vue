@@ -38,6 +38,39 @@
           </view>
         </view>
 
+        <!-- 预约日期 -->
+        <view class="section">
+          <view class="section-label">预约日期</view>
+          <picker mode="date" :value="form.appointmentDate" :start="today" @change="onDateChange">
+            <view class="picker-row">
+              <text :class="['picker-value', { placeholder: !form.appointmentDate }]">
+                {{ form.appointmentDate || '请选择日期' }}
+              </text>
+              <text class="arrow">›</text>
+            </view>
+          </picker>
+        </view>
+
+        <!-- 时间段 -->
+        <view class="section">
+          <view class="section-label">时间段</view>
+          <view v-if="!form.appointmentDate" class="section-hint">请先选择日期</view>
+          <view v-else-if="timeSlots.length === 0" class="section-hint">暂无可用时间段</view>
+          <view v-else class="time-grid">
+            <view
+              v-for="slot in timeSlots"
+              :key="slot"
+              :class="['time-chip', { active: form.startTime === slot }]"
+              @click="form.startTime = slot"
+            >
+              {{ slot }}
+            </view>
+          </view>
+          <view v-if="selectedStore?.businessHours" class="section-meta">
+            营业时间：{{ selectedStore.businessHours }}
+          </view>
+        </view>
+
         <!-- 服务项目 -->
         <view class="section">
           <view class="section-label">选择服务项目</view>
@@ -66,32 +99,31 @@
           </view>
         </view>
 
-        <!-- 预约日期 -->
-        <view class="section">
-          <view class="section-label">预约日期</view>
-          <picker mode="date" :value="form.appointmentDate" :start="today" @change="onDateChange">
-            <view class="picker-row">
-              <text :class="['picker-value', { placeholder: !form.appointmentDate }]">
-                {{ form.appointmentDate || '请选择日期' }}
-              </text>
-              <text class="arrow">›</text>
-            </view>
-          </picker>
-        </view>
-
-        <!-- 服务时间 -->
+        <!-- 员工选择（每个项目独立） -->
         <view v-if="form.items.length > 0" class="section">
-          <view class="section-label">服务时间</view>
-          <view v-for="(item, idx) in form.items" :key="idx" class="time-item">
-            <view class="time-item-name">{{ getServiceName(item.serviceItemId) }}</view>
-            <picker mode="time" :value="item.startTime" :data-idx="idx" @change="onTimeChange">
-              <view class="time-picker">
-                <text :class="['picker-value', { placeholder: !item.startTime }]">
-                  {{ item.startTime || '选择时间' }}
-                </text>
+          <view class="section-label">选择员工（可不指定）</view>
+          <view v-for="(item, idx) in form.items" :key="idx" class="staff-item">
+            <view class="staff-item-name">{{ getServiceName(item.serviceItemId) }}</view>
+            <view class="staff-chips">
+              <view
+                :class="['staff-chip', { active: !item.staffId }]"
+                @click="setStaff(idx, '')"
+              >
+                <view class="staff-chip-avatar any">
+                  <text class="staff-chip-text">任意</text>
+                </view>
+                <view class="staff-chip-name">不指定</view>
               </view>
-            </picker>
-            <text v-if="item.startTime" class="time-preview">{{ item.startTime }} - {{ calcEndTime(item) }}</text>
+              <view
+                v-for="st in storeStaff"
+                :key="st.id"
+                :class="['staff-chip', { active: item.staffId === st.id }]"
+                @click="setStaff(idx, st.id)"
+              >
+                <u-avatar :src="st.avatar || ''" size="64rpx" shape="square" />
+                <view class="staff-chip-name">{{ st.name }}</view>
+              </view>
+            </view>
           </view>
         </view>
 
@@ -176,9 +208,11 @@
 import { ref, reactive, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getBookingInfo, createPublicReservation } from '@/api/public-booking'
-import type { PublicTenantInfo, PublicStore, PublicReservationItemPayload } from '@/api/public-booking'
+import type { PublicTenantInfo, PublicStore, PublicStaff, PublicReservationItemPayload } from '@/api/public-booking'
 import type { ServiceItem } from '@/types/models'
 import { formatPrice } from '@/utils/format'
+
+const SLOT_INTERVAL = 30 // 时间段间隔（分钟）
 
 const tenantId = ref('')
 const loading = ref(true)
@@ -189,6 +223,7 @@ const showStorePicker = ref(false)
 const tenantInfo = ref<PublicTenantInfo | null>(null)
 const stores = ref<PublicStore[]>([])
 const serviceItems = ref<ServiceItem[]>([])
+const staffList = ref<PublicStaff[]>([])
 
 const today = new Date().toISOString().split('T')[0]
 
@@ -197,6 +232,7 @@ const form = reactive({
   customerName: '',
   customerPhone: '',
   appointmentDate: '',
+  startTime: '',
   remark: '',
   items: [] as PublicReservationItemPayload[]
 })
@@ -206,6 +242,35 @@ const selectedServiceIds = computed(() => form.items.map(i => i.serviceItemId))
 const selectedServices = computed(() => serviceItems.value.filter(s => selectedServiceIds.value.includes(s.id)))
 const totalPrice = computed(() => selectedServices.value.reduce((sum, s) => sum + Number(s.price), 0))
 const totalDuration = computed(() => selectedServices.value.reduce((sum, s) => sum + s.duration, 0))
+
+// 当前门店下的员工
+const storeStaff = computed(() => staffList.value.filter(s => s.storeId === form.storeId))
+
+// 基于门店营业时间生成时间段
+const timeSlots = computed(() => {
+  if (!selectedStore.value?.businessHours) return []
+  const match = selectedStore.value.businessHours.match(/(\d{1,2}:\d{2})\s*[-~]\s*(\d{1,2}:\d{2})/)
+  if (!match) return []
+
+  const start = parseTimeToMinutes(match[1])
+  const end = parseTimeToMinutes(match[2])
+  const slots: string[] = []
+  for (let m = start; m + totalDuration.value <= end; m += SLOT_INTERVAL) {
+    slots.push(minutesToTime(m))
+  }
+  return slots
+})
+
+function parseTimeToMinutes(time: string): number {
+  const [h, m] = time.split(':').map(Number)
+  return h * 60 + m
+}
+
+function minutesToTime(minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+}
 
 function toggleService(service: ServiceItem) {
   const idx = form.items.findIndex(i => i.serviceItemId === service.id)
@@ -220,30 +285,23 @@ function toggleService(service: ServiceItem) {
   }
 }
 
-function getServiceName(id: string) {
-  return serviceItems.value.find(s => s.id === id)?.name || ''
+function setStaff(idx: number, staffId: string) {
+  form.items[idx].staffId = staffId || undefined
 }
 
-function calcEndTime(item: PublicReservationItemPayload) {
-  const svc = serviceItems.value.find(s => s.id === item.serviceItemId)
-  if (!svc || !item.startTime) return ''
-  const [h, m] = item.startTime.split(':').map(Number)
-  const total = h * 60 + m + svc.duration
-  const eh = Math.floor(total / 60)
-  const em = total % 60
-  return `${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}`
+function getServiceName(id: string) {
+  return serviceItems.value.find(s => s.id === id)?.name || ''
 }
 
 function onDateChange(e: any) {
   form.appointmentDate = e.detail.value
 }
 
-function onTimeChange(e: any) {
-  const idx = Number(e.currentTarget.dataset.idx)
-  form.items[idx].startTime = e.detail.value
-}
-
 function onStoreSelect(id: string) {
+  if (form.storeId !== id) {
+    // 切换门店时清空员工选择（员工按门店过滤）
+    form.items.forEach(i => { i.staffId = undefined })
+  }
   form.storeId = id
   showStorePicker.value = false
 }
@@ -253,16 +311,16 @@ function handleSubmit() {
     uni.showToast({ title: '请选择门店', icon: 'none' })
     return
   }
-  if (form.items.length === 0) {
-    uni.showToast({ title: '请至少选择一个服务项目', icon: 'none' })
-    return
-  }
   if (!form.appointmentDate) {
     uni.showToast({ title: '请选择预约日期', icon: 'none' })
     return
   }
-  if (form.items.some(i => !i.startTime)) {
-    uni.showToast({ title: '请选择服务时间', icon: 'none' })
+  if (!form.startTime) {
+    uni.showToast({ title: '请选择时间段', icon: 'none' })
+    return
+  }
+  if (form.items.length === 0) {
+    uni.showToast({ title: '请至少选择一个服务项目', icon: 'none' })
     return
   }
   if (!form.customerName.trim()) {
@@ -281,7 +339,12 @@ function handleSubmit() {
     customerPhone: form.customerPhone.trim(),
     appointmentDate: form.appointmentDate,
     remark: form.remark || undefined,
-    items: form.items
+    // 所有项目使用统一的开始时间
+    items: form.items.map(i => ({
+      serviceItemId: i.serviceItemId,
+      staffId: i.staffId,
+      startTime: form.startTime
+    }))
   })
     .then(() => {
       const phone = tenantInfo.value?.contactPhone
@@ -295,6 +358,7 @@ function handleSubmit() {
           form.customerPhone = ''
           form.remark = ''
           form.appointmentDate = ''
+          form.startTime = ''
           form.items = []
         }
       })
@@ -320,6 +384,7 @@ onLoad((q) => {
       tenantInfo.value = data.tenant
       stores.value = data.stores || []
       serviceItems.value = data.serviceItems || []
+      staffList.value = data.staffList || []
       if (stores.value.length === 1) {
         form.storeId = stores.value[0].id
       }
@@ -387,6 +452,20 @@ onLoad((q) => {
   color: #1E293B;
   margin-bottom: 20rpx;
 }
+.section-hint {
+  font-size: 26rpx;
+  color: #94A3B8;
+  padding: 24rpx;
+  text-align: center;
+  background: #fff;
+  border-radius: 16rpx;
+  border: 2rpx solid #E2E8F0;
+}
+.section-meta {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #94A3B8;
+}
 
 /* 选择行 */
 .picker-row {
@@ -418,6 +497,27 @@ onLoad((q) => {
   gap: 8rpx;
   font-size: 24rpx;
   color: #64748B;
+}
+
+/* 时间段网格 */
+.time-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+.time-chip {
+  padding: 16rpx 28rpx;
+  background: #fff;
+  border: 2rpx solid #E2E8F0;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #1E293B;
+  transition: all 0.2s;
+}
+.time-chip.active {
+  background: #6366F1;
+  border-color: #6366F1;
+  color: #fff;
 }
 
 /* 空服务 */
@@ -509,29 +609,63 @@ onLoad((q) => {
   color: #94A3B8;
 }
 
-/* 时间项 */
-.time-item {
+/* 员工选择 */
+.staff-item {
+  margin-bottom: 32rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 2rpx solid #F1F5F9;
+}
+.staff-item:last-child {
+  border-bottom: none;
+}
+.staff-item-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1E293B;
+  margin-bottom: 16rpx;
+}
+.staff-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+.staff-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 12rpx;
+  border-radius: 16rpx;
+  border: 4rpx solid transparent;
+  transition: all 0.2s;
+}
+.staff-chip.active {
+  border-color: #6366F1;
+  background: #EEF2FF;
+}
+.staff-chip-avatar {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 12rpx;
   display: flex;
   align-items: center;
-  gap: 20rpx;
-  margin-bottom: 20rpx;
+  justify-content: center;
+  background: #F1F5F9;
 }
-.time-item-name {
-  flex: 1;
-  font-size: 28rpx;
-  color: #1E293B;
-  font-weight: 500;
+.staff-chip-avatar.any {
+  background: #EEF2FF;
 }
-.time-picker {
-  background: #fff;
-  border: 2rpx solid #E2E8F0;
-  border-radius: 12rpx;
-  padding: 16rpx 24rpx;
-}
-.time-preview {
-  font-size: 26rpx;
+.staff-chip-text {
+  font-size: 22rpx;
   color: #6366F1;
-  white-space: nowrap;
+}
+.staff-chip-name {
+  font-size: 24rpx;
+  color: #64748B;
+}
+.staff-chip.active .staff-chip-name {
+  color: #6366F1;
+  font-weight: 500;
 }
 
 /* 表单输入 */

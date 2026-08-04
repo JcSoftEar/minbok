@@ -71,6 +71,23 @@ public class PublicBookingController : ControllerBase
             })
             .ToListAsync();
 
+        // 返回所有门店的员工列表（前端按 storeId 过滤）
+        var staffList = await _db.Staff
+            .AsNoTracking()
+            .Where(st => st.TenantId == tenantId && st.Status == 1)
+            .OrderBy(st => st.StoreId)
+            .ThenBy(st => st.Id)
+            .Select(st => new
+            {
+                st.Id,
+                st.StoreId,
+                st.Name,
+                st.Avatar,
+                st.Title,
+                st.Description
+            })
+            .ToListAsync();
+
         return ApiResponse.Success(new
         {
             Tenant = new
@@ -80,7 +97,8 @@ public class PublicBookingController : ControllerBase
                 tenant.ContactPhone
             },
             Stores = stores,
-            ServiceItems = serviceItems
+            ServiceItems = serviceItems,
+            StaffList = staffList
         });
     }
 

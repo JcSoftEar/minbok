@@ -14,10 +14,20 @@ export interface PublicStore {
   businessHours?: string
 }
 
+export interface PublicStaff {
+  id: string
+  storeId: string
+  name: string
+  avatar?: string
+  title?: string
+  description?: string
+}
+
 export interface PublicBookingInfo {
   tenant: PublicTenantInfo
   stores: PublicStore[]
   serviceItems: ServiceItem[]
+  staffList: PublicStaff[]
 }
 
 export interface PublicReservationItemPayload {
