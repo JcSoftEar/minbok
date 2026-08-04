@@ -43,6 +43,14 @@
     {
       "path": "pages/order/detail",
       "style": { "navigationBarTitleText": "预约详情" }
+    },
+    {
+      "path": "pages/public/book",
+      "style": {
+        "navigationBarTitleText": "预约",
+        "navigationBarBackgroundColor": "#6366F1",
+        "navigationBarTextStyle": "white"
+      }
     }
   ],
   "globalStyle": {

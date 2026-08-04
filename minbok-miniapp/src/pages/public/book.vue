@@ -1,0 +1,629 @@
+<template>
+  <view class="page">
+    <!-- 加载中 -->
+    <view v-if="loading" class="status-box">
+      <text class="status-text">加载中...</text>
+    </view>
+
+    <!-- 错误提示 -->
+    <view v-else-if="loadError" class="status-box">
+      <text class="status-text">{{ loadError }}</text>
+      <text class="status-sub">请联系商家确认</text>
+    </view>
+
+    <!-- 预约表单 -->
+    <template v-else>
+      <!-- 商家信息 -->
+      <view class="merchant-header">
+        <view class="merchant-icon">🏪</view>
+        <view class="merchant-info">
+          <view class="merchant-name">{{ tenantInfo?.tenantName }}</view>
+          <view v-if="tenantInfo?.contactPhone" class="merchant-phone">📞 {{ tenantInfo.contactPhone }}</view>
+        </view>
+      </view>
+
+      <view class="form-wrap">
+        <!-- 门店选择 -->
+        <view v-if="stores.length > 1" class="section">
+          <view class="section-label">选择门店</view>
+          <view class="picker-row" @click="showStorePicker = true">
+            <text :class="['picker-value', { placeholder: !form.storeId }]">
+              {{ selectedStore ? selectedStore.storeName : '请选择门店' }}
+            </text>
+            <text class="arrow">›</text>
+          </view>
+          <view v-if="selectedStore" class="store-detail">
+            <text v-if="selectedStore.address">📍 {{ selectedStore.address }}</text>
+            <text v-if="selectedStore.businessHours">🕒 {{ selectedStore.businessHours }}</text>
+          </view>
+        </view>
+
+        <!-- 服务项目 -->
+        <view class="section">
+          <view class="section-label">选择服务项目</view>
+          <view v-if="serviceItems.length === 0" class="empty-service">暂无可预约的服务项目</view>
+          <view v-else class="service-list">
+            <view
+              v-for="item in serviceItems"
+              :key="item.id"
+              :class="['service-card', { selected: selectedServiceIds.includes(item.id) }]"
+              @click="toggleService(item)"
+            >
+              <view class="service-main">
+                <view class="service-name">{{ item.name }}</view>
+                <view v-if="item.categoryName" class="service-cat">{{ item.categoryName }}</view>
+                <view class="service-meta">⏱ {{ item.duration }}分钟</view>
+              </view>
+              <view class="service-right">
+                <view class="service-price">¥{{ formatPrice(item.price) }}</view>
+                <view v-if="item.originalPrice && item.originalPrice > item.price" class="service-original">¥{{ formatPrice(item.originalPrice) }}</view>
+                <view :class="['service-check', { checked: selectedServiceIds.includes(item.id) }]">
+                  <text v-if="selectedServiceIds.includes(item.id)" class="check-icon">✓</text>
+                  <text v-else class="plus-icon">+</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 预约日期 -->
+        <view class="section">
+          <view class="section-label">预约日期</view>
+          <picker mode="date" :value="form.appointmentDate" :start="today" @change="onDateChange">
+            <view class="picker-row">
+              <text :class="['picker-value', { placeholder: !form.appointmentDate }]">
+                {{ form.appointmentDate || '请选择日期' }}
+              </text>
+              <text class="arrow">›</text>
+            </view>
+          </picker>
+        </view>
+
+        <!-- 服务时间 -->
+        <view v-if="form.items.length > 0" class="section">
+          <view class="section-label">服务时间</view>
+          <view v-for="(item, idx) in form.items" :key="idx" class="time-item">
+            <view class="time-item-name">{{ getServiceName(item.serviceItemId) }}</view>
+            <picker mode="time" :value="item.startTime" :data-idx="idx" @change="onTimeChange">
+              <view class="time-picker">
+                <text :class="['picker-value', { placeholder: !item.startTime }]">
+                  {{ item.startTime || '选择时间' }}
+                </text>
+              </view>
+            </picker>
+            <text v-if="item.startTime" class="time-preview">{{ item.startTime }} - {{ calcEndTime(item) }}</text>
+          </view>
+        </view>
+
+        <!-- 客户信息 -->
+        <view class="section">
+          <view class="section-label">您的信息</view>
+          <u-input
+            v-model="form.customerName"
+            placeholder="请输入姓名"
+            border="surround"
+            clearable
+            :custom-style="{ marginBottom: '20rpx' }"
+          />
+          <u-input
+            v-model="form.customerPhone"
+            placeholder="请输入手机号"
+            type="number"
+            maxlength="11"
+            border="surround"
+            clearable
+          />
+        </view>
+
+        <!-- 备注 -->
+        <view class="section">
+          <view class="section-label">备注（选填）</view>
+          <u-textarea
+            v-model="form.remark"
+            placeholder="如有特殊要求请填写"
+            maxlength="200"
+            border="surround"
+            :custom-style="{ minHeight: '160rpx' }"
+          />
+        </view>
+
+        <!-- 价格汇总 -->
+        <view v-if="selectedServices.length > 0" class="summary-box">
+          <text class="summary-text">共 {{ selectedServices.length }} 项 · {{ totalDuration }}分钟</text>
+          <text class="summary-price">¥{{ formatPrice(totalPrice) }}</text>
+        </view>
+
+        <!-- 底部占位 -->
+        <view style="height: 200rpx" />
+
+        <!-- 提交按钮 -->
+        <view class="bottom-bar">
+          <view class="total">
+            <text class="total-label">合计</text>
+            <text class="total-price">¥{{ formatPrice(totalPrice) }}</text>
+          </view>
+          <view class="submit-btn">
+            <u-button text="提交预约" type="primary" shape="circle" :loading="submitting" @click="handleSubmit" />
+          </view>
+        </view>
+      </view>
+
+      <!-- 门店选择弹窗 -->
+      <u-popup :show="showStorePicker" mode="bottom" round="20rpx" @close="showStorePicker = false">
+        <view class="picker-popup">
+          <view class="picker-popup-title">选择门店</view>
+          <scroll-view scroll-y style="max-height: 600rpx">
+            <view
+              v-for="s in stores"
+              :key="s.id"
+              :class="['picker-popup-item', { active: form.storeId === s.id }]"
+              @click="onStoreSelect(s.id)"
+            >
+              <view class="picker-popup-info">
+                <view class="picker-popup-name">{{ s.storeName }}</view>
+                <view v-if="s.address" class="picker-popup-sub">{{ s.address }}</view>
+              </view>
+              <text v-if="form.storeId === s.id" class="check-icon active">✓</text>
+            </view>
+          </scroll-view>
+        </view>
+      </u-popup>
+    </template>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { ref, reactive, computed } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { getBookingInfo, createPublicReservation } from '@/api/public-booking'
+import type { PublicTenantInfo, PublicStore, PublicReservationItemPayload } from '@/api/public-booking'
+import type { ServiceItem } from '@/types/models'
+import { formatPrice } from '@/utils/format'
+
+const tenantId = ref('')
+const loading = ref(true)
+const loadError = ref('')
+const submitting = ref(false)
+const showStorePicker = ref(false)
+
+const tenantInfo = ref<PublicTenantInfo | null>(null)
+const stores = ref<PublicStore[]>([])
+const serviceItems = ref<ServiceItem[]>([])
+
+const today = new Date().toISOString().split('T')[0]
+
+const form = reactive({
+  storeId: '',
+  customerName: '',
+  customerPhone: '',
+  appointmentDate: '',
+  remark: '',
+  items: [] as PublicReservationItemPayload[]
+})
+
+const selectedStore = computed(() => stores.value.find(s => s.id === form.storeId))
+const selectedServiceIds = computed(() => form.items.map(i => i.serviceItemId))
+const selectedServices = computed(() => serviceItems.value.filter(s => selectedServiceIds.value.includes(s.id)))
+const totalPrice = computed(() => selectedServices.value.reduce((sum, s) => sum + Number(s.price), 0))
+const totalDuration = computed(() => selectedServices.value.reduce((sum, s) => sum + s.duration, 0))
+
+function toggleService(service: ServiceItem) {
+  const idx = form.items.findIndex(i => i.serviceItemId === service.id)
+  if (idx >= 0) {
+    form.items.splice(idx, 1)
+  } else {
+    form.items.push({
+      serviceItemId: service.id,
+      staffId: undefined,
+      startTime: ''
+    })
+  }
+}
+
+function getServiceName(id: string) {
+  return serviceItems.value.find(s => s.id === id)?.name || ''
+}
+
+function calcEndTime(item: PublicReservationItemPayload) {
+  const svc = serviceItems.value.find(s => s.id === item.serviceItemId)
+  if (!svc || !item.startTime) return ''
+  const [h, m] = item.startTime.split(':').map(Number)
+  const total = h * 60 + m + svc.duration
+  const eh = Math.floor(total / 60)
+  const em = total % 60
+  return `${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}`
+}
+
+function onDateChange(e: any) {
+  form.appointmentDate = e.detail.value
+}
+
+function onTimeChange(e: any) {
+  const idx = Number(e.currentTarget.dataset.idx)
+  form.items[idx].startTime = e.detail.value
+}
+
+function onStoreSelect(id: string) {
+  form.storeId = id
+  showStorePicker.value = false
+}
+
+function handleSubmit() {
+  if (!form.storeId && stores.value.length > 0) {
+    uni.showToast({ title: '请选择门店', icon: 'none' })
+    return
+  }
+  if (form.items.length === 0) {
+    uni.showToast({ title: '请至少选择一个服务项目', icon: 'none' })
+    return
+  }
+  if (!form.appointmentDate) {
+    uni.showToast({ title: '请选择预约日期', icon: 'none' })
+    return
+  }
+  if (form.items.some(i => !i.startTime)) {
+    uni.showToast({ title: '请选择服务时间', icon: 'none' })
+    return
+  }
+  if (!form.customerName.trim()) {
+    uni.showToast({ title: '请填写姓名', icon: 'none' })
+    return
+  }
+  if (!/^1\d{10}$/.test(form.customerPhone.trim())) {
+    uni.showToast({ title: '请填写正确的手机号', icon: 'none' })
+    return
+  }
+
+  submitting.value = true
+  createPublicReservation(tenantId.value, {
+    storeId: form.storeId || stores.value[0]?.id || '',
+    customerName: form.customerName.trim(),
+    customerPhone: form.customerPhone.trim(),
+    appointmentDate: form.appointmentDate,
+    remark: form.remark || undefined,
+    items: form.items
+  })
+    .then(() => {
+      const phone = tenantInfo.value?.contactPhone
+      uni.showModal({
+        title: '预约提交成功',
+        content: '预约已提交，请等待商家确认' + (phone ? `\n如有疑问，请联系商家：${phone}` : ''),
+        showCancel: false,
+        confirmText: '继续预约',
+        success: () => {
+          form.customerName = ''
+          form.customerPhone = ''
+          form.remark = ''
+          form.appointmentDate = ''
+          form.items = []
+        }
+      })
+    })
+    .catch(() => {
+      // 错误已由 request 拦截器提示
+    })
+    .finally(() => {
+      submitting.value = false
+    })
+}
+
+onLoad((q) => {
+  tenantId.value = String(q?.tenantId || '')
+  if (!tenantId.value) {
+    loadError.value = '缺少商家信息'
+    loading.value = false
+    return
+  }
+
+  getBookingInfo(tenantId.value)
+    .then((data) => {
+      tenantInfo.value = data.tenant
+      stores.value = data.stores || []
+      serviceItems.value = data.serviceItems || []
+      if (stores.value.length === 1) {
+        form.storeId = stores.value[0].id
+      }
+    })
+    .catch((err) => {
+      loadError.value = err.message || '加载失败'
+    })
+    .finally(() => {
+      loading.value = false
+    })
+})
+</script>
+
+<style lang="scss" scoped>
+.page {
+  min-height: 100vh;
+  background: #F8FAFC;
+}
+
+/* 状态提示 */
+.status-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 24rpx;
+}
+.status-text {
+  font-size: 30rpx;
+  color: #64748B;
+}
+.status-sub {
+  font-size: 26rpx;
+  color: #94A3B8;
+}
+
+/* 商家信息头部 */
+.merchant-header {
+  padding: 56rpx 40rpx 48rpx;
+  background: linear-gradient(135deg, #6366F1, #818CF8);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+}
+.merchant-icon { font-size: 72rpx; }
+.merchant-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+}
+.merchant-phone {
+  font-size: 26rpx;
+  opacity: 0.9;
+}
+
+/* 表单区域 */
+.form-wrap { padding: 32rpx; }
+
+.section { margin-bottom: 40rpx; }
+.section-label {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1E293B;
+  margin-bottom: 20rpx;
+}
+
+/* 选择行 */
+.picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 28rpx 32rpx;
+  border: 2rpx solid #E2E8F0;
+}
+.picker-value {
+  font-size: 30rpx;
+  color: #1E293B;
+}
+.picker-value.placeholder {
+  color: #94A3B8;
+}
+.arrow {
+  font-size: 36rpx;
+  color: #94A3B8;
+}
+
+/* 门店详情 */
+.store-detail {
+  margin-top: 16rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  font-size: 24rpx;
+  color: #64748B;
+}
+
+/* 空服务 */
+.empty-service {
+  text-align: center;
+  padding: 48rpx;
+  color: #94A3B8;
+  font-size: 28rpx;
+  background: #fff;
+  border-radius: 16rpx;
+}
+
+/* 服务列表 */
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+.service-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 4rpx solid #E2E8F0;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  transition: all 0.2s;
+}
+.service-card.selected {
+  border-color: #6366F1;
+  background: #EEF2FF;
+}
+.service-main { flex: 1; }
+.service-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1E293B;
+  margin-bottom: 4rpx;
+}
+.service-cat {
+  font-size: 24rpx;
+  color: #94A3B8;
+  margin-bottom: 8rpx;
+}
+.service-meta {
+  font-size: 24rpx;
+  color: #64748B;
+}
+.service-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8rpx;
+}
+.service-price {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #EF4444;
+}
+.service-original {
+  font-size: 24rpx;
+  color: #94A3B8;
+  text-decoration: line-through;
+}
+.service-check {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4rpx solid #E2E8F0;
+  transition: all 0.2s;
+}
+.service-check.checked {
+  background: #6366F1;
+  border-color: #6366F1;
+}
+.check-icon {
+  font-size: 32rpx;
+  color: #fff;
+}
+.check-icon.active {
+  color: #6366F1;
+  font-size: 36rpx;
+}
+.plus-icon {
+  font-size: 36rpx;
+  color: #94A3B8;
+}
+
+/* 时间项 */
+.time-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+.time-item-name {
+  flex: 1;
+  font-size: 28rpx;
+  color: #1E293B;
+  font-weight: 500;
+}
+.time-picker {
+  background: #fff;
+  border: 2rpx solid #E2E8F0;
+  border-radius: 12rpx;
+  padding: 16rpx 24rpx;
+}
+.time-preview {
+  font-size: 26rpx;
+  color: #6366F1;
+  white-space: nowrap;
+}
+
+/* 表单输入 */
+:deep(.u-input) {
+  margin-bottom: 20rpx;
+}
+
+/* 价格汇总 */
+.summary-box {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 28rpx 32rpx;
+  margin-bottom: 32rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.summary-text {
+  font-size: 28rpx;
+  color: #64748B;
+}
+.summary-price {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #EF4444;
+}
+
+/* 底部栏 */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  padding: 20rpx 32rpx;
+  padding-bottom: calc(20rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
+  z-index: 100;
+}
+.total {
+  flex-shrink: 0;
+}
+.total-label {
+  font-size: 26rpx;
+  color: #94A3B8;
+}
+.total-price {
+  margin-left: 8rpx;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #EF4444;
+}
+.submit-btn {
+  flex: 1;
+}
+
+/* 门店选择弹窗 */
+.picker-popup {
+  padding: 32rpx;
+}
+.picker-popup-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1E293B;
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+.picker-popup-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 24rpx;
+  border-radius: 16rpx;
+  margin-bottom: 12rpx;
+  background: #F8FAFC;
+}
+.picker-popup-item.active {
+  background: #EEF2FF;
+}
+.picker-popup-info { flex: 1; }
+.picker-popup-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #1E293B;
+  margin-bottom: 4rpx;
+}
+.picker-popup-sub {
+  font-size: 24rpx;
+  color: #94A3B8;
+}
+</style>

@@ -23,6 +23,13 @@
               <el-form-item label="所属行业">
                 <el-input :model-value="industryLabels[tenantInfo.industryType] || '未设置'" disabled />
               </el-form-item>
+              <el-form-item label="预约端域名">
+                <el-input v-model="infoForm.bookingDomain" :placeholder="defaultBookingDomain ? `留空则使用平台默认：${defaultBookingDomain}` : '如：https://book.example.com（需含 http:// 或 https:// 前缀）'" />
+                <div class="form-tip">
+                  客户扫码预约时使用的 H5 域名，配置后二维码将指向此域名。需以 http:// 或 https:// 开头。
+                  <template v-if="defaultBookingDomain">当前平台默认：<strong>{{ defaultBookingDomain }}</strong></template>
+                </div>
+              </el-form-item>
               <el-form-item>
                 <el-button type="primary" :loading="infoLoading" @click="handleUpdateInfo">保存</el-button>
               </el-form-item>
@@ -173,8 +180,10 @@ const infoFormRef = ref(null)
 const infoLoading = ref(false)
 const infoForm = reactive({
   contactName: '',
-  contactPhone: ''
+  contactPhone: '',
+  bookingDomain: ''
 })
+const defaultBookingDomain = ref('')
 const infoRules = {
   contactName: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
   contactPhone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }]
@@ -214,6 +223,8 @@ async function loadTenantSettings() {
     Object.assign(tenantInfo, data)
     infoForm.contactName = data.contactName || ''
     infoForm.contactPhone = data.contactPhone || ''
+    infoForm.bookingDomain = data.bookingDomain || ''
+    defaultBookingDomain.value = data.defaultBookingDomain || ''
   } catch {
     // handled by interceptor
   }
@@ -240,7 +251,8 @@ async function handleUpdateInfo() {
     await updateTenantSettings({
       tenantName: tenantInfo.tenantName,
       contactName: infoForm.contactName,
-      contactPhone: infoForm.contactPhone
+      contactPhone: infoForm.contactPhone,
+      bookingDomain: infoForm.bookingDomain
     })
     ElMessage.success('保存成功')
     await loadTenantSettings()
@@ -417,5 +429,12 @@ async function handleUpgrade() {
   display: flex;
   justify-content: center;
   padding: 40px 0;
+}
+
+.form-tip {
+  font-size: 12px;
+  color: #94A3B8;
+  line-height: 1.5;
+  margin-top: 4px;
 }
 </style>

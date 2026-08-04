@@ -31,6 +31,17 @@ public class ConfigService
     {
         foreach (var (key, value) in settings)
         {
+            // 预约端默认域名校验：需包含 http:// 或 https:// 前缀
+            if (key == "default_booking_domain" && !string.IsNullOrWhiteSpace(value))
+            {
+                var v = value.Trim().TrimEnd('/');
+                if (!v.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                    !v.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                {
+                    return ApiResponse.Error("默认预约端域名需以 http:// 或 https:// 开头", 400);
+                }
+            }
+
             var config = await _db.Configs.FirstOrDefaultAsync(c => c.ConfigKey == key);
             if (config != null)
             {

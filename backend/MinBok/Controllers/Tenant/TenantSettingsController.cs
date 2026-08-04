@@ -16,12 +16,14 @@ public class TenantSettingsController : ControllerBase
     private readonly AppDbContext _db;
     private readonly TenantPermService _tenantPermService;
     private readonly TenantContext _tenantContext;
+    private readonly ConfigService _configService;
 
-    public TenantSettingsController(AppDbContext db, TenantPermService tenantPermService, TenantContext tenantContext)
+    public TenantSettingsController(AppDbContext db, TenantPermService tenantPermService, TenantContext tenantContext, ConfigService configService)
     {
         _db = db;
         _tenantPermService = tenantPermService;
         _tenantContext = tenantContext;
+        _configService = configService;
     }
 
     [HttpGet]
@@ -49,6 +51,8 @@ public class TenantSettingsController : ControllerBase
             tenant.StoreLimit,
             tenant.MonthOrderLimit,
             tenant.SmsBalance,
+            tenant.BookingDomain,
+            DefaultBookingDomain = await _configService.GetConfigValue("default_booking_domain"),
             tenant.CreateTime
         });
     }
@@ -67,6 +71,19 @@ public class TenantSettingsController : ControllerBase
             tenant.ContactName = request.ContactName;
         if (!string.IsNullOrWhiteSpace(request.ContactPhone))
             tenant.ContactPhone = request.ContactPhone;
+
+        // 预约端域名：允许清空（传空字符串时清除），需包含 http:// 或 https:// 前缀
+        if (request.BookingDomain != null)
+        {
+            var domain = request.BookingDomain.Trim().TrimEnd('/');
+            if (!string.IsNullOrEmpty(domain) &&
+                !domain.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                !domain.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                return ApiResponse.Error("预约端域名需以 http:// 或 https:// 开头", 400);
+            }
+            tenant.BookingDomain = string.IsNullOrEmpty(domain) ? null : domain;
+        }
 
         tenant.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
@@ -149,6 +166,8 @@ public class UpdateTenantSettingsRequest
     public string? TenantName { get; set; }
     public string? ContactName { get; set; }
     public string? ContactPhone { get; set; }
+    /// <summary>预约端 H5 域名，传空字符串清除，传 null 不修改</summary>
+    public string? BookingDomain { get; set; }
 }
 
 public class UpgradePackageRequest

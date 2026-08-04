@@ -75,6 +75,10 @@
         <div class="card">
           <h3 class="card-title">⚡ 快捷操作</h3>
           <div class="quick-actions">
+            <div class="action-item qr-action" @click="qrVisible = true">
+              <span class="action-icon">📱</span>
+              <span class="action-label">预约二维码</span>
+            </div>
             <div v-for="action in quickActions" :key="action.label" class="action-item" @click="$router.push(action.path)">
               <span class="action-icon">{{ action.icon }}</span>
               <span class="action-label">{{ action.label }}</span>
@@ -83,17 +87,23 @@
         </div>
       </el-col>
     </el-row>
+
+    <!-- 预约二维码弹窗 -->
+    <QrCodeDialog v-model="qrVisible" :tenant-id="authStore.userInfo?.tenantId" :tenant-name="authStore.tenantName" />
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, computed, nextTick } from 'vue'
 import { useAuthStore } from '../../stores/auth'
+import QrCodeDialog from '../../components/QrCodeDialog.vue'
 import * as echarts from 'echarts'
 
 const authStore = useAuthStore()
 const lineChartRef = ref(null)
 const pieChartRef = ref(null)
+
+const qrVisible = ref(false)
 
 const today = computed(() => {
   const d = new Date()
@@ -240,6 +250,9 @@ onMounted(() => {
   cursor: pointer; transition: all 0.2s; text-decoration: none;
 }
 .action-item:hover { border-color: #3B82F6; background: #EFF6FF; transform: translateY(-2px); }
+.action-item.qr-action { border-color: #6366F1; background: #EDE9FE; }
+.action-item.qr-action:hover { border-color: #6366F1; background: #DDD6FE; }
+.action-item.qr-action .action-label { color: #6366F1; font-weight: 600; }
 .action-icon { font-size: 24px; margin-bottom: 6px; }
 .action-label { font-size: 12px; color: #475569; font-weight: 500; }
 </style>

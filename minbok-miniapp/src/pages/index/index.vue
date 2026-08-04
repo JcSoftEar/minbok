@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onShow, onLoad } from '@dcloudio/uni-app'
 import { useTenantStore } from '@/store/tenant'
 import { getStores } from '@/api/store'
 import type { Store } from '@/types/models'
@@ -44,6 +44,7 @@ const tenantName = computed(() => tenantStore.info?.name || '')
 
 const stores = ref<Store[]>([])
 const loading = ref(true)
+const isRedirecting = ref(false)
 
 async function load() {
   loading.value = true
@@ -60,7 +61,19 @@ function goDetail(id: string) {
   uni.navigateTo({ url: `/pages/store/detail?id=${id}` })
 }
 
+onLoad(() => {
+  // #ifdef H5
+  const path = window.location.pathname
+  const match = path.match(/^\/book\/(\d+)/)
+  if (match) {
+    isRedirecting.value = true
+    uni.redirectTo({ url: `/pages/public/book?tenantId=${match[1]}` })
+  }
+  // #endif
+})
+
 onMounted(() => {
+  if (isRedirecting.value) return
   if (!tenantStore.loaded) {
     tenantStore.fetchInfo().catch(() => {})
   }
@@ -68,6 +81,7 @@ onMounted(() => {
 })
 
 onShow(() => {
+  if (isRedirecting.value) return
   if (stores.value.length === 0) load()
 })
 </script>

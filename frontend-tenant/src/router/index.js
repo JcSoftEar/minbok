@@ -32,6 +32,12 @@ const routes = [
     meta: { title: '登录', noAuth: true }
   },
   {
+    path: '/book/:tenantId',
+    name: 'PublicBooking',
+    component: () => import('../views/public/book.vue'),
+    meta: { title: '在线预约', noAuth: true }
+  },
+  {
     path: '/app',
     component: () => import('../layouts/AppLayout.vue'),
     redirect: '/app/dashboard',

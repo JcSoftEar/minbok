@@ -43,6 +43,7 @@
       <template v-if="viewMode === 'list'">
         <div style="margin-bottom: 12px">
           <el-button type="primary" :icon="Plus" @click="openCreate()">新增预约</el-button>
+          <el-button type="success" :icon="Promotion" @click="qrVisible = true">预约二维码</el-button>
         </div>
         <el-table :data="list" v-loading="loading" stripe style="width: 100%">
           <el-table-column prop="customerName" label="客户" width="100" />
@@ -116,6 +117,7 @@
                 <span><i class="cal-dot" style="background:#888780"></i>已完成</span>
                 <span><i class="cal-dot" style="background:#A32D2D"></i>已取消</span>
               </div>
+              <el-button type="success" :icon="Promotion" class="cal-qr-btn" @click="qrVisible = true">预约二维码</el-button>
               <el-button type="primary" :icon="Plus" class="cal-add-btn" @click="openCreate(selectedDate)">新增预约</el-button>
             </div>
             <div class="cal-grid-wrap">
@@ -334,6 +336,9 @@
         <el-button @click="detailVisible = false">关闭</el-button>
       </template>
     </el-dialog>
+
+    <!-- 预约二维码弹窗 -->
+    <QrCodeDialog v-model="qrVisible" :tenant-id="authStore.userInfo?.tenantId" :tenant-name="authStore.tenantName" />
   </div>
 </template>
 
@@ -342,13 +347,16 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { getReservationList, createReservation, confirmReservation, markArrived, completeReservation, cancelReservation } from '../../../api/reservations'
 import { getStoreList } from '../../../api/stores'
 import { getServiceItemList } from '../../../api/service-items'
+import QrCodeDialog from '../../../components/QrCodeDialog.vue'
 import { getAllStaff } from '../../../api/staff'
 import { useAuthStore } from '../../../stores/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Delete, Plus } from '@element-plus/icons-vue'
+import { Delete, Plus, Promotion } from '@element-plus/icons-vue'
 
 const authStore = useAuthStore()
 const isFreeVersion = computed(() => authStore.packageId === 1)
+
+const qrVisible = ref(false)
 
 const loading = ref(false)
 const list = ref([])
@@ -920,6 +928,10 @@ onMounted(async () => {
 }
 
 .cal-add-btn {
+  margin-left: 8px;
+}
+
+.cal-qr-btn {
   margin-left: 8px;
 }
 

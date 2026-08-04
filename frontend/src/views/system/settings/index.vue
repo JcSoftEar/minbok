@@ -32,6 +32,13 @@
         <el-input v-model="form.support_wechat" placeholder="客服微信号" maxlength="50" />
       </el-form-item>
 
+      <el-divider content-position="left">预约端配置</el-divider>
+      <p style="color: #999; font-size: 12px; margin: -8px 0 16px;">默认预约 H5 域名，租户未单独配置时将使用此域名生成扫码预约二维码</p>
+
+      <el-form-item label="默认预约端域名" prop="default_booking_domain">
+        <el-input v-model="form.default_booking_domain" placeholder="如：https://book.example.com（需含 http:// 或 https:// 前缀）" maxlength="255" />
+      </el-form-item>
+
       <el-form-item>
         <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
         <el-button @click="handleReset">重置</el-button>
@@ -55,7 +62,8 @@ const form = reactive({
   site_icp: '',
   site_copyright: '',
   support_phone: '',
-  support_wechat: ''
+  support_wechat: '',
+  default_booking_domain: ''
 })
 
 const rules = {
@@ -68,7 +76,8 @@ const defaults = {
   site_icp: '',
   site_copyright: 'Copyright © 2026 MinBok. All rights reserved.',
   support_phone: '',
-  support_wechat: ''
+  support_wechat: '',
+  default_booking_domain: ''
 }
 
 onMounted(async () => {
@@ -86,6 +95,7 @@ async function fetchConfig() {
       form.site_copyright = res.data.site_copyright || defaults.site_copyright
       form.support_phone = res.data.support_phone || defaults.support_phone
       form.support_wechat = res.data.support_wechat || defaults.support_wechat
+      form.default_booking_domain = res.data.default_booking_domain || defaults.default_booking_domain
     }
   } finally {
     loading.value = false
@@ -104,7 +114,8 @@ async function handleSave() {
       site_icp: form.site_icp,
       site_copyright: form.site_copyright,
       support_phone: form.support_phone,
-      support_wechat: form.support_wechat
+      support_wechat: form.support_wechat,
+      default_booking_domain: form.default_booking_domain
     })
     ElMessage.success('保存成功')
   } finally {
@@ -119,5 +130,6 @@ function handleReset() {
   form.site_copyright = defaults.site_copyright
   form.support_phone = defaults.support_phone
   form.support_wechat = defaults.support_wechat
+  form.default_booking_domain = defaults.default_booking_domain
 }
 </script>

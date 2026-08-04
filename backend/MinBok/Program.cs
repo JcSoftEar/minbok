@@ -252,6 +252,8 @@ using (var scope = app.Services.CreateScope())
     // Fix missing columns in existing migration (20260721133109_AddTenantApproval)
     db.Database.ExecuteSqlRaw("ALTER TABLE biz_tenant ADD COLUMN IF NOT EXISTS ApprovalTime datetime(6) NULL");
     db.Database.ExecuteSqlRaw("ALTER TABLE biz_tenant ADD COLUMN IF NOT EXISTS ApproverId bigint NULL");
+    // 预约端 H5 域名配置（用于生成扫码预约二维码）
+    db.Database.ExecuteSqlRaw("ALTER TABLE biz_tenant ADD COLUMN IF NOT EXISTS BookingDomain varchar(255) NULL");
 
     // Seed data for existing databases (upsert, won't duplicate)
     var seeder = scope.ServiceProvider.GetRequiredService<DataSeeder>();

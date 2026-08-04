@@ -38,6 +38,10 @@ public class Tenant : ISnowflakeEntity, IMultiTenantEntity
 
     public int SmsBalance { get; set; }
 
+    /// <summary>预约端 H5 域名（用于生成扫码预约二维码），为空时使用默认部署域名</summary>
+    [MaxLength(255)]
+    public string? BookingDomain { get; set; }
+
     public sbyte Status { get; set; } = 0; // -1=已驳回, 0=待审, 1=已通过, 2=封禁
 
     public long? ApproverId { get; set; }
