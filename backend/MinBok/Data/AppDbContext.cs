@@ -70,6 +70,7 @@ public class AppDbContext : DbContext
     public DbSet<AiChatLog> AiChatLogs => Set<AiChatLog>();
     public DbSet<AiAssistantLog> AiAssistantLogs => Set<AiAssistantLog>();
     public DbSet<AiUsage> AiUsages => Set<AiUsage>();
+    public DbSet<BookingRule> BookingRules => Set<BookingRule>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -194,6 +195,9 @@ public class AppDbContext : DbContext
 
         // PackageFeature
         modelBuilder.Entity<PackageFeature>().HasIndex(pf => new { pf.PackageId, pf.FeatureCode }).IsUnique();
+
+        // BookingRule：每个门店每天唯一
+        modelBuilder.Entity<BookingRule>().HasIndex(b => new { b.TenantId, b.StoreId, b.Weekday }).IsUnique();
 
         // Seed data
         SeedData(modelBuilder);

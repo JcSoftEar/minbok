@@ -85,6 +85,12 @@ const routes = [
         meta: { title: '预约管理', icon: 'Calendar' }
       },
       {
+        path: 'tenant/booking/rule',
+        name: 'TenantBookingRule',
+        component: () => import('../views/tenant/booking/rule.vue'),
+        meta: { title: '预约设置', icon: 'Timer' }
+      },
+      {
         path: 'tenant/customers',
         name: 'TenantCustomers',
         component: () => import('../views/tenant/customer/index.vue'),

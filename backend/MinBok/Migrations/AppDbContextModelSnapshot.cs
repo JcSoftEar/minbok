@@ -256,6 +256,45 @@ namespace MinBok.Migrations
                     b.ToTable("tenant_ai_usage");
                 });
 
+            modelBuilder.Entity("MinBok.Models.BookingRule", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<long>("StoreId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TenantId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TimeSlots")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<byte>("Weekday")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "StoreId", "Weekday")
+                        .IsUnique();
+
+                    b.ToTable("biz_booking_rule");
+                });
+
             modelBuilder.Entity("MinBok.Models.Card", b =>
                 {
                     b.Property<long>("Id")
@@ -1686,6 +1725,10 @@ namespace MinBok.Migrations
                     b.Property<long?>("ApproverId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("BookingDomain")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.Property<string>("ContactName")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1743,6 +1786,9 @@ namespace MinBok.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TenantCode")
+                        .IsUnique();
 
                     b.ToTable("biz_tenant");
                 });

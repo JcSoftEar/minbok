@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MinBok.Common;
 using MinBok.Data;
 using MinBok.Models;
 
@@ -92,6 +93,7 @@ public class DataSeeder
         try { await FixExistingPermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] FixExistingPermissionsAsync 失败: {ex.Message}"); }
         try { await EnsureRolePermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureRolePermissionsAsync 失败: {ex.Message}"); }
         try { await EnsureTenantPermissionCatalogAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureTenantPermissionCatalogAsync 失败: {ex.Message}"); }
+        try { await EnsureBookingRulePermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureBookingRulePermissionsAsync 失败: {ex.Message}"); }
         try { await EnsureDefaultTenantRolesAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureDefaultTenantRolesAsync 失败: {ex.Message}"); }
         try { await EnsureDefaultMemberLevelsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureDefaultMemberLevelsAsync 失败: {ex.Message}"); }
         try { await EnsureFeatureTogglesAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureFeatureTogglesAsync 失败: {ex.Message}"); }
@@ -314,6 +316,81 @@ public class DataSeeder
     }
 
     /// <summary>
+    /// 为已有租户补种「预约设置」权限（booking_rule:view/edit）。
+    /// 仅给已开通预约功能（拥有 reservation:view）的租户补齐，避免误开通：
+    /// 1. 租户管理员（tenant_perm 表）
+    /// 2. 系统角色「店长」（tenant_role_permission 表）
+    /// </summary>
+    private async Task EnsureBookingRulePermissionsAsync()
+    {
+        try
+        {
+            // 校验权限码已存在于目录（由 EnsureTenantPermissionsAsync 保证）
+            var codesExist = await _db.TenantPermissions
+                .AnyAsync(p => p.Code == "booking_rule:view" || p.Code == "booking_rule:edit");
+            if (!codesExist) return;
+
+            // 1. 租户管理员：为拥有 reservation:view 的租户补齐 booking_rule 权限
+            var adminTenantIds = await _db.TenantPerms
+                .Where(tp => tp.PermissionCode == "reservation:view")
+                .Select(tp => tp.TenantId)
+                .Distinct()
+                .ToListAsync();
+
+            foreach (var tenantId in adminTenantIds)
+            {
+                var existingCodes = await _db.TenantPerms
+                    .Where(tp => tp.TenantId == tenantId)
+                    .Select(tp => tp.PermissionCode)
+                    .ToListAsync();
+
+                foreach (var code in new[] { "booking_rule:view", "booking_rule:edit" })
+                {
+                    if (existingCodes.Contains(code)) continue;
+                    _db.TenantPerms.Add(new TenantPerm
+                    {
+                        TenantId = tenantId,
+                        PermissionCode = code,
+                        CreateTime = ChinaTime.Now
+                    });
+                }
+            }
+
+            // 2. 系统角色「店长」：补齐 booking_rule 权限
+            var managerRoles = await _db.TenantRoles
+                .Where(r => r.IsSystem && r.Name == "店长")
+                .ToListAsync();
+
+            foreach (var role in managerRoles)
+            {
+                var existingCodes = await _db.TenantRolePermissions
+                    .Where(rp => rp.RoleId == role.Id)
+                    .Select(rp => rp.PermissionCode)
+                    .ToListAsync();
+
+                foreach (var code in new[] { "booking_rule:view", "booking_rule:edit" })
+                {
+                    if (existingCodes.Contains(code)) continue;
+                    _db.TenantRolePermissions.Add(new TenantRolePermission
+                    {
+                        RoleId = role.Id,
+                        TenantId = role.TenantId,
+                        PermissionCode = code
+                    });
+                }
+            }
+
+            await _db.SaveChangesAsync();
+            Console.WriteLine($"[DataSeeder] EnsureBookingRulePermissionsAsync: 管理员租户={adminTenantIds.Count}, 店长角色={managerRoles.Count}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DataSeeder] EnsureBookingRulePermissionsAsync 异常: {ex.GetType().Name}: {ex.Message}");
+            Console.WriteLine($"[DataSeeder] 堆栈: {ex.StackTrace}");
+        }
+    }
+
+    /// <summary>
     /// 为每个租户补种 4 档默认会员等级（仅当该租户无 level 记录时）。
     /// </summary>
     private async Task EnsureDefaultMemberLevelsAsync()
@@ -413,10 +490,11 @@ public class DataSeeder
         AddModule("schedule", "排班管理", "/tenant/services/schedule", "Calendar", 4, new[] { "view", "create", "edit", "delete" }, "feature:scheduling");
         AddModule("store", "门店管理", "/tenant/stores", "Shop", 5, new[] { "view", "create", "edit", "delete" }, "feature:booking");
         AddModule("reservation", "预约管理", "/tenant/reservations", "Calendar", 6, new[] { "view", "create", "edit", "delete" }, "feature:booking");
-        AddModule("customer", "客户管理", "/tenant/customers", "User", 7, new[] { "view", "create", "edit", "delete" }, "feature:customer");
-        AddModule("member", "会员管理", "/tenant/members", "Avatar", 8, new[] { "view", "create", "edit", "delete" }, "feature:member");
-        AddModule("card", "会员卡", "/tenant/cards", "CreditCard", 9, new[] { "view", "create", "edit", "delete" }, "feature:card");
-        AddModule("marketing", "营销活动", "/tenant/marketing", "Promotion", 10, new[] { "view", "create", "edit", "delete" }, "feature:marketing");
+        AddModule("booking_rule", "预约设置", "/tenant/booking/rule", "Timer", 7, new[] { "view", "edit" }, "feature:booking");
+        AddModule("customer", "客户管理", "/tenant/customers", "User", 8, new[] { "view", "create", "edit", "delete" }, "feature:customer");
+        AddModule("member", "会员管理", "/tenant/members", "Avatar", 9, new[] { "view", "create", "edit", "delete" }, "feature:member");
+        AddModule("card", "会员卡", "/tenant/cards", "CreditCard", 10, new[] { "view", "create", "edit", "delete" }, "feature:card");
+        AddModule("marketing", "营销活动", "/tenant/marketing", "Promotion", 11, new[] { "view", "create", "edit", "delete" }, "feature:marketing");
 
         // report module (view only)
         var reportParentId = id;
@@ -424,7 +502,7 @@ public class DataSeeder
         {
             Id = id++, ParentId = 0, Code = "report", Name = "报表",
             Type = 0, Module = "report", FeatureCode = "feature:report_basic", Action = null,
-            Path = "/tenant/reports", Icon = "DataAnalysis", Sort = 11, Visible = 1, Status = 1,
+            Path = "/tenant/reports", Icon = "DataAnalysis", Sort = 12, Visible = 1, Status = 1,
             CreateTime = Now
         });
         list.Add(new TenantPermission
@@ -437,9 +515,9 @@ public class DataSeeder
         });
 
         // System permissions for tenant (user/role/settings) — 不限制功能模块
-        AddModule("user", "用户管理", "/tenant/users", "User", 12, new[] { "view", "create", "edit", "delete" }, "feature:user_role");
-        AddModule("role", "角色管理", "/tenant/roles", "Avatar", 13, new[] { "view", "create", "edit", "delete" }, "feature:user_role");
-        AddModule("settings", "设置", "/tenant/settings", "Tools", 14, new[] { "view", "edit" }, null);
+        AddModule("user", "用户管理", "/tenant/users", "User", 13, new[] { "view", "create", "edit", "delete" }, "feature:user_role");
+        AddModule("role", "角色管理", "/tenant/roles", "Avatar", 14, new[] { "view", "create", "edit", "delete" }, "feature:user_role");
+        AddModule("settings", "设置", "/tenant/settings", "Tools", 15, new[] { "view", "edit" }, null);
 
         return list;
     }
@@ -465,7 +543,8 @@ public class DataSeeder
             "category:view", "category:create", "category:edit",
             "service:view", "service:create", "service:edit",
             "store:view",
-            "reservation:view", "reservation:create"
+            "reservation:view", "reservation:create",
+            "booking_rule:view", "booking_rule:edit"
         });
 
         // Basic (PackageId=2): Free + category:delete, service:delete, staff:view/create/edit, store:edit
@@ -474,7 +553,8 @@ public class DataSeeder
             "service:view", "service:create", "service:edit", "service:delete",
             "staff:view", "staff:create", "staff:edit",
             "store:view", "store:edit",
-            "reservation:view", "reservation:create"
+            "reservation:view", "reservation:create",
+            "booking_rule:view", "booking_rule:edit"
         });
 
         // Standard (PackageId=3): Basic + staff:delete, customer:view/create/edit, report:view, store:create
@@ -484,6 +564,7 @@ public class DataSeeder
             "staff:view", "staff:create", "staff:edit", "staff:delete",
             "store:view", "store:create", "store:edit",
             "reservation:view", "reservation:create",
+            "booking_rule:view", "booking_rule:edit",
             "customer:view", "customer:create", "customer:edit",
             "report:view"
         });
@@ -495,6 +576,7 @@ public class DataSeeder
             "staff:view", "staff:create", "staff:edit", "staff:delete",
             "store:view", "store:create", "store:edit", "store:delete",
             "reservation:view", "reservation:create",
+            "booking_rule:view", "booking_rule:edit",
             "customer:view", "customer:create", "customer:edit", "customer:delete",
             "report:view",
             "member:view", "member:create", "member:edit", "member:delete"
@@ -507,6 +589,7 @@ public class DataSeeder
             "staff:view", "staff:create", "staff:edit", "staff:delete",
             "store:view", "store:create", "store:edit", "store:delete",
             "reservation:view", "reservation:create",
+            "booking_rule:view", "booking_rule:edit",
             "customer:view", "customer:create", "customer:edit", "customer:delete",
             "report:view",
             "member:view", "member:create", "member:edit", "member:delete",
