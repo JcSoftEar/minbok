@@ -93,6 +93,7 @@ public class DataSeeder
         try { await FixExistingPermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] FixExistingPermissionsAsync 失败: {ex.Message}"); }
         try { await EnsureRolePermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureRolePermissionsAsync 失败: {ex.Message}"); }
         try { await EnsureTenantPermissionCatalogAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureTenantPermissionCatalogAsync 失败: {ex.Message}"); }
+        try { await EnsureSeedTenantsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureSeedTenantsAsync 失败: {ex.Message}"); }
         try { await EnsureBookingRulePermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureBookingRulePermissionsAsync 失败: {ex.Message}"); }
         try { await EnsureDefaultTenantRolesAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureDefaultTenantRolesAsync 失败: {ex.Message}"); }
         try { await EnsureDefaultMemberLevelsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureDefaultMemberLevelsAsync 失败: {ex.Message}"); }
@@ -312,6 +313,149 @@ public class DataSeeder
                 });
                 await _db.SaveChangesAsync();
             }
+        }
+    }
+
+    /// <summary>
+    /// 为 5 个套餐各创建一个演示商户，管理员账号密码统一为 demo_xxx@minbok / 1234qwer。
+    /// 包含：默认门店、店长+员工角色、套餐权限同步。
+    /// </summary>
+    private async Task EnsureSeedTenantsAsync()
+    {
+        try
+        {
+            // 校验套餐和权限目录已播种
+            var packagesExist = await _db.Packages.AnyAsync();
+            var catalogExist = await _db.TenantPermissions.AnyAsync();
+            if (!packagesExist || !catalogExist) return;
+
+            var passwordHash = BCrypt.Net.BCrypt.HashPassword("1234qwer");
+
+            var demoConfigs = new[]
+            {
+                new { PackageId = 1L, Code = "DEMO01", Name = "免费版演示", Username = "demo_free@minbok", StoreName = "免费演示门店" },
+                new { PackageId = 2L, Code = "DEMO02", Name = "基础版演示", Username = "demo_basic@minbok", StoreName = "基础演示门店" },
+                new { PackageId = 3L, Code = "DEMO03", Name = "标准版演示", Username = "demo_std@minbok", StoreName = "标准演示门店" },
+                new { PackageId = 4L, Code = "DEMO04", Name = "商务版演示", Username = "demo_biz@minbok", StoreName = "商务演示门店" },
+                new { PackageId = 5L, Code = "DEMO05", Name = "旗舰版演示", Username = "demo_flagship@minbok", StoreName = "旗舰演示门店" }
+            };
+
+            foreach (var cfg in demoConfigs)
+            {
+                // 跳过已存在的演示商户
+                if (await _db.Tenants.AnyAsync(t => t.TenantCode == cfg.Code)) continue;
+
+                // 1. 创建租户
+                var tenant = new Tenant
+                {
+                    TenantName = cfg.Name,
+                    TenantCode = cfg.Code,
+                    ContactName = "管理员",
+                    ContactPhone = "13800000000",
+                    PackageId = cfg.PackageId,
+                    PackageExpireTime = DateTime.UtcNow.AddYears(10),
+                    Status = 1,
+                    StaffLimit = 50,
+                    StoreLimit = 10,
+                    MonthOrderLimit = 0,
+                    SmsBalance = 0,
+                    CreateTime = ChinaTime.Now
+                };
+                _db.Tenants.Add(tenant);
+                await _db.SaveChangesAsync();
+
+                // 2. 创建管理员用户
+                var adminUser = new TenantUser
+                {
+                    TenantId = tenant.Id,
+                    Username = cfg.Username,
+                    Password = passwordHash,
+                    RealName = "管理员",
+                    Phone = "13800000000",
+                    Status = 1,
+                    CreateTime = ChinaTime.Now
+                };
+                _db.TenantUsers.Add(adminUser);
+                await _db.SaveChangesAsync();
+
+                // 3. 创建默认门店
+                var store = new Store
+                {
+                    TenantId = tenant.Id,
+                    StoreName = cfg.StoreName,
+                    ContactName = "管理员",
+                    ContactPhone = "13800000000",
+                    BusinessHours = "09:00-21:00",
+                    Status = 1,
+                    CreateTime = ChinaTime.Now
+                };
+                _db.Stores.Add(store);
+                await _db.SaveChangesAsync();
+
+                // 4. 创建默认角色（店长 + 员工）
+                var managerRole = new TenantRole
+                {
+                    TenantId = tenant.Id,
+                    Name = "店长",
+                    Description = "系统默认角色，拥有套餐内全部权限",
+                    Status = 1,
+                    IsSystem = true,
+                    CreateTime = ChinaTime.Now
+                };
+                _db.TenantRoles.Add(managerRole);
+
+                var staffRole = new TenantRole
+                {
+                    TenantId = tenant.Id,
+                    Name = "员工",
+                    Description = "系统默认角色，无默认权限",
+                    Status = 1,
+                    IsSystem = true,
+                    CreateTime = ChinaTime.Now
+                };
+                _db.TenantRoles.Add(staffRole);
+                await _db.SaveChangesAsync();
+
+                // 5. 管理员关联到店长角色
+                adminUser.RoleId = managerRole.Id;
+                await _db.SaveChangesAsync();
+
+                // 6. 获取套餐权限码
+                var packageCodes = await _db.PackagePermissions
+                    .Where(pp => pp.PackageId == cfg.PackageId)
+                    .Select(pp => pp.PermissionCode)
+                    .ToListAsync();
+
+                // 7. 套餐权限 → 店长角色
+                foreach (var code in packageCodes)
+                {
+                    _db.TenantRolePermissions.Add(new TenantRolePermission
+                    {
+                        RoleId = managerRole.Id,
+                        TenantId = tenant.Id,
+                        PermissionCode = code
+                    });
+                }
+
+                // 8. 套餐权限 → 租户管理员（tenant_perm）
+                foreach (var code in packageCodes)
+                {
+                    _db.TenantPerms.Add(new TenantPerm
+                    {
+                        TenantId = tenant.Id,
+                        PermissionCode = code,
+                        CreateTime = ChinaTime.Now
+                    });
+                }
+                await _db.SaveChangesAsync();
+
+                Console.WriteLine($"[DataSeeder] 创建演示商户: {cfg.Name} (TenantId={tenant.Id}, 账号={cfg.Username}, 密码=1234qwer)");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DataSeeder] EnsureSeedTenantsAsync 异常: {ex.GetType().Name}: {ex.Message}");
+            Console.WriteLine($"[DataSeeder] 堆栈: {ex.StackTrace}");
         }
     }
 
