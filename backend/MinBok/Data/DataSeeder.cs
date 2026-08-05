@@ -333,11 +333,11 @@ public class DataSeeder
 
             var demoConfigs = new[]
             {
-                new { PackageId = 1L, Code = "DEMO01", Name = "免费版演示", Username = "demo_free@minbok", StoreName = "免费演示门店" },
-                new { PackageId = 2L, Code = "DEMO02", Name = "基础版演示", Username = "demo_basic@minbok", StoreName = "基础演示门店" },
-                new { PackageId = 3L, Code = "DEMO03", Name = "标准版演示", Username = "demo_std@minbok", StoreName = "标准演示门店" },
-                new { PackageId = 4L, Code = "DEMO04", Name = "商务版演示", Username = "demo_biz@minbok", StoreName = "商务演示门店" },
-                new { PackageId = 5L, Code = "DEMO05", Name = "旗舰版演示", Username = "demo_flagship@minbok", StoreName = "旗舰演示门店" }
+                new { PackageId = 1L, Code = "DEMO01", Name = "免费版演示", Username = "demo_free@minbok", StoreName = "免费演示门店", Phone = "13800000001" },
+                new { PackageId = 2L, Code = "DEMO02", Name = "基础版演示", Username = "demo_basic@minbok", StoreName = "基础演示门店", Phone = "13800000002" },
+                new { PackageId = 3L, Code = "DEMO03", Name = "标准版演示", Username = "demo_std@minbok", StoreName = "标准演示门店", Phone = "13800000003" },
+                new { PackageId = 4L, Code = "DEMO04", Name = "商务版演示", Username = "demo_biz@minbok", StoreName = "商务演示门店", Phone = "13800000004" },
+                new { PackageId = 5L, Code = "DEMO05", Name = "旗舰版演示", Username = "demo_flagship@minbok", StoreName = "旗舰演示门店", Phone = "13800000005" }
             };
 
             foreach (var cfg in demoConfigs)
@@ -351,7 +351,7 @@ public class DataSeeder
                     TenantName = cfg.Name,
                     TenantCode = cfg.Code,
                     ContactName = "管理员",
-                    ContactPhone = "13800000000",
+                    ContactPhone = cfg.Phone,
                     PackageId = cfg.PackageId,
                     PackageExpireTime = DateTime.UtcNow.AddYears(10),
                     Status = 1,
@@ -371,7 +371,7 @@ public class DataSeeder
                     Username = cfg.Username,
                     Password = passwordHash,
                     RealName = "管理员",
-                    Phone = "13800000000",
+                    Phone = cfg.Phone,
                     Status = 1,
                     CreateTime = ChinaTime.Now
                 };
@@ -384,7 +384,7 @@ public class DataSeeder
                     TenantId = tenant.Id,
                     StoreName = cfg.StoreName,
                     ContactName = "管理员",
-                    ContactPhone = "13800000000",
+                    ContactPhone = cfg.Phone,
                     BusinessHours = "09:00-21:00",
                     Status = 1,
                     CreateTime = ChinaTime.Now
