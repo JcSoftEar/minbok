@@ -346,7 +346,7 @@ public class DataSeeder
                 if (await _db.Tenants.AnyAsync(t => t.TenantCode == cfg.Code)) continue;
 
                 // 1. 创建租户
-                var tenant = new Tenant
+                var tenant = new Models.Tenant
                 {
                     TenantName = cfg.Name,
                     TenantCode = cfg.Code,
