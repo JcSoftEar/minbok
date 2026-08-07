@@ -36,8 +36,13 @@
         </el-table-column>
         <el-table-column prop="tenantCode" header-align="center" align="center"  label="租户编码" width="80" />
         <el-table-column prop="tenantName" header-align="center" align="center"  label="租户名称" width="250" />
-        <el-table-column prop="contactName" header-align="center" align="center"  label="联系人" width="120" />
-        <el-table-column prop="contactPhone" header-align="center" align="center"  label="联系电话" width="140" />
+        <el-table-column prop="contactName" header-align="center" align="center" label="联系人" width="120" />
+        <el-table-column prop="contactPhone" header-align="center" align="center" label="联系电话" width="140" />
+        <el-table-column label="行业类型" header-align="center" align="center" width="110">
+          <template #default="{ row }">
+            {{ industryLabels[row.industryType] || '未知' }}
+          </template>
+        </el-table-column>
         <el-table-column prop="packageId" header-align="center" align="center"  label="套餐" width="100">
           <template #default="{ row }">
             <el-tag :type="Number(row.packageId) >= 5 ? 'danger' : Number(row.packageId) >= 2 ? 'warning' : 'info'">
@@ -236,6 +241,18 @@ import { getTenantPermissionTree } from '@/api/tenant-permission'
 import { formatTime } from '@/utils/format'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { CopyDocument } from '@element-plus/icons-vue'
+
+const industryLabels = {
+  1: '美容美发',
+  2: '教育培训',
+  3: '健身运动',
+  4: '医疗诊所',
+  5: '宠物服务',
+  6: '摄影写真',
+  7: '汽车服务',
+  8: '家政保洁',
+  99: '其他'
+}
 
 const loading = ref(false)
 const tenantList = ref([])

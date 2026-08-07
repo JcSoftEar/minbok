@@ -416,9 +416,8 @@ public class DataSeeder
                 _db.TenantRoles.Add(staffRole);
                 await _db.SaveChangesAsync();
 
-                // 5. 管理员关联到店长角色
-                adminUser.RoleId = managerRole.Id;
-                await _db.SaveChangesAsync();
+                // 5. 管理员 RoleId 留空，标识为租户管理员，权限走 tenant_perm
+                // adminUser.RoleId = null — 租户管理员默认无角色，使用 tenant_perm 权限
 
                 // 6. 获取套餐权限码
                 var packageCodes = await _db.PackagePermissions

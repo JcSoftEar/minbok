@@ -22,6 +22,10 @@
               </el-form-item>
               <el-form-item label="所属行业">
                 <el-input :model-value="industryLabels[tenantInfo.industryType] || '未设置'" disabled />
+                <div class="form-tip">
+                  行业类型决定了注册时初始化的默认服务分类和项目
+                  <el-button type="warning" link size="small" :loading="reinitLoading" @click="handleReinitializeServices">重新初始化</el-button>
+                </div>
               </el-form-item>
               <el-form-item label="预约端域名">
                 <el-input v-model="infoForm.bookingDomain" :placeholder="defaultBookingDomain ? `留空则使用平台默认：${defaultBookingDomain}` : '如：https://book.example.com（需含 http:// 或 https:// 前缀）'" />
@@ -129,18 +133,21 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Check } from '@element-plus/icons-vue'
-import { getTenantSettings, updateTenantSettings, upgradeTenantPackage } from '../../../api/tenant-settings'
+import { getTenantSettings, updateTenantSettings, upgradeTenantPackage, reinitializeServices } from '../../../api/tenant-settings'
 import { getPublicPackages } from '../../../api/packages'
 
 const activeTab = ref('info')
 
 const industryLabels = {
-  0: '餐饮',
   1: '美容美发',
-  2: '医疗健康',
-  3: '教育培训',
-  4: '家政服务',
-  5: '其他'
+  2: '教育培训',
+  3: '健身运动',
+  4: '医疗诊所',
+  5: '宠物服务',
+  6: '摄影写真',
+  7: '汽车服务',
+  8: '家政保洁',
+  99: '其他'
 }
 
 // ---- Tenant info ----
@@ -184,6 +191,7 @@ const infoForm = reactive({
   bookingDomain: ''
 })
 const defaultBookingDomain = ref('')
+const reinitLoading = ref(false)
 const infoRules = {
   contactName: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
   contactPhone: [{ required: true, message: '请输入联系电话', trigger: 'blur' }]
@@ -260,6 +268,27 @@ async function handleUpdateInfo() {
     // handled by interceptor
   } finally {
     infoLoading.value = false
+  }
+}
+
+async function handleReinitializeServices() {
+  try {
+    await ElMessageBox.confirm(
+      '重新初始化将清空当前所有服务分类和项目，并根据行业类型重新创建默认数据。确定继续？',
+      '确认重新初始化',
+      { type: 'warning', confirmButtonText: '确认', cancelButtonText: '取消' }
+    )
+  } catch {
+    return
+  }
+  reinitLoading.value = true
+  try {
+    await reinitializeServices()
+    ElMessage.success('服务分类和项目已重新初始化')
+  } catch {
+    // handled by interceptor
+  } finally {
+    reinitLoading.value = false
   }
 }
 

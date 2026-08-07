@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using MinBok.Common;
 
 namespace MinBok.DTOs;
 
@@ -279,7 +280,7 @@ public class CreateTenantRequest
 
     [MaxLength(100)]
     public string? Email { get; set; }
-    public byte IndustryType { get; set; } = 1;
+    public IndustryType IndustryType { get; set; } = IndustryType.BeautyHair;
     public long? PackageId { get; set; }
     public DateTime? PackageExpireTime { get; set; }
 
@@ -420,7 +421,7 @@ public class RegisterRequest
     [MaxLength(20)]
     public string? Plan { get; set; } // "free", "basic", "standard", "business", "enterprise"
 
-    public byte IndustryType { get; set; } = 9;
+    public IndustryType IndustryType { get; set; } = IndustryType.Other;
 
     [Required(ErrorMessage = "门店名称不能为空")]
     [StringLength(100, MinimumLength = 1, ErrorMessage = "门店名称长度1-100个字符")]

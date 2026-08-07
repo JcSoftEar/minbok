@@ -5,6 +5,8 @@ using MinBok.Common;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Services.System;
+using MinBok.Models;
+using MinBok.Controllers.System;
 
 namespace MinBok.Controllers.Tenant;
 
@@ -158,6 +160,61 @@ public class TenantSettingsController : ControllerBase
         }
 
         return ApiResponse.Success(null, "升级成功");
+    }
+
+    /// <summary>
+    /// 根据行业类型重新初始化默认服务分类和项目（会清空已有数据）
+    /// </summary>
+    [HttpPost("reinitialize-services")]
+    public async Task<ApiResponse> ReinitializeServices()
+    {
+        var tenantId = _tenantContext.GetRequiredTenantId();
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        if (tenant == null)
+            return ApiResponse.Error("租户不存在", 404);
+
+        // 清空现有服务项目和分类
+        var existingItems = await _db.ServiceItems.Where(si => si.TenantId == tenantId).ToListAsync();
+        _db.ServiceItems.RemoveRange(existingItems);
+        var existingCategories = await _db.ServiceCategories.Where(sc => sc.TenantId == tenantId).ToListAsync();
+        _db.ServiceCategories.RemoveRange(existingCategories);
+        await _db.SaveChangesAsync();
+
+        // 根据行业类型重新创建默认服务
+        var defaults = AuthController.GetDefaultServicesByIndustry(tenant.IndustryType);
+        var categoryList = new List<(ServiceCategory Category, List<(string Name, int Duration, decimal Price)> Items)>();
+
+        foreach (var (catName, catSort, items) in defaults)
+        {
+            var category = new ServiceCategory
+            {
+                TenantId = tenantId,
+                Name = catName,
+                Sort = catSort
+            };
+            _db.ServiceCategories.Add(category);
+            categoryList.Add((category, items));
+        }
+        await _db.SaveChangesAsync();
+
+        foreach (var (category, items) in categoryList)
+        {
+            foreach (var (itemName, duration, price) in items)
+            {
+                _db.ServiceItems.Add(new ServiceItem
+                {
+                    TenantId = tenantId,
+                    CategoryId = category.Id,
+                    Name = itemName,
+                    Duration = duration,
+                    Price = price,
+                    Status = 1
+                });
+            }
+        }
+        await _db.SaveChangesAsync();
+
+        return ApiResponse.Success(null, "服务分类和项目已根据行业类型重新初始化");
     }
 }
 

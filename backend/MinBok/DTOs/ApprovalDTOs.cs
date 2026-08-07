@@ -1,3 +1,5 @@
+using MinBok.Common;
+
 namespace MinBok.DTOs;
 
 public class TenantApprovalQuery : PagedRequest
@@ -16,7 +18,7 @@ public class TenantApprovalListItem
     public string ContactPhone { get; set; } = string.Empty;
     public string? ContactEmail { get; set; }
     public string? StoreName { get; set; }
-    public byte IndustryType { get; set; }
+    public IndustryType IndustryType { get; set; }
     public DateTime RegisteredAt { get; set; }
     public sbyte Status { get; set; }
     public string StatusText { get; set; } = string.Empty;
@@ -65,7 +67,7 @@ public class RegisterPendingResponse
     public string? ContactName { get; set; }
     public string? ContactPhone { get; set; }
     public string? StoreName { get; set; }
-    public byte IndustryType { get; set; }
+    public IndustryType IndustryType { get; set; }
 }
 
 public class UpdateConfigRequest

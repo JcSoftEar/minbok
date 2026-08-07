@@ -11,3 +11,7 @@ export function updateTenantSettings(data) {
 export function upgradeTenantPackage(data) {
   return request.post('/api/v1/tenant/settings/upgrade', data)
 }
+
+export function reinitializeServices() {
+  return request.post('/api/v1/tenant/settings/reinitialize-services')
+}

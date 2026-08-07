@@ -174,7 +174,7 @@ const industryOptions = [
   { value: 6, label: '摄影写真' },
   { value: 7, label: '汽车服务' },
   { value: 8, label: '家政保洁' },
-  { value: 9, label: '其他行业' }
+  { value: 99, label: '其他行业' }
 ]
 
 const businessHoursRange = ref(['10:00', '22:00'])

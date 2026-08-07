@@ -169,7 +169,7 @@ public class AuthController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(request.StoreName) || request.StoreName.Length < 2 || request.StoreName.Length > 50)
             return ApiResponse.Error("门店名称长度 2-50 个字符", 422);
-        if (!Enum.IsDefined(typeof(IndustryType), request.IndustryType))
+        if (!Enum.IsDefined(request.IndustryType))
             return ApiResponse.Error("无效的行业类型", 422);
 
         // Check phone uniqueness - handle re-registration for rejected tenants
@@ -390,7 +390,7 @@ public class AuthController : ControllerBase
         await _db.SaveChangesAsync();
 
         // Create default service categories and items based on industry type
-        await CreateDefaultServicesAsync(tenant.Id, (IndustryType)request.IndustryType);
+        await CreateDefaultServicesAsync(tenant.Id, request.IndustryType);
 
         await tx.CommitAsync();
 
@@ -450,7 +450,7 @@ public class AuthController : ControllerBase
         await _db.SaveChangesAsync();
     }
 
-    private static List<(string Name, int Sort, List<(string Name, int Duration, decimal Price)> Items)>
+    internal static List<(string Name, int Sort, List<(string Name, int Duration, decimal Price)> Items)>
         GetDefaultServicesByIndustry(IndustryType industryType)
     {
         return industryType switch
