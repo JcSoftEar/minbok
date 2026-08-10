@@ -61,21 +61,20 @@ function goDetail(id: string) {
   uni.navigateTo({ url: `/pages/store/detail?id=${id}` })
 }
 
-onLoad(() => {
-  // #ifdef H5
-  const path = window.location.pathname
-  const match = path.match(/^\/book\/(\d+)/)
-  if (match) {
+onLoad((q) => {
+  // H5: index.html 已将 /book/:tenantId 重写为 /?tenantId=xxx
+  const tid = (q?.tenantId as string) || ''
+  if (tid) {
     isRedirecting.value = true
-    // history 模式下跳转到预约页，再用 replaceState 把 URL 改回 /book/xxx 保持美观
     uni.redirectTo({
-      url: `/pages/public/book?tenantId=${match[1]}`,
+      url: `/pages/public/book?tenantId=${tid}`,
       complete: () => {
-        history.replaceState(null, '', `/book/${match[1]}`)
+        // #ifdef H5
+        history.replaceState(null, '', `/book/${tid}`)
+        // #endif
       }
     })
   }
-  // #endif
 })
 
 onMounted(() => {

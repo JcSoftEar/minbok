@@ -10,6 +10,15 @@
         (coverSupport ? ', viewport-fit=cover' : '') + '" />')
     </script>
     <title></title>
+    <script>
+      // H5: 将 /book/:tenantId 重写为 /?tenantId=xxx，避免 Vue Router 警告
+      ;(function () {
+        var m = location.pathname.match(/^\/book\/(\d+)/)
+        if (m) {
+          history.replaceState(null, '', '/?tenantId=' + m[1])
+        }
+      })()
+    </script>
     <!--preload-links-->
     <!--app-context-->
   </head>
