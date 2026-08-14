@@ -65,6 +65,14 @@ public class ReservationController : ControllerBase
         return await _service.Cancel(id, request);
     }
 
+    /// <summary>延期预约</summary>
+    [HttpPut("{id}/postpone")]
+    [TenantPermission("reservation:edit")]
+    public async Task<ApiResponse> Postpone(long id, [FromBody] PostponeReservationRequest request)
+    {
+        return await _service.Postpone(id, request);
+    }
+
     [HttpDelete("{id}")]
     [TenantPermission("reservation:delete")]
     public async Task<ApiResponse> Delete(long id)

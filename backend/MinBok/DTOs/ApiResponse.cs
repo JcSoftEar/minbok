@@ -755,8 +755,11 @@ public class ConfirmReservationRequest
 
 public class ConfirmItemRequest
 {
+    /// <summary>预约项目ID</summary>
     public long ItemId { get; set; }
+    /// <summary>员工ID，null 表示随机安排</summary>
     public long? StaffId { get; set; }
+    /// <summary>开始时间，如 09:00</summary>
     public string StartTime { get; set; } = string.Empty;
 }
 
@@ -769,6 +772,25 @@ public class CancelReservationRequest
     /// <summary>customer=客户取消 merchant=商家取消</summary>
     [MaxLength(20)]
     public string CancelBy { get; set; } = "merchant";
+}
+
+/// <summary>延期预约请求</summary>
+public class PostponeReservationRequest
+{
+    /// <summary>新的预约日期</summary>
+    [Required]
+    public DateTime AppointmentDate { get; set; }
+
+    /// <summary>项目时间（每个项目新的开始时间）</summary>
+    public List<PostponeItemRequest> Items { get; set; } = new();
+}
+
+public class PostponeItemRequest
+{
+    /// <summary>预约项目ID</summary>
+    public long ItemId { get; set; }
+    /// <summary>新的开始时间，如 09:00</summary>
+    public string StartTime { get; set; } = string.Empty;
 }
 
 // ===== Client (C-side mini-program) DTOs =====

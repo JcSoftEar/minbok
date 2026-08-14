@@ -23,11 +23,19 @@ export interface PublicStaff {
   description?: string
 }
 
+export interface PublicBookingRule {
+  storeId: string
+  weekday: number // 1=周一 ... 7=周日
+  isAvailable: boolean
+  timeSlots: string[][] // 形如 [["09:00","12:00"]]，空数组表示使用门店营业时间
+}
+
 export interface PublicBookingInfo {
   tenant: PublicTenantInfo
   stores: PublicStore[]
   serviceItems: ServiceItem[]
   staffList: PublicStaff[]
+  bookingRules?: PublicBookingRule[]
 }
 
 export interface PublicReservationItemPayload {

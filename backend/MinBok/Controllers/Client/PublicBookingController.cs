@@ -88,6 +88,21 @@ public class PublicBookingController : ControllerBase
             })
             .ToListAsync();
 
+        // 返回预约规则（按 storeId 分组）
+        var storeIds = stores.Select(s => s.Id).ToList();
+        var rawRules = await _db.BookingRules
+            .AsNoTracking()
+            .Where(r => r.TenantId == tenantId && storeIds.Contains(r.StoreId))
+            .ToListAsync();
+
+        var bookingRules = rawRules.Select(r => new
+        {
+            r.StoreId,
+            r.Weekday,
+            r.IsAvailable,
+            TimeSlots = ParseTimeSlots(r.TimeSlots)
+        }).ToList();
+
         return ApiResponse.Success(new
         {
             Tenant = new
@@ -98,7 +113,8 @@ public class PublicBookingController : ControllerBase
             },
             Stores = stores,
             ServiceItems = serviceItems,
-            StaffList = staffList
+            StaffList = staffList,
+            BookingRules = bookingRules
         });
     }
 
@@ -257,6 +273,22 @@ public class PublicBookingController : ControllerBase
         await tx.CommitAsync();
 
         return ApiResponse.Success(new { reservation.Id }, "预约提交成功，请等待商家确认");
+    }
+
+    private static List<string[]> ParseTimeSlots(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json) || json == "[]")
+            return new List<string[]>();
+
+        try
+        {
+            var list = global::System.Text.Json.JsonSerializer.Deserialize<List<string[]>>(json!);
+            return list ?? new List<string[]>();
+        }
+        catch
+        {
+            return new List<string[]>();
+        }
     }
 }
 

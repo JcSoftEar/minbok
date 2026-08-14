@@ -24,6 +24,10 @@ export function cancelReservation(id, data) {
   return request.put(`/api/v1/tenant/reservations/${id}/cancel`, data)
 }
 
+export function postponeReservation(id, data) {
+  return request.put(`/api/v1/tenant/reservations/${id}/postpone`, data)
+}
+
 export function deleteReservation(id) {
   return request.delete(`/api/v1/tenant/reservations/${id}`)
 }

@@ -41,33 +41,37 @@
         <!-- 预约日期 -->
         <view class="section">
           <view class="section-label">预约日期</view>
-          <picker mode="date" :value="form.appointmentDate" :start="today" @change="onDateChange">
-            <view class="picker-row">
-              <text :class="['picker-value', { placeholder: !form.appointmentDate }]">
-                {{ form.appointmentDate || '请选择日期' }}
-              </text>
-              <text class="arrow">›</text>
+          <scroll-view scroll-x class="date-scroll" :show-scrollbar="false">
+            <view class="date-list">
+              <view
+                v-for="d in dateList"
+                :key="d.date"
+                :class="['date-chip', { active: form.appointmentDate === d.date }]"
+                @click="selectDate(d.date)"
+              >
+                <view class="date-chip-week">{{ d.weekday }}</view>
+                <view class="date-chip-day">{{ d.day }}</view>
+              </view>
             </view>
-          </picker>
+          </scroll-view>
         </view>
 
         <!-- 时间段 -->
         <view class="section">
           <view class="section-label">时间段</view>
           <view v-if="!form.appointmentDate" class="section-hint">请先选择日期</view>
-          <view v-else-if="timeSlots.length === 0" class="section-hint">暂无可用时间段</view>
+          <view v-else-if="timeGrid.length === 0" class="section-hint">
+            {{ dateAvailabilityHint?.type === 'closed' ? '当天不可预约' : '暂无可用时间段' }}
+          </view>
           <view v-else class="time-grid">
             <view
-              v-for="slot in timeSlots"
-              :key="slot"
-              :class="['time-chip', { active: form.startTime === slot }]"
-              @click="form.startTime = slot"
+              v-for="slot in timeGrid"
+              :key="slot.time"
+              :class="['time-chip', { active: form.startTime === slot.time, disabled: !slot.available }]"
+              @click="slot.available && (form.startTime = slot.time)"
             >
-              {{ slot }}
+              {{ slot.label }}
             </view>
-          </view>
-          <view v-if="selectedStore?.businessHours" class="section-meta">
-            营业时间：{{ selectedStore.businessHours }}
           </view>
         </view>
 
@@ -208,11 +212,9 @@
 import { ref, reactive, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getBookingInfo, createPublicReservation } from '@/api/public-booking'
-import type { PublicTenantInfo, PublicStore, PublicStaff, PublicReservationItemPayload } from '@/api/public-booking'
+import type { PublicTenantInfo, PublicStore, PublicStaff, PublicBookingRule, PublicReservationItemPayload } from '@/api/public-booking'
 import type { ServiceItem } from '@/types/models'
 import { formatPrice } from '@/utils/format'
-
-const SLOT_INTERVAL = 30 // 时间段间隔（分钟）
 
 const tenantId = ref('')
 const loading = ref(true)
@@ -224,8 +226,7 @@ const tenantInfo = ref<PublicTenantInfo | null>(null)
 const stores = ref<PublicStore[]>([])
 const serviceItems = ref<ServiceItem[]>([])
 const staffList = ref<PublicStaff[]>([])
-
-const today = new Date().toISOString().split('T')[0]
+const bookingRules = ref<PublicBookingRule[]>([])
 
 const form = reactive({
   storeId: '',
@@ -246,25 +247,113 @@ const totalDuration = computed(() => selectedServices.value.reduce((sum, s) => s
 // 当前门店下的员工
 const storeStaff = computed(() => staffList.value.filter(s => s.storeId === form.storeId))
 
-// 基于门店营业时间生成时间段
-const timeSlots = computed(() => {
-  if (!selectedStore.value?.businessHours) return []
-  const match = selectedStore.value.businessHours.match(/(\d{1,2}:\d{2})\s*[-~]\s*(\d{1,2}:\d{2})/)
-  if (!match) return []
-
-  const start = parseTimeToMinutes(match[1])
-  const end = parseTimeToMinutes(match[2])
-  const slots: string[] = []
-  for (let m = start; m + totalDuration.value <= end; m += SLOT_INTERVAL) {
-    slots.push(minutesToTime(m))
+// 近 8 天可选日期（今天 + 后 7 天），格式 YYYY-MM-DD
+const WEEKDAY_LABELS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+const dateList = computed(() => {
+  const result: { date: string; weekday: string; day: number; isToday: boolean }[] = []
+  const now = new Date()
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(now)
+    d.setDate(now.getDate() + i)
+    const yyyy = d.getFullYear()
+    const mm = String(d.getMonth() + 1).padStart(2, '0')
+    const dd = String(d.getDate()).padStart(2, '0')
+    const dateStr = `${yyyy}-${mm}-${dd}`
+    result.push({
+      date: dateStr,
+      weekday: i === 0 ? '今天' : WEEKDAY_LABELS[d.getDay()],
+      day: d.getDate(),
+      isToday: i === 0
+    })
   }
-  return slots
+  return result
+})
+
+interface TimeGridItem {
+  time: string      // 区间开始时间（作为 startTime）
+  end: string       // 区间结束时间
+  label: string     // 显示文本，如 "09:00 - 12:00"
+  available: boolean
+}
+
+// 当前日期对应的可预约区间（分钟数）
+const dayAvailableRanges = computed<{ start: number; end: number }[]>(() => {
+  if (!form.appointmentDate || !selectedStore.value) return []
+
+  const dateObj = new Date(form.appointmentDate)
+  const jsDay = dateObj.getDay()
+  const weekday = jsDay === 0 ? 7 : jsDay
+
+  const rules = bookingRules.value || []
+  const rule = rules.find(
+    r => r && r.storeId === form.storeId && r.weekday === weekday
+  )
+
+  if (rule && !rule.isAvailable) return []
+
+  // 过滤掉非数组或长度不足的元素，防御后端数据异常
+  const ruleSlots = (rule?.timeSlots || []).filter(
+    s => Array.isArray(s) && s.length === 2 && s[0] && s[1]
+  )
+  if (ruleSlots.length > 0) {
+    return ruleSlots.map(s => ({
+      start: parseTimeToMinutes(s[0]),
+      end: parseTimeToMinutes(s[1])
+    }))
+  }
+
+  if (selectedStore.value.businessHours) {
+    const match = selectedStore.value.businessHours.match(/(\d{1,2}:\d{2})\s*[-~]\s*(\d{1,2}:\d{2})/)
+    if (match) {
+      return [{ start: parseTimeToMinutes(match[1]), end: parseTimeToMinutes(match[2]) }]
+    }
+  }
+  return []
+})
+
+// 可选时间段：直接展示规则/营业时间中配置的区间块（如 09:00-12:00）
+// 每个区间作为一个整体可选时段，选中后 startTime 取区间开始时间
+const timeGrid = computed<TimeGridItem[]>(() => {
+  const ranges = dayAvailableRanges.value
+  if (ranges.length === 0) return []
+
+  const result: TimeGridItem[] = []
+  for (const r of ranges) {
+    result.push({
+      time: minutesToTime(r.start),
+      end: minutesToTime(r.end),
+      label: `${minutesToTime(r.start)} - ${minutesToTime(r.end)}`,
+      // 区间长度不足所选项目总时长时标灰不可选
+      available: (r.end - r.start) >= totalDuration.value
+    })
+  }
+  return result
 })
 
 function parseTimeToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number)
   return h * 60 + m
 }
+
+// 当前所选日期对应的可预约信息（用于空状态文案区分）
+const dateAvailabilityHint = computed<{ type: string; text: string } | null>(() => {
+  if (!form.appointmentDate || !selectedStore.value) return null
+
+  const dateObj = new Date(form.appointmentDate)
+  const jsDay = dateObj.getDay()
+  const weekday = jsDay === 0 ? 7 : jsDay
+
+  const rules = bookingRules.value || []
+  const rule = rules.find(
+    r => r && r.storeId === form.storeId && r.weekday === weekday
+  )
+
+  if (rule && !rule.isAvailable) {
+    return { type: 'closed', text: '当天不可预约' }
+  }
+
+  return null
+})
 
 function minutesToTime(minutes: number): string {
   const h = Math.floor(minutes / 60)
@@ -293,14 +382,18 @@ function getServiceName(id: string) {
   return serviceItems.value.find(s => s.id === id)?.name || ''
 }
 
-function onDateChange(e: any) {
-  form.appointmentDate = e.detail.value
+function selectDate(date: string) {
+  if (form.appointmentDate === date) return
+  form.appointmentDate = date
+  // 切换日期后清空已选时间段，避免上一个日期的时段残留
+  form.startTime = ''
 }
 
 function onStoreSelect(id: string) {
   if (form.storeId !== id) {
-    // 切换门店时清空员工选择（员工按门店过滤）
+    // 切换门店时清空员工选择（员工按门店过滤）和时间段
     form.items.forEach(i => { i.staffId = undefined })
+    form.startTime = ''
   }
   form.storeId = id
   showStorePicker.value = false
@@ -385,6 +478,7 @@ onLoad((q) => {
       stores.value = data.stores || []
       serviceItems.value = data.serviceItems || []
       staffList.value = data.staffList || []
+      bookingRules.value = data.bookingRules || []
       if (stores.value.length === 1) {
         form.storeId = stores.value[0].id
       }
@@ -452,6 +546,48 @@ onLoad((q) => {
   color: #1E293B;
   margin-bottom: 20rpx;
 }
+
+/* 横向日期列表 */
+.date-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+.date-list {
+  display: flex;
+  gap: 16rpx;
+  padding: 4rpx 0;
+}
+.date-chip {
+  flex-shrink: 0;
+  width: 96rpx;
+  padding: 16rpx 0;
+  background: #fff;
+  border: 2rpx solid #E2E8F0;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+  transition: all 0.2s;
+}
+.date-chip.active {
+  background: #6366F1;
+  border-color: #6366F1;
+}
+.date-chip-week {
+  font-size: 22rpx;
+  color: #64748B;
+}
+.date-chip-day {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1E293B;
+}
+.date-chip.active .date-chip-week,
+.date-chip.active .date-chip-day {
+  color: #fff;
+}
+
 .section-hint {
   font-size: 26rpx;
   color: #94A3B8;
@@ -465,6 +601,9 @@ onLoad((q) => {
   margin-top: 12rpx;
   font-size: 24rpx;
   color: #94A3B8;
+}
+.section-meta.closed {
+  color: #EF4444;
 }
 
 /* 选择行 */
@@ -499,18 +638,21 @@ onLoad((q) => {
   color: #64748B;
 }
 
-/* 时间段网格 */
+/* 时间段网格（一行约 4 个） */
 .time-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
+  gap: 12rpx;
 }
 .time-chip {
-  padding: 16rpx 28rpx;
+  width: calc((100% - 24rpx) / 3);
+  box-sizing: border-box;
+  padding: 18rpx 0;
+  text-align: center;
   background: #fff;
   border: 2rpx solid #E2E8F0;
   border-radius: 12rpx;
-  font-size: 28rpx;
+  font-size: 26rpx;
   color: #1E293B;
   transition: all 0.2s;
 }
@@ -518,6 +660,12 @@ onLoad((q) => {
   background: #6366F1;
   border-color: #6366F1;
   color: #fff;
+}
+.time-chip.disabled {
+  background: #F1F5F9;
+  color: #CBD5E1;
+  text-decoration: line-through;
+  border-color: #E2E8F0;
 }
 
 /* 空服务 */

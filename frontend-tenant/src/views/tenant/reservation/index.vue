@@ -276,10 +276,22 @@
     <el-dialog v-model="confirmVisible" title="确认预约" width="600px" :close-on-click-modal="false">
       <el-form ref="confirmFormRef" label-width="100px">
         <div v-for="item in confirmItems" :key="item.itemId" style="margin-bottom: 16px; padding: 12px; border: 1px solid #eee; border-radius: 8px">
-          <div style="font-weight: 600; margin-bottom: 8px">{{ item.serviceItemName }}</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px">
+            <span style="font-weight: 600">{{ item.serviceItemName }}</span>
+            <span style="font-size: 13px; color: #666">
+              <template v-if="item.startTime">
+                {{ item.startTime }} - {{ item.endTime }}（{{ item.duration }}分）
+              </template>
+              <template v-else>
+                未设置时间
+              </template>
+            </span>
+          </div>
           <el-form-item label="员工">
             <el-select v-model="item.staffId" placeholder="选择员工" filterable style="width: 100%">
+              
               <el-option v-for="s in staffList" :key="s.id" :label="s.name" :value="s.id" />
+              <el-option label="随机安排" value="__random__" />
             </el-select>
           </el-form-item>
           <el-form-item label="开始时间">
@@ -294,10 +306,16 @@
     </el-dialog>
 
     <!-- Cancel Dialog -->
-    <el-dialog v-model="cancelVisible" title="取消预约" width="400px" :close-on-click-modal="false">
+    <el-dialog v-model="cancelVisible" title="取消预约" width="500px" :close-on-click-modal="false">
       <el-form ref="cancelFormRef" :model="cancelForm" :rules="cancelRules" label-width="80px">
         <el-form-item label="取消原因" prop="reason">
-          <el-input v-model="cancelForm.reason" type="textarea" :rows="3" placeholder="请填写取消原因" />
+          <el-input v-model="cancelForm.reason" type="textarea" :rows="4" placeholder="请填写取消原因" />
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px">
+            <el-button size="small" @click="appendReason('行程变更')">行程变更</el-button>
+            <el-button size="small" @click="appendReason('临时有事')">临时有事</el-button>
+            <el-button size="small" @click="appendReason('客户取消')">客户取消</el-button>
+            <el-button size="small" @click="appendReason('员工请假')">员工请假</el-button>
+          </div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -333,7 +351,38 @@
         </el-table-column>
       </el-table>
       <template #footer>
+        <el-button type="success" v-if="detailData.status === 0" @click="handleDetailConfirm">预约确认</el-button>
+        <el-button type="warning" v-if="detailData.status === 1" @click="handleDetailArrive">已上门</el-button>
+        <el-button type="primary" v-if="detailData.status === 2" @click="handleDetailComplete">完成</el-button>
+        <el-button type="info" v-if="detailData.status < 3" @click="openPostpone">延期</el-button>
+        <el-button type="danger" v-if="detailData.status < 3" @click="handleDetailCancel">预约取消</el-button>
         <el-button @click="detailVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- Postpone Dialog -->
+    <el-dialog v-model="postponeVisible" title="延期预约" width="500px" :close-on-click-modal="false">
+      <el-form ref="postponeFormRef" :model="postponeForm" :rules="postponeRules" label-width="100px">
+        <el-form-item label="新日期" prop="appointmentDate">
+          <el-date-picker v-model="postponeForm.appointmentDate" type="date" placeholder="选择新日期" :disabled-date="disabledPostponeDate" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="项目时间" prop="items">
+          <div v-for="(item, idx) in postponeForm.items" :key="item.itemId" style="margin-bottom: 12px; padding: 8px; border: 1px solid #eee; border-radius: 6px">
+            <div style="font-weight: 600; margin-bottom: 6px; font-size: 13px">{{ item.serviceItemName }}</div>
+            <el-time-select
+              v-model="item.startTime"
+              start="00:00"
+              end="23:55"
+              step="00:05"
+              placeholder="开始时间"
+              style="width: 100%"
+            />
+          </div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="postponeVisible = false">取消</el-button>
+        <el-button type="primary" :loading="postponeLoading" @click="handlePostpone">确认延期</el-button>
       </template>
     </el-dialog>
 
@@ -344,7 +393,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { getReservationList, createReservation, confirmReservation, markArrived, completeReservation, cancelReservation } from '../../../api/reservations'
+import { getReservationList, createReservation, confirmReservation, markArrived, completeReservation, cancelReservation, postponeReservation } from '../../../api/reservations'
 import { getStoreList } from '../../../api/stores'
 import { getServiceItemList } from '../../../api/service-items'
 import QrCodeDialog from '../../../components/QrCodeDialog.vue'
@@ -694,7 +743,7 @@ async function handleCreate() {
       remark: createForm.remark,
       items: createForm.items.map(item => ({
         serviceItemId: item.serviceItemId,
-        staffId: item.staffId || null,
+        staffId: item.staffId === '__random__' || item.staffId === null || item.staffId === '' ? null : Number(item.staffId),
         startTime: item.startTime
       }))
     })
@@ -720,18 +769,16 @@ function openConfirm(row) {
   confirmItems.value = (row.items || []).map(item => ({
     itemId: item.id,
     serviceItemName: item.serviceItemName,
-    staffId: item.staffId || null,
-    startTime: item.startTime || null
+    staffId: item.staffId === '__random__' ? null : (item.staffId || null),
+    startTime: item.startTime || null,
+    endTime: item.endTime || null,
+    duration: item.duration || 0
   }))
   confirmVisible.value = true
 }
 
 async function handleConfirm() {
   for (const item of confirmItems.value) {
-    if (!item.staffId) {
-      ElMessage.error(`请为「${item.serviceItemName}」选择员工`)
-      return
-    }
     if (!item.startTime) {
       ElMessage.error(`请为「${item.serviceItemName}」选择开始时间`)
       return
@@ -742,13 +789,15 @@ async function handleConfirm() {
     await confirmReservation(currentReservationId.value, {
       items: confirmItems.value.map(item => ({
         itemId: item.itemId,
-        staffId: item.staffId,
+        staffId: item.staffId === '__random__' || item.staffId === null || item.staffId === '' ? null : Number(item.staffId),
         startTime: item.startTime
       }))
     })
     ElMessage.success('已确认')
     confirmVisible.value = false
-    fetchData()
+    // 重新获取数据刷新列表和日历
+    await fetchData()
+    await loadCalendarMonth()
   } catch {
     // handled by interceptor
   } finally {
@@ -782,6 +831,25 @@ const cancelForm = reactive({ reason: '' })
 const cancelRules = { reason: [{ required: true, message: '请填写取消原因', trigger: 'blur' }] }
 const cancelReservationId = ref(null)
 
+function appendReason(text) {
+  if (cancelForm.reason) {
+    // 检查是否已存在
+    const parts = cancelForm.reason.split('；').filter(p => p.trim())
+    const idx = parts.findIndex(p => p.trim() === text)
+    if (idx >= 0) {
+      // 已存在，删除自身
+      parts.splice(idx, 1)
+      cancelForm.reason = parts.join('；')
+    } else {
+      // 不存在，追加
+      parts.push(text)
+      cancelForm.reason = parts.join('；')
+    }
+  } else {
+    cancelForm.reason = text
+  }
+}
+
 function openCancel(row) {
   cancelReservationId.value = row.id
   cancelForm.reason = ''
@@ -793,10 +861,17 @@ async function handleCancel() {
   if (!valid) return
   cancelLoading.value = true
   try {
-    await cancelReservation(cancelReservationId.value, { reason: cancelForm.reason, cancelBy: 'merchant' })
+    const reason = cancelForm.reason.trim()
+    if (!reason) {
+      ElMessage.warning('请填写取消原因')
+      cancelLoading.value = false
+      return
+    }
+    await cancelReservation(cancelReservationId.value, { reason, cancelBy: 'merchant' })
     ElMessage.success('已取消')
     cancelVisible.value = false
     fetchData()
+    loadCalendarMonth()
   } catch {
     // handled by interceptor
   } finally {
@@ -811,6 +886,135 @@ const detailData = ref(null)
 function openDetail(row) {
   detailData.value = row
   detailVisible.value = true
+}
+
+function handleDetailConfirm() {
+  const row = detailData.value
+  if (!row) return
+  // 如果有多项目且未分配员工/时间的，走确认弹窗
+  if (row.items && row.items.length > 0 && row.items.some(it => !it.staffId || !it.startTime)) {
+    detailVisible.value = false
+    openConfirm(row)
+  } else {
+    // 直接确认
+    detailVisible.value = false
+    ElMessageBox.confirm('确认该预约？', '提示', { type: 'warning' }).then(async () => {
+      try {
+        await confirmReservation(row.id, { items: [] })
+        ElMessage.success('已确认')
+        await fetchData()
+        await loadCalendarMonth()
+      } catch {
+        // handled by interceptor
+      }
+    }).catch(() => {})
+  }
+}
+
+function handleDetailCancel() {
+  const row = detailData.value
+  if (!row) return
+  detailVisible.value = false
+  if (row.cancelReason || row.cancelBy) {
+    // 已取消的不可再取消
+    return
+  }
+  openCancel(row)
+}
+
+function handleDetailArrive() {
+  const row = detailData.value
+  if (!row) return
+  detailVisible.value = false
+  ElMessageBox.confirm('确认该客户已上门？', '提示', { type: 'warning' }).then(async () => {
+    try {
+      await markArrived(row.id)
+      ElMessage.success('已标记为已上门')
+      await fetchData()
+      await loadCalendarMonth()
+    } catch {
+      // handled by interceptor
+    }
+  }).catch(() => {})
+}
+
+function handleDetailComplete() {
+  const row = detailData.value
+  if (!row) return
+  detailVisible.value = false
+  ElMessageBox.confirm('确认完成该服务？', '提示', { type: 'warning' }).then(async () => {
+    try {
+      await completeReservation(row.id)
+      ElMessage.success('已完成')
+      await fetchData()
+      await loadCalendarMonth()
+    } catch {
+      // handled by interceptor
+    }
+  }).catch(() => {})
+}
+
+// Postpone
+const postponeVisible = ref(false)
+const postponeLoading = ref(false)
+const postponeFormRef = ref(null)
+const postponeForm = reactive({
+  appointmentDate: null,
+  items: []
+})
+const postponeRules = {
+  appointmentDate: [{ required: true, message: '请选择新日期', trigger: 'change' }],
+  items: [{
+    validator: (rule, value, callback) => {
+      if (!value || value.length === 0 || value.some(it => !it.startTime)) {
+        callback(new Error('请为每个项目选择开始时间'))
+      } else {
+        callback()
+      }
+    },
+    trigger: 'change'
+  }]
+}
+
+function disabledPostponeDate(date) {
+  return date.getTime() < Date.now() - 86400000
+}
+
+function openPostpone() {
+  const row = detailData.value
+  if (!row) return
+  currentReservationId.value = row.id
+  postponeForm.appointmentDate = null
+  postponeForm.items = (row.items || []).map(item => ({
+    itemId: item.id,
+    serviceItemName: item.serviceItemName,
+    startTime: item.startTime || ''
+  }))
+  detailVisible.value = false
+  postponeVisible.value = true
+}
+
+async function handlePostpone() {
+  const valid = await postponeFormRef.value.validate().catch(() => false)
+  if (!valid) return
+  postponeLoading.value = true
+  try {
+    await postponeReservation(currentReservationId.value, {
+      appointmentDate: postponeForm.appointmentDate,
+      items: postponeForm.items.map(item => ({
+        itemId: item.itemId,
+        startTime: item.startTime
+      }))
+    })
+    ElMessage.success('已延期')
+    postponeVisible.value = false
+    await fetchData()
+    await loadCalendarMonth()
+  } catch {
+    // handled by interceptor
+  } finally {
+    postponeLoading.value = false
+  }
 }
 
 onMounted(async () => {
