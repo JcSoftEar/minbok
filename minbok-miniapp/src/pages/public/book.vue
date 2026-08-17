@@ -148,7 +148,37 @@
             maxlength="11"
             border="surround"
             clearable
+            :custom-style="{ marginBottom: '20rpx' }"
           />
+          <view class="code-row">
+            <u-input
+              v-model="form.code"
+              placeholder="请输入验证码"
+              type="number"
+              maxlength="6"
+              border="surround"
+              clearable
+              :custom-style="{ flex: 1 }"
+            />
+            <u-button
+              :text="codeCountdown > 0 ? codeCountdown + 's' : '获取验证码'"
+              :disabled="codeCountdown > 0 || codeSending"
+              :loading="codeSending"
+              size="medium"
+              type="primary"
+              :custom-style="{ width: '220rpx', flexShrink: 0, marginLeft: '16rpx' }"
+              @click="sendCode"
+            />
+          </view>
+          <view class="agree-row">
+            <label class="agree-label" @click="form.agreeToTerms = !form.agreeToTerms">
+              <text :class="['agree-checkbox', { checked: form.agreeToTerms }]">
+                <text v-if="form.agreeToTerms" class="agree-check-icon">✓</text>
+              </text>
+              <text class="agree-text">我已阅读并同意</text>
+            </label>
+            <text class="agree-link" @click="showAgreement">《注册协议》</text>
+          </view>
         </view>
 
         <!-- 备注 -->
@@ -210,8 +240,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-import { getBookingInfo, createPublicReservation } from '@/api/public-booking'
+import { onLoad, onUnload } from '@dcloudio/uni-app'
+import { getBookingInfo, createPublicReservation, sendBookingCode } from '@/api/public-booking'
 import type { PublicTenantInfo, PublicStore, PublicStaff, PublicBookingRule, PublicReservationItemPayload } from '@/api/public-booking'
 import type { ServiceItem } from '@/types/models'
 import { formatPrice } from '@/utils/format'
@@ -221,6 +251,9 @@ const loading = ref(true)
 const loadError = ref('')
 const submitting = ref(false)
 const showStorePicker = ref(false)
+const codeSending = ref(false)
+const codeCountdown = ref(0)
+let countdownTimer: ReturnType<typeof setInterval> | null = null
 
 const tenantInfo = ref<PublicTenantInfo | null>(null)
 const stores = ref<PublicStore[]>([])
@@ -235,6 +268,8 @@ const form = reactive({
   appointmentDate: '',
   startTime: '',
   remark: '',
+  code: '',
+  agreeToTerms: false,
   items: [] as PublicReservationItemPayload[]
 })
 
@@ -424,6 +459,14 @@ function handleSubmit() {
     uni.showToast({ title: '请填写正确的手机号', icon: 'none' })
     return
   }
+  if (!form.code.trim()) {
+    uni.showToast({ title: '请填写验证码', icon: 'none' })
+    return
+  }
+  if (!form.agreeToTerms) {
+    uni.showToast({ title: '请先阅读并同意注册协议', icon: 'none' })
+    return
+  }
 
   submitting.value = true
   createPublicReservation(tenantId.value, {
@@ -432,6 +475,8 @@ function handleSubmit() {
     customerPhone: form.customerPhone.trim(),
     appointmentDate: form.appointmentDate,
     remark: form.remark || undefined,
+    code: form.code.trim(),
+    agreeToTerms: form.agreeToTerms,
     // 所有项目使用统一的开始时间
     items: form.items.map(i => ({
       serviceItemId: i.serviceItemId,
@@ -463,6 +508,43 @@ function handleSubmit() {
       submitting.value = false
     })
 }
+
+function sendCode() {
+  if (!/^1\d{10}$/.test(form.customerPhone.trim())) {
+    uni.showToast({ title: '请先填写正确的手机号', icon: 'none' })
+    return
+  }
+  codeSending.value = true
+  sendBookingCode(tenantId.value, form.customerPhone.trim())
+    .then(() => {
+      uni.showToast({ title: '验证码已发送', icon: 'success' })
+      codeCountdown.value = 60
+      countdownTimer = setInterval(() => {
+        codeCountdown.value--
+        if (codeCountdown.value <= 0) {
+          if (countdownTimer) clearInterval(countdownTimer)
+          countdownTimer = null
+        }
+      }, 1000)
+    })
+    .catch(() => {})
+    .finally(() => {
+      codeSending.value = false
+    })
+}
+
+function showAgreement() {
+  uni.showModal({
+    title: '注册协议',
+    content: '预约即表示您同意将您的个人信息（姓名、手机号）提供给商家用于预约服务。商家承诺保护您的隐私安全，不会将您的信息用于预约以外的用途。',
+    showCancel: false,
+    confirmText: '我知道了'
+  })
+}
+
+onUnload(() => {
+  if (countdownTimer) clearInterval(countdownTimer)
+})
 
 onLoad((q) => {
   tenantId.value = String(q?.tenantId || '')
@@ -814,6 +896,52 @@ onLoad((q) => {
 .staff-chip.active .staff-chip-name {
   color: #6366F1;
   font-weight: 500;
+}
+
+/* 验证码行 */
+.code-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+/* 注册协议 */
+.agree-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0 0;
+  font-size: 26rpx;
+}
+.agree-label {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.agree-checkbox {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 6rpx;
+  border: 2rpx solid #CBD5E1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.agree-checkbox.checked {
+  background: #6366F1;
+  border-color: #6366F1;
+}
+.agree-check-icon {
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: bold;
+}
+.agree-text {
+  color: #64748B;
+}
+.agree-link {
+  color: #6366F1;
+  text-decoration: underline;
 }
 
 /* 表单输入 */

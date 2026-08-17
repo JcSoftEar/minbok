@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using MinBok.Common;
 using MinBok.Data;
 using MinBok.DTOs;
+using MinBok.Services.Client;
+using MinBok.Services.System;
 using MinBok.Models;
 
 namespace MinBok.Controllers.Client;
@@ -18,10 +20,16 @@ namespace MinBok.Controllers.Client;
 public class PublicBookingController : ControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly ClientAuthService _authService;
+    private readonly RedisService _redis;
+    private readonly ILogger<PublicBookingController> _logger;
 
-    public PublicBookingController(AppDbContext db)
+    public PublicBookingController(AppDbContext db, ClientAuthService authService, RedisService redis, ILogger<PublicBookingController> logger)
     {
         _db = db;
+        _authService = authService;
+        _redis = redis;
+        _logger = logger;
     }
 
     /// <summary>
@@ -119,6 +127,37 @@ public class PublicBookingController : ControllerBase
     }
 
     /// <summary>
+    /// 发送预约验证码
+    /// </summary>
+    [HttpPost("{tenantId}/send-code")]
+    public async Task<ApiResponse> SendCode(long tenantId, [FromBody] SendCodeRequest request)
+    {
+        try
+        {
+            // 60秒防刷（原子操作，避免 TOCTOU）
+            var sendKey = $"booking:send:{tenantId}:{request.Phone}";
+            var locked = await _redis.SetNxAsync(sendKey, "1", TimeSpan.FromSeconds(60));
+            if (!locked)
+                return ApiResponse.Error("请60秒后再试", 400);
+
+            // 生成6位验证码，当前 Mock 固定为 "688888"
+            var code = "688888";
+            var codeKey = $"booking:code:{tenantId}:{request.Phone}";
+
+            await _redis.SetAsync(codeKey, code, TimeSpan.FromMinutes(5));
+
+            _logger.LogInformation("[SMS Mock] 发送验证码到 {Phone}：{Code}", request.Phone, code);
+
+            return ApiResponse.Success(null, "验证码已发送");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Redis 发送验证码失败，Phone: {Phone}", request.Phone);
+            return ApiResponse.Error("系统繁忙，请稍后重试", 500);
+        }
+    }
+
+    /// <summary>
     /// 客户无需登录直接提交预约
     /// </summary>
     [HttpPost("{tenantId}/reservation")]
@@ -130,6 +169,23 @@ public class PublicBookingController : ControllerBase
 
         if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < ChinaTime.Now)
             return ApiResponse.Error($"商家套餐已于 {tenant.PackageExpireTime.Value:yyyy-MM-dd} 到期", 410);
+
+        if (string.IsNullOrWhiteSpace(request.Code))
+            return ApiResponse.Error("请填写验证码", 400);
+
+        try
+        {
+            var codeKey = $"booking:code:{tenantId}:{request.CustomerPhone}";
+            var stored = await _redis.GetAsync(codeKey);
+            if (string.IsNullOrEmpty(stored) || stored != request.Code)
+                return ApiResponse.Error("验证码错误或已过期", 400);
+            await _redis.DeleteAsync(codeKey);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Redis 验证码校验失败，TenantId: {TenantId}, Phone: {Phone}", tenantId, request.CustomerPhone);
+            return ApiResponse.Error("系统繁忙，请稍后重试", 500);
+        }
 
         if (request.Items.Count == 0)
             return ApiResponse.Error("请至少选择一个服务项目", 400);
@@ -185,10 +241,13 @@ public class PublicBookingController : ControllerBase
             validatedItems.Add((item, serviceItem, endStr));
         }
 
-        // 查找或创建客户记录（按手机号匹配）
+        // 查找或创建客户记录（按手机号匹配，同一租户下手机号唯一）
         var customer = await _db.Customers.FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Phone == request.CustomerPhone);
         if (customer == null)
         {
+            if (!request.AgreeToTerms)
+                return ApiResponse.Error("请先阅读并同意注册协议", 400);
+
             customer = new Customer
             {
                 TenantId = tenantId,
@@ -304,6 +363,12 @@ public class PublicCreateReservationRequest
     [Required(ErrorMessage = "手机号不能为空")]
     [StringLength(20, MinimumLength = 1)]
     public string CustomerPhone { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "验证码不能为空")]
+    [StringLength(10, MinimumLength = 1)]
+    public string Code { get; set; } = string.Empty;
+
+    public bool AgreeToTerms { get; set; }
 
     public DateTime AppointmentDate { get; set; }
 

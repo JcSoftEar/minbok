@@ -50,6 +50,8 @@ export interface PublicReservationPayload {
   customerPhone: string
   appointmentDate: string
   remark?: string
+  code: string
+  agreeToTerms: boolean
   items: PublicReservationItemPayload[]
 }
 
@@ -59,4 +61,8 @@ export function getBookingInfo(tenantId: string) {
 
 export function createPublicReservation(tenantId: string, payload: PublicReservationPayload) {
   return http.post<{ id: string }>(`/api/v1/public/booking/${tenantId}/reservation`, payload, { skipAuth: true })
+}
+
+export function sendBookingCode(tenantId: string, phone: string) {
+  return http.post(`/api/v1/public/booking/${tenantId}/send-code`, { phone }, { skipAuth: true })
 }

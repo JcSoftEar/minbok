@@ -802,6 +802,13 @@ public class SendSmsCodeRequest
     public string Phone { get; set; } = string.Empty;
 }
 
+public class SendCodeRequest
+{
+    [Required(ErrorMessage = "手机号不能为空")]
+    [StringLength(11, MinimumLength = 11, ErrorMessage = "手机号格式不正确")]
+    public string Phone { get; set; } = string.Empty;
+}
+
 public class ClientLoginRequest
 {
     [Required(ErrorMessage = "手机号不能为空")]

@@ -104,7 +104,19 @@
         <div class="form-section">
           <div class="section-label">您的信息</div>
           <el-input v-model="form.customerName" placeholder="姓名" size="large" style="margin-bottom: 10px" />
-          <el-input v-model="form.customerPhone" placeholder="手机号" size="large" maxlength="11" />
+          <el-input v-model="form.customerPhone" placeholder="手机号" size="large" maxlength="11" style="margin-bottom: 10px" />
+          <div class="verify-code-row">
+            <el-input v-model="form.verifyCode" placeholder="验证码" size="large" maxlength="6" style="flex: 1" />
+            <el-button
+              size="large"
+              :disabled="codeCountdown > 0 || !form.customerPhone || form.customerPhone.length !== 11"
+              @click="handleSendCode"
+              :loading="sendingCode"
+              style="margin-left: 10px; min-width: 120px"
+            >
+              {{ codeCountdown > 0 ? `${codeCountdown}s后重试` : '获取验证码' }}
+            </el-button>
+          </div>
         </div>
 
         <!-- 备注 -->
@@ -155,7 +167,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Loading, Check, Plus } from '@element-plus/icons-vue'
-import { getBookingInfo, createPublicReservation } from '../../api/public-booking'
+import { getBookingInfo, createPublicReservation, sendBookingCode } from '../../api/public-booking'
 
 const route = useRoute()
 const tenantId = route.params.tenantId
@@ -164,6 +176,9 @@ const loading = ref(true)
 const loadError = ref('')
 const submitting = ref(false)
 const successVisible = ref(false)
+const sendingCode = ref(false)
+const codeCountdown = ref(0)
+let countdownTimer = null
 
 const tenantInfo = ref(null)
 const stores = ref([])
@@ -173,6 +188,7 @@ const form = reactive({
   storeId: null,
   customerName: '',
   customerPhone: '',
+  verifyCode: '',
   appointmentDate: '',
   remark: '',
   items: []
@@ -199,6 +215,32 @@ function toggleService(service) {
       startTime: ''
     })
   }
+}
+
+function handleSendCode() {
+  if (!/^1\d{10}$/.test(form.customerPhone)) {
+    ElMessage.warning('请先填写正确的手机号')
+    return
+  }
+  sendingCode.value = true
+  sendBookingCode(tenantId, { phone: form.customerPhone })
+    .then(() => {
+      ElMessage.success('验证码已发送')
+      codeCountdown.value = 60
+      countdownTimer = setInterval(() => {
+        codeCountdown.value--
+        if (codeCountdown.value <= 0) {
+          clearInterval(countdownTimer)
+          countdownTimer = null
+        }
+      }, 1000)
+    })
+    .catch((err) => {
+      ElMessage.error(err.message || '发送失败')
+    })
+    .finally(() => {
+      sendingCode.value = false
+    })
 }
 
 function getServiceName(id) {
@@ -240,12 +282,17 @@ function handleSubmit() {
     ElMessage.warning('请填写正确的手机号')
     return
   }
+  if (!form.verifyCode || form.verifyCode.length < 4) {
+    ElMessage.warning('请填写验证码')
+    return
+  }
 
   submitting.value = true
   createPublicReservation(tenantId, {
     storeId: form.storeId || stores.value[0]?.id,
     customerName: form.customerName.trim(),
     customerPhone: form.customerPhone.trim(),
+    code: form.verifyCode.trim(),
     appointmentDate: form.appointmentDate,
     remark: form.remark,
     items: form.items
@@ -265,6 +312,7 @@ function handleReset() {
   successVisible.value = false
   form.customerName = ''
   form.customerPhone = ''
+  form.verifyCode = ''
   form.remark = ''
   form.appointmentDate = ''
   form.items = []
@@ -306,6 +354,11 @@ onMounted(() => {
   min-height: 100vh;
   color: #64748B;
   gap: 12px;
+}
+
+.verify-code-row {
+  display: flex;
+  align-items: center;
 }
 
 .merchant-header {

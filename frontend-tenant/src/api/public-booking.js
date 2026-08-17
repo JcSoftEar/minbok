@@ -30,3 +30,7 @@ export function getBookingInfo(tenantId) {
 export function createPublicReservation(tenantId, data) {
   return publicRequest.post(`/api/v1/public/booking/${tenantId}/reservation`, data)
 }
+
+export function sendBookingCode(tenantId, data) {
+  return publicRequest.post(`/api/v1/public/booking/${tenantId}/send-code`, data)
+}

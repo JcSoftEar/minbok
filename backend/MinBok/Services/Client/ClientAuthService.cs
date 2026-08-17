@@ -7,6 +7,7 @@ using MinBok.Common;
 using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
+using MinBok.Services.System;
 
 namespace MinBok.Services.Client;
 
@@ -17,14 +18,18 @@ public class ClientAuthService
     private readonly TenantContext _tenantContext;
     private readonly WechatNotifyService _wechatNotify;
     private readonly IHostEnvironment _env;
+    private readonly RedisService _redis;
+    private readonly ILogger<ClientAuthService> _logger;
 
-    public ClientAuthService(AppDbContext db, IConfiguration config, TenantContext tenantContext, WechatNotifyService wechatNotify, IHostEnvironment env)
+    public ClientAuthService(AppDbContext db, IConfiguration config, TenantContext tenantContext, WechatNotifyService wechatNotify, IHostEnvironment env, RedisService redis, ILogger<ClientAuthService> logger)
     {
         _db = db;
         _config = config;
         _tenantContext = tenantContext;
         _wechatNotify = wechatNotify;
         _env = env;
+        _redis = redis;
+        _logger = logger;
     }
 
     public async Task<ApiResponse> SendSmsCode(SendSmsCodeRequest request)
@@ -32,10 +37,59 @@ public class ClientAuthService
         if (string.IsNullOrWhiteSpace(request.Phone) || request.Phone.Length != 11)
             return ApiResponse.Error("手机号格式不正确", 400);
 
-        var code = "1234";
-        Console.WriteLine($"[SMS Mock] 发送验证码到 {request.Phone}：{code}");
+        if (!_tenantContext.HasTenant)
+            return ApiResponse.Error("请由商家小程序码进入", 400);
 
-        return ApiResponse.Success(null, "验证码已发送");
+        var tenantId = _tenantContext.TenantId!.Value;
+
+        try
+        {
+            // 60秒防刷（原子操作，避免 TOCTOU）
+            var sendKey = $"sms:send:{tenantId}:{request.Phone}";
+            var locked = await _redis.SetNxAsync(sendKey, "1", TimeSpan.FromSeconds(60));
+            if (!locked)
+                return ApiResponse.Error("请60秒后再试", 400);
+
+            var code = "888888";
+            var codeKey = $"sms:code:{tenantId}:{request.Phone}";
+            await _redis.SetAsync(codeKey, code, TimeSpan.FromMinutes(5));
+
+            _logger.LogInformation("[SMS Mock] 发送验证码到 {Phone}：{Code}", request.Phone, code);
+
+            return ApiResponse.Success(null, "验证码已发送");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Redis 发送验证码失败，Phone: {Phone}", request.Phone);
+            return ApiResponse.Error("系统繁忙，请稍后重试", 500);
+        }
+    }
+
+    public async Task<ApiResponse> VerifySmsCode(string phone, string code)
+    {
+        if (!_tenantContext.HasTenant)
+            return ApiResponse.Error("请由商家小程序码进入", 400);
+
+        var tenantId = _tenantContext.TenantId!.Value;
+
+        try
+        {
+            var codeKey = $"sms:code:{tenantId}:{phone}";
+            var stored = await _redis.GetAsync(codeKey);
+            if (string.IsNullOrEmpty(stored))
+                return ApiResponse.Error("验证码已过期，请重新获取", 400);
+
+            if (stored != code)
+                return ApiResponse.Error("验证码错误", 400);
+
+            await _redis.DeleteAsync(codeKey);
+            return ApiResponse.Success(null, "验证码验证通过");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Redis 验证码校验失败，Phone: {Phone}", phone);
+            return ApiResponse.Error("系统繁忙，请稍后重试", 500);
+        }
     }
 
     public async Task<ApiResponse> Login(ClientLoginRequest request)
@@ -43,8 +97,9 @@ public class ClientAuthService
         if (string.IsNullOrWhiteSpace(request.Phone) || request.Phone.Length != 11)
             return ApiResponse.Error("手机号格式不正确", 400);
 
-        if (request.Code != "1234")
-            return ApiResponse.Error("验证码错误", 400);
+        var verifyResult = await VerifySmsCode(request.Phone, request.Code);
+        if (verifyResult.Code != 200)
+            return verifyResult;
 
         if (!_tenantContext.HasTenant)
             return ApiResponse.Error("请由商家小程序码进入", 400);
