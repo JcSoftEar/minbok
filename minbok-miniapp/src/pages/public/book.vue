@@ -242,6 +242,8 @@
 import { ref, reactive, computed } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
 import { getBookingInfo, createPublicReservation, sendBookingCode } from '@/api/public-booking'
+import type { PublicReservationResponse } from '@/api/public-booking'
+import { setToken, setTenantId } from '@/utils/request'
 import type { PublicTenantInfo, PublicStore, PublicStaff, PublicBookingRule, PublicReservationItemPayload } from '@/api/public-booking'
 import type { ServiceItem } from '@/types/models'
 import { formatPrice } from '@/utils/format'
@@ -484,20 +486,20 @@ function handleSubmit() {
       startTime: form.startTime
     }))
   })
-    .then(() => {
-      const phone = tenantInfo.value?.contactPhone
+    .then((data: PublicReservationResponse) => {
+      // 自动登录：保存 token 和租户信息
+      setToken(data.token)
+      setTenantId(tenantId.value)
+
       uni.showModal({
         title: '预约提交成功',
-        content: '预约已提交，请等待商家确认' + (phone ? `\n如有疑问，请联系商家：${phone}` : ''),
+        content: '预约已提交，请等待商家确认',
         showCancel: false,
-        confirmText: '继续预约',
-        success: () => {
-          form.customerName = ''
-          form.customerPhone = ''
-          form.remark = ''
-          form.appointmentDate = ''
-          form.startTime = ''
-          form.items = []
+        confirmText: '查看我的预约',
+        success: (res) => {
+          if (res.confirm) {
+            uni.switchTab({ url: '/pages/profile/index' })
+          }
         }
       })
     })

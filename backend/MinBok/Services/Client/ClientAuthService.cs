@@ -234,6 +234,13 @@ public class ClientAuthService
         return ApiResponse.Success(ToInfo(customer), "修改成功");
     }
 
+    /// <summary>生成客户 JWT 并返回客户信息（供 PublicBookingController 预约后自动登录使用）</summary>
+    public (string token, CustomerInfo customerInfo) GenerateCustomerToken(Customer customer, Models.Tenant tenant)
+    {
+        var token = GenerateToken(customer, tenant);
+        return (token, ToInfo(customer));
+    }
+
     private static CustomerInfo ToInfo(Customer c) => new()
     {
         Id = c.Id,

@@ -331,7 +331,15 @@ public class PublicBookingController : ControllerBase
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
 
-        return ApiResponse.Success(new { reservation.Id }, "预约提交成功，请等待商家确认");
+        // 生成 JWT 实现自动登录
+        var (token, customerInfo) = _authService.GenerateCustomerToken(customer, tenant);
+
+        return ApiResponse.Success(new
+        {
+            reservation.Id,
+            Token = token,
+            Customer = customerInfo
+        }, "预约提交成功，请等待商家确认");
     }
 
     private static List<string[]> ParseTimeSlots(string? json)
