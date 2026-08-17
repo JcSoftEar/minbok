@@ -171,6 +171,8 @@ import { getBookingInfo, createPublicReservation, sendBookingCode } from '../../
 
 const route = useRoute()
 const tenantId = route.params.tenantId
+// 立即保存 tenantId，确保后续 API 调用能正确携带
+localStorage.setItem('mb_tenant_id', tenantId)
 
 const loading = ref(true)
 const loadError = ref('')

@@ -556,6 +556,9 @@ onLoad((q) => {
     return
   }
 
+  // 进入预约页立即保存 tenantId，确保后续 API 调用能正确携带租户标识
+  setTenantId(tenantId.value)
+
   getBookingInfo(tenantId.value)
     .then((data) => {
       tenantInfo.value = data.tenant
