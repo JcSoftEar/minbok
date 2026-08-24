@@ -423,9 +423,8 @@ public class RegisterRequest
 
     public IndustryType IndustryType { get; set; } = IndustryType.Other;
 
-    [Required(ErrorMessage = "门店名称不能为空")]
     [StringLength(100, MinimumLength = 1, ErrorMessage = "门店名称长度1-100个字符")]
-    public string StoreName { get; set; } = string.Empty;
+    public string? StoreName { get; set; }
 
     [StringLength(200)]
     public string? StoreAddress { get; set; }
