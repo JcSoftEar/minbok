@@ -167,7 +167,7 @@ public class AuthController : ControllerBase
         if (!Regex.IsMatch(request.Password, @"[a-zA-Z]") || !Regex.IsMatch(request.Password, @"\d"))
             return ApiResponse.Error("密码需含字母和数字", 422);
 
-        if (string.IsNullOrWhiteSpace(request.StoreName) || request.StoreName.Length < 2 || request.StoreName.Length > 50)
+        if (!string.IsNullOrEmpty(request.StoreName) && (request.StoreName.Length < 2 || request.StoreName.Length > 50))
             return ApiResponse.Error("门店名称长度 2-50 个字符", 422);
         if (!Enum.IsDefined(request.IndustryType))
             return ApiResponse.Error("无效的行业类型", 422);
@@ -210,7 +210,7 @@ public class AuthController : ControllerBase
                     existingUser.UpdateTime = ChinaTime.Now;
                 }
 
-                existingTenant.TenantName = request.StoreName;
+                existingTenant.TenantName = request.StoreName ?? request.RealName;
                 existingTenant.ContactName = request.RealName;
                 existingTenant.ContactPhone = request.Phone;
                 existingTenant.IndustryType = request.IndustryType;
@@ -287,7 +287,7 @@ public class AuthController : ControllerBase
 
         var tenant = new Models.Tenant
         {
-            TenantName = request.StoreName,
+            TenantName = request.StoreName ?? request.RealName,
             TenantCode = tenantCode,
             ContactName = request.RealName,
             ContactPhone = request.Phone,
@@ -379,7 +379,7 @@ public class AuthController : ControllerBase
         var store = new Store
         {
             TenantId = tenant.Id,
-            StoreName = request.StoreName,
+            StoreName = request.StoreName ?? request.RealName,
             ContactName = request.RealName,
             ContactPhone = request.StorePhone ?? request.Phone,
             Address = request.StoreAddress,
