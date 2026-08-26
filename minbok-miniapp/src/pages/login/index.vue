@@ -131,7 +131,7 @@ async function onWechatLogin() {
 .login-page {
   min-height: 100vh;
   padding: 64rpx 48rpx;
-  background: linear-gradient(180deg, #EEF2FF 0%, #F8FAFC 40%);
+  background: linear-gradient(180deg, var(--brand-soft) 0%, var(--bg) 40%);
 }
 
 .brand {
@@ -144,7 +144,7 @@ async function onWechatLogin() {
     width: 120rpx;
     height: 120rpx;
     border-radius: 30rpx;
-    background: #6366F1;
+    background: var(--brand);
     color: #fff;
     font-size: 56rpx;
     font-weight: 600;
@@ -158,21 +158,21 @@ async function onWechatLogin() {
     margin-top: 24rpx;
     font-size: 40rpx;
     font-weight: 600;
-    color: #1E293B;
+    color: var(--ink);
   }
 
   &-sub {
     margin-top: 8rpx;
     font-size: 26rpx;
-    color: #94A3B8;
+    color: var(--ink-3);
   }
 }
 
 .form {
-  background: #fff;
-  border-radius: 24rpx;
+  background: var(--card);
+  border-radius: var(--radius);
   padding: 32rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow);
 }
 
 .code-row {

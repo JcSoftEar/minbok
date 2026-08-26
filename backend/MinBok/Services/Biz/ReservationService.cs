@@ -207,67 +207,52 @@ public class ReservationService
         if (reservation.Status != 0)
             return ApiResponse.Error("当前状态不允许确认", 400);
 
-        // items 为空时（前端详情页直接确认），自动确认该预约全部项目，沿用已有员工与时间
-        List<(long itemId, long? staffId, string startTime)> targets;
-        if (request.Items.Count == 0)
-        {
-            targets = (await _db.ReservationItems
-                .Where(i => i.ReservationId == id)
-                .Select(i => new { i.Id, i.StaffId, i.StartTime })
-                .ToListAsync())
-                .Select(i => (i.Id, i.StaffId, i.StartTime))
-                .ToList();
-        }
-        else
-        {
-            targets = request.Items.Select(i => (i.ItemId, i.StaffId, i.StartTime)).ToList();
-        }
-
         // Validate and prepare each item
-        var confirmDetails = new List<(long itemId, long? staffId, string startStr, string endStr, ReservationItem item)>();
+        var confirmDetails = new List<(ConfirmItemRequest req, ReservationItem item, ServiceItem serviceItem, string endTime)>();
 
-        foreach (var (itemId, staffId, startTime) in targets)
+        foreach (var confirmItem in request.Items)
         {
             var item = await _db.ReservationItems
-                .FirstOrDefaultAsync(i => i.Id == itemId && i.ReservationId == id);
+                .FirstOrDefaultAsync(i => i.Id == confirmItem.ItemId && i.ReservationId == id);
             if (item == null)
                 return ApiResponse.Error("预约项目不存在", 404);
 
             // Validate staff (only if specified - free tier tenants have no staff management)
-            if (staffId.HasValue)
+            if (confirmItem.StaffId.HasValue)
             {
                 var staffExists = await _db.Staff
-                    .AnyAsync(s => s.Id == staffId.Value && s.TenantId == tenantId && s.Status == 1);
+                    .AnyAsync(s => s.Id == confirmItem.StaffId.Value && s.TenantId == tenantId && s.Status == 1);
                 if (!staffExists)
                     return ApiResponse.Error("员工不存在或已禁用", 400);
             }
 
             // Validate time
-            if (!TimeOnly.TryParse(startTime, out var start))
-                return ApiResponse.Error($"时间格式错误: {startTime}", 400);
+            if (!TimeOnly.TryParse(confirmItem.StartTime, out var start))
+                return ApiResponse.Error($"时间格式错误: {confirmItem.StartTime}", 400);
 
             // Get service item for duration
-            var serviceItem = await _db.ServiceItems
-                .FirstOrDefaultAsync(s => s.Id == item.ServiceItemId && s.TenantId == tenantId);
+            var serviceItem = await _db.ServiceItems.FindAsync(item.ServiceItemId);
             if (serviceItem == null)
                 return ApiResponse.Error("服务项目不存在", 400);
 
-            var startStr = start.ToString("HH:mm");
-            var endStr = start.AddMinutes(serviceItem.Duration).ToString("HH:mm");
+            var end = start.AddMinutes(serviceItem.Duration);
+            var endStr = end.ToString("HH:mm");
 
-            confirmDetails.Add((itemId, staffId, startStr, endStr, item));
+            confirmDetails.Add((confirmItem, item, serviceItem, endStr));
         }
 
         // Conflict detection
-        foreach (var (itemId, staffId, startStr, endStr, _) in confirmDetails)
+        foreach (var (confirmItem, item, serviceItem, endStr) in confirmDetails)
         {
+            var startStr = confirmItem.StartTime;
+
             // 基于员工冲突检测（指定了员工时）
-            if (staffId.HasValue)
+            if (confirmItem.StaffId.HasValue)
             {
                 var staffOverlap = await _db.ReservationItems
                     .Where(i => i.TenantId == tenantId
-                        && i.Id != itemId
-                        && i.StaffId == staffId
+                        && i.Id != confirmItem.ItemId
+                        && i.StaffId == confirmItem.StaffId
                         && (i.Status == 1 || i.Status == 2) // Confirmed/Arrived 才占用时间
                         && i.StartTime.CompareTo(endStr) < 0
                         && startStr.CompareTo(i.EndTime) < 0)
@@ -281,7 +266,7 @@ public class ReservationService
                 if (staffOverlap)
                 {
                     var staffName = await _db.Staff
-                        .Where(s => s.Id == staffId)
+                        .Where(s => s.Id == confirmItem.StaffId)
                         .Select(s => s.Name)
                         .FirstOrDefaultAsync();
                     return ApiResponse.Error($"员工「{staffName}」在该时间段已有预约", 400);
@@ -291,7 +276,7 @@ public class ReservationService
             // 基于门店冲突检测（同门店同时段不能有两个审批通过的预约）
             var storeOverlap = await _db.ReservationItems
                 .Where(i => i.TenantId == tenantId
-                    && i.Id != itemId
+                    && i.Id != confirmItem.ItemId
                     && (i.Status == 1 || i.Status == 2) // Confirmed/Arrived 才占用时间
                     && i.StartTime.CompareTo(endStr) < 0
                     && startStr.CompareTo(i.EndTime) < 0)
@@ -310,10 +295,10 @@ public class ReservationService
         }
 
         // Apply confirmed values
-        foreach (var (itemId, staffId, startStr, endStr, item) in confirmDetails)
+        foreach (var (confirmItem, item, serviceItem, endStr) in confirmDetails)
         {
-            item.StaffId = staffId;
-            item.StartTime = startStr;
+            item.StaffId = confirmItem.StaffId;
+            item.StartTime = confirmItem.StartTime;
             item.EndTime = endStr;
             item.Status = 1; // Confirmed
         }
@@ -394,59 +379,33 @@ public class ReservationService
 
         var newDate = request.AppointmentDate.Date;
 
-        if (newDate < ChinaTime.Now.Date)
-            return ApiResponse.Error("不能延期到过去日期", 400);
-
-        // 批量预加载该预约全部项目与服务项目，避免逐项查询（N+1）
-        var reservationItems = await _db.ReservationItems
-            .Where(i => i.ReservationId == id)
-            .ToListAsync();
-        var serviceItems = await _db.ServiceItems
-            .Where(s => s.TenantId == tenantId)
-            .ToDictionaryAsync(s => s.Id);
-
-        // 校验请求中的项目并规范化时间（HH:mm）
-        var planned = new List<(PostponeItemRequest req, ReservationItem item, string startStr, string endStr)>();
-        foreach (var req in request.Items)
+        // Validate and update each item
+        foreach (var postponeItem in request.Items)
         {
-            var item = reservationItems.FirstOrDefault(i => i.Id == req.ItemId);
+            var item = await _db.ReservationItems
+                .FirstOrDefaultAsync(i => i.Id == postponeItem.ItemId && i.ReservationId == id);
             if (item == null)
                 return ApiResponse.Error("预约项目不存在", 404);
 
-            if (!TimeOnly.TryParse(req.StartTime, out var start))
-                return ApiResponse.Error($"时间格式错误: {req.StartTime}", 400);
+            // Validate time format
+            if (!TimeOnly.TryParse(postponeItem.StartTime, out var start))
+                return ApiResponse.Error($"时间格式错误: {postponeItem.StartTime}", 400);
 
-            if (!serviceItems.TryGetValue(item.ServiceItemId, out var serviceItem))
+            // Get service item for duration
+            var serviceItem = await _db.ServiceItems.FindAsync(item.ServiceItemId);
+            if (serviceItem == null)
                 return ApiResponse.Error("服务项目不存在", 400);
 
-            var startStr = start.ToString("HH:mm");
-            var endStr = start.AddMinutes(serviceItem.Duration).ToString("HH:mm");
-            planned.Add((req, item, startStr, endStr));
-        }
-
-        // 事务 + Serializable 隔离级别，防止冲突检测与保存之间出现 TOCTOU 竞态
-        await using var tx = await _db.Database.BeginTransactionAsync(global::System.Data.IsolationLevel.Serializable);
-
-        // 记录本次在途变更的项目，用于同预约内项目间互查重叠
-        var inFlight = new List<(string startStr, string endStr)>();
-        var inFlightIds = new HashSet<long>();
-
-        foreach (var (req, item, startStr, endStr) in planned)
-        {
-            // 同预约内其他项目的在途变更互查（避免 A、B 两项目改到重叠时段）
-            foreach (var (s, e) in inFlight)
-            {
-                if (startStr.CompareTo(e) < 0 && s.CompareTo(endStr) < 0)
-                    return ApiResponse.Error("该预约内项目时间互相重叠，请调整时间", 400);
-            }
+            var end = start.AddMinutes(serviceItem.Duration);
+            var endStr = end.ToString("HH:mm");
+            var startStr = postponeItem.StartTime;
 
             // Conflict detection: staff
             if (item.StaffId.HasValue)
             {
                 var staffOverlap = await _db.ReservationItems
                     .Where(i => i.TenantId == tenantId
-                        && i.Id != req.ItemId
-                        && !inFlightIds.Contains(i.Id)
+                        && i.Id != postponeItem.ItemId
                         && i.StaffId == item.StaffId
                         && (i.Status == 1 || i.Status == 2)
                         && i.StartTime.CompareTo(endStr) < 0
@@ -471,8 +430,7 @@ public class ReservationService
             // Conflict detection: store
             var storeOverlap = await _db.ReservationItems
                 .Where(i => i.TenantId == tenantId
-                    && i.Id != req.ItemId
-                    && !inFlightIds.Contains(i.Id)
+                    && i.Id != postponeItem.ItemId
                     && (i.Status == 1 || i.Status == 2)
                     && i.StartTime.CompareTo(endStr) < 0
                     && startStr.CompareTo(i.EndTime) < 0)
@@ -488,18 +446,14 @@ public class ReservationService
                 return ApiResponse.Error("新日期该时间段门店已有其他预约，请调整时间", 400);
 
             // Apply new time
-            item.StartTime = startStr;
+            item.StartTime = postponeItem.StartTime;
             item.EndTime = endStr;
             item.UpdateTime = ChinaTime.Now;
-
-            inFlight.Add((startStr, endStr));
-            inFlightIds.Add(item.Id);
         }
 
         reservation.AppointmentDate = newDate;
         reservation.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
-        await tx.CommitAsync();
 
         return ApiResponse.Success(null, "已延期");
     }

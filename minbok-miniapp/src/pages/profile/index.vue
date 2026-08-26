@@ -1,9 +1,10 @@
 <template>
-  <view class="profile">
-    <view class="header">
+  <view class="profile page-container">
+    <!-- 用户头部 -->
+    <view class="user-header" :style="{ background: `linear-gradient(135deg, var(--brand), var(--brand-2))` }">
       <view v-if="!auth.isLoggedIn" class="not-login" @click="goLogin">
         <u-avatar :src="''" size="120rpx" />
-        <view class="hint">点击登录</view>
+        <view class="hint">点击登录 / 注册</view>
       </view>
       <view v-else class="user-info">
         <u-avatar :src="auth.customer?.avatar || ''" size="120rpx" />
@@ -11,30 +12,70 @@
           <view class="name">{{ auth.customer?.name || '用户' }}</view>
           <view class="phone">{{ auth.customer?.phone }}</view>
         </view>
+        <view class="edit-btn" @click="editProfile">编辑资料</view>
       </view>
     </view>
 
-    <view class="menu">
+    <!-- 快捷入口 -->
+    <view class="quick-grid card">
+      <view class="quick-item" @click="goOrders">
+        <view class="quick-icon" :style="{ background: 'var(--brand-soft)' }">
+          <Icon name="order" :size="24" color="var(--brand)" />
+        </view>
+        <text class="quick-label">我的预约</text>
+      </view>
+      <view class="quick-item" @click="goCardPkg">
+        <view class="quick-icon" :style="{ background: 'var(--brand-soft)' }">
+          <Icon name="card" :size="24" color="var(--brand)" />
+        </view>
+        <text class="quick-label">我的卡包</text>
+      </view>
+      <view class="quick-item" @click="goCoupons">
+        <view class="quick-icon" :style="{ background: 'var(--brand-soft)' }">
+          <Icon name="ticket" :size="24" color="var(--brand)" />
+        </view>
+        <text class="quick-label">优惠券</text>
+      </view>
+      <view class="quick-item" @click="goFavorites">
+        <view class="quick-icon" :style="{ background: 'var(--brand-soft)' }">
+          <Icon name="star" :size="24" color="var(--brand)" />
+        </view>
+        <text class="quick-label">我的收藏</text>
+      </view>
+    </view>
+
+    <!-- 菜单列表 -->
+    <view class="menu-list card">
       <view class="menu-item" @click="goOrders">
-        <u-icon name="order" size="40rpx" color="#6366F1" />
         <text class="menu-text">我的预约</text>
-        <u-icon name="arrow-right" size="28rpx" color="#CBD5E1" />
+        <Icon name="chevron-right" :size="18" color="var(--ink-3)" />
       </view>
+      <view class="divider" />
       <view class="menu-item" @click="editProfile">
-        <u-icon name="edit-pen" size="40rpx" color="#6366F1" />
         <text class="menu-text">编辑资料</text>
-        <u-icon name="arrow-right" size="28rpx" color="#CBD5E1" />
+        <Icon name="chevron-right" :size="18" color="var(--ink-3)" />
+      </view>
+      <view class="divider" />
+      <view class="menu-item" @click="goSettings">
+        <text class="menu-text">设置</text>
+        <Icon name="chevron-right" :size="18" color="var(--ink-3)" />
       </view>
     </view>
 
-    <view v-if="auth.isLoggedIn" class="logout">
-      <u-button text="退出登录" type="error" plain shape="circle" @click="onLogout" />
+    <!-- 退出登录 -->
+    <view v-if="auth.isLoggedIn" class="logout-wrap">
+      <view class="btn-outline" @click="onLogout">退出登录</view>
     </view>
+
+    <view style="height: 120rpx" />
+    <TabBar :current="4" />
   </view>
 </template>
 
 <script setup lang="ts">
 import { useAuthStore } from '@/store/auth'
+import Icon from '@/components/Icon.vue'
+import TabBar from '@/components/TabBar.vue'
 
 const auth = useAuthStore()
 
@@ -43,20 +84,14 @@ function goLogin() {
 }
 
 function goOrders() {
-  if (!auth.isLoggedIn) {
-    uni.showToast({ title: '请先登录', icon: 'none' })
-    return
-  }
   uni.switchTab({ url: '/pages/order/list' })
 }
 
-function editProfile() {
-  if (!auth.isLoggedIn) {
-    uni.showToast({ title: '请先登录', icon: 'none' })
-    return
-  }
-  uni.showToast({ title: '编辑资料功能待实现', icon: 'none' })
-}
+function goCardPkg() {}
+function goCoupons() {}
+function goFavorites() {}
+function editProfile() {}
+function goSettings() {}
 
 function onLogout() {
   uni.showModal({
@@ -73,14 +108,8 @@ function onLogout() {
 </script>
 
 <style lang="scss" scoped>
-.profile {
-  min-height: 100vh;
-  background: #F8FAFC;
-}
-
-.header {
-  padding: 64rpx 32rpx;
-  background: linear-gradient(135deg, #6366F1 0%, #818CF8 100%);
+.user-header {
+  padding: 60rpx 32rpx;
   color: #fff;
 }
 
@@ -91,46 +120,90 @@ function onLogout() {
 }
 
 .hint {
-  font-size: 32rpx;
+  font-size: 28rpx;
   opacity: 0.9;
 }
 
-.user-info .info {
-  .name {
-    font-size: 36rpx;
-    font-weight: 600;
-  }
-  .phone {
-    margin-top: 8rpx;
-    font-size: 26rpx;
-    opacity: 0.85;
-  }
+.info {
+  flex: 1;
 }
 
-.menu {
+.name {
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.phone {
+  font-size: 26rpx;
+  opacity: 0.85;
+  margin-top: 6rpx;
+}
+
+.edit-btn {
+  font-size: 24rpx;
+  opacity: 0.8;
+  padding: 8rpx 16rpx;
+  border: 1rpx solid rgba(255,255,255,0.5);
+  border-radius: var(--radius-sm);
+}
+
+/* 快捷入口 */
+.quick-grid {
+  display: flex;
+  justify-content: space-around;
+  padding: 24rpx;
+  margin: -32rpx 32rpx 24rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.quick-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-label {
+  font-size: 22rpx;
+  color: var(--ink-2);
+}
+
+/* 菜单列表 */
+.menu-list {
   margin: 24rpx 32rpx;
-  background: #fff;
-  border-radius: 20rpx;
-  overflow: hidden;
+  padding: 0 24rpx;
 }
 
 .menu-item {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 24rpx;
-  padding: 32rpx;
-  border-bottom: 1rpx solid #F1F5F9;
-
-  &:last-child { border-bottom: none; }
-
-  .menu-text {
-    flex: 1;
-    font-size: 30rpx;
-    color: #1E293B;
-  }
+  padding: 28rpx 0;
 }
 
-.logout {
-  margin: 48rpx 32rpx;
+.menu-text {
+  font-size: 28rpx;
+  color: var(--ink);
+}
+
+/* 退出 */
+.logout-wrap {
+  margin: 40rpx 32rpx;
+}
+
+.logout-wrap .btn-outline {
+  text-align: center;
+  padding: 24rpx 0;
+  font-size: 28rpx;
 }
 </style>

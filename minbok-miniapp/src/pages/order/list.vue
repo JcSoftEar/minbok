@@ -1,5 +1,5 @@
 <template>
-  <view class="orders">
+  <view class="orders page-container">
     <view class="tabs">
       <view
         v-for="t in tabs"
@@ -12,10 +12,10 @@
       </view>
     </view>
 
-    <view v-if="loading" class="loading">加载中...</view>
-    <view v-else-if="filtered.length === 0" class="empty">暂无预约</view>
+    <view v-if="loading" class="loading-state">加载中...</view>
+    <view v-else-if="filtered.length === 0" class="empty-state">暂无预约</view>
     <view v-else class="list">
-      <view v-for="r in filtered" :key="r.id" class="order-card" @click="goDetail(r.id)">
+      <view v-for="r in filtered" :key="r.id" class="order-card card" @click="goDetail(r.id)">
         <view class="card-head">
           <text class="store">{{ r.storeName || '门店' }}</text>
           <text class="status" :style="{ color: statusColor(r.status) }">{{ statusText(r.status) }}</text>
@@ -34,6 +34,8 @@
         </view>
       </view>
     </view>
+    <view style="height: 120rpx" />
+    <TabBar :current="3" />
   </view>
 </template>
 
@@ -43,6 +45,7 @@ import { onShow } from '@dcloudio/uni-app'
 import { getMine } from '@/api/reservation'
 import { useAuthStore } from '@/store/auth'
 import { formatDate, formatPrice, statusText, statusColor, ReservationStatus } from '@/utils/format'
+import TabBar from '@/components/TabBar.vue'
 import type { Reservation } from '@/types/models'
 
 const auth = useAuthStore()
@@ -95,26 +98,25 @@ onShow(load)
 <style lang="scss" scoped>
 .orders {
   min-height: 100vh;
-  background: #F8FAFC;
 }
 
 .tabs {
   display: flex;
-  background: #fff;
+  background: var(--card);
   padding: 0 16rpx;
-  border-bottom: 1rpx solid #F1F5F9;
+  border-bottom: 1rpx solid var(--line);
   overflow-x: auto;
 }
 
 .tab {
   padding: 24rpx 24rpx;
   font-size: 28rpx;
-  color: #64748B;
+  color: var(--ink-2);
   white-space: nowrap;
   position: relative;
 
   &.active {
-    color: #6366F1;
+    color: var(--brand);
     font-weight: 600;
 
     &::after {
@@ -124,7 +126,7 @@ onShow(load)
       right: 24rpx;
       bottom: 0;
       height: 4rpx;
-      background: #6366F1;
+      background: var(--brand);
       border-radius: 2rpx;
     }
   }
@@ -135,8 +137,6 @@ onShow(load)
 }
 
 .order-card {
-  background: #fff;
-  border-radius: 20rpx;
   padding: 24rpx;
   margin-bottom: 24rpx;
 
@@ -145,12 +145,12 @@ onShow(load)
     justify-content: space-between;
     align-items: center;
     padding-bottom: 16rpx;
-    border-bottom: 1rpx solid #F1F5F9;
+    border-bottom: 1rpx solid var(--line);
 
     .store {
       font-size: 32rpx;
       font-weight: 600;
-      color: #1E293B;
+      color: var(--ink);
     }
     .status {
       font-size: 26rpx;
@@ -165,23 +165,16 @@ onShow(load)
 
     .label {
       font-size: 26rpx;
-      color: #94A3B8;
+      color: var(--ink-3);
     }
     .value {
       font-size: 28rpx;
-      color: #475569;
+      color: var(--ink);
     }
     .price {
-      color: #EF4444;
+      color: var(--brand);
       font-weight: 600;
     }
   }
-}
-
-.loading, .empty {
-  text-align: center;
-  padding: 80rpx 0;
-  color: #94A3B8;
-  font-size: 28rpx;
 }
 </style>

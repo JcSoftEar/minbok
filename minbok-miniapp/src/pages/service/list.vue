@@ -1,17 +1,32 @@
 <template>
-  <view class="page">
-    <view v-if="loading" class="loading">加载中...</view>
-    <view v-else-if="items.length === 0" class="empty">暂无服务项目</view>
-    <view v-else class="list">
-      <view v-for="it in items" :key="it.id" class="item-card" @click="goBooking(it.id)">
-        <view class="name">{{ it.name }}</view>
-        <view class="meta">
-          <text class="duration">{{ it.duration }}分钟</text>
-          <text class="price">¥{{ formatPrice(it.price) }}</text>
+  <view class="page page-container">
+    <view v-if="loading" class="loading-state">加载中...</view>
+    <view v-else-if="items.length === 0" class="empty-state">暂无服务项目</view>
+    <view v-else class="list-wrap">
+      <view v-for="it in items" :key="it.id" class="svc-card card" @click="goBooking(it.id)">
+        <view class="svc-header">
+          <view class="svc-icon" :style="{ background: 'var(--brand-soft)' }">
+            <Icon name="cut" :size="28" color="var(--brand)" />
+          </view>
+          <view class="svc-info">
+            <text class="svc-name">{{ it.name }}</text>
+            <text v-if="it.description" class="svc-desc">{{ it.description }}</text>
+          </view>
         </view>
-        <view v-if="it.description" class="desc">{{ it.description }}</view>
+        <view class="svc-meta">
+          <view class="meta-item">
+            <Icon name="clock" :size="14" color="var(--ink-2)" />
+            <text class="svc-duration">{{ it.duration }}分钟</text>
+          </view>
+          <text class="svc-price">¥{{ it.price }}</text>
+        </view>
+        <view class="svc-action">
+          <view class="btn-primary" style="padding: 12rpx 32rpx; font-size: 24rpx;">立即预约</view>
+        </view>
       </view>
     </view>
+    <view style="height: 120rpx" />
+    <TabBar :current="1" />
   </view>
 </template>
 
@@ -19,7 +34,8 @@
 import { ref, onMounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getItems } from '@/api/service'
-import { formatPrice } from '@/utils/format'
+import Icon from '@/components/Icon.vue'
+import TabBar from '@/components/TabBar.vue'
 import type { ServiceItem } from '@/types/models'
 
 const items = ref<ServiceItem[]>([])
@@ -46,15 +62,77 @@ function goBooking(serviceItemId: string) {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #F8FAFC; padding-bottom: 32rpx; }
-.list { padding: 24rpx 32rpx; }
-.item-card { background: #fff; border-radius: 20rpx; padding: 24rpx; margin-bottom: 24rpx;
-  .name { font-size: 32rpx; font-weight: 600; color: #1E293B; }
-  .meta { display: flex; justify-content: space-between; margin-top: 12rpx;
-    .duration { font-size: 26rpx; color: #94A3B8; }
-    .price { font-size: 30rpx; color: #EF4444; font-weight: 600; }
-  }
-  .desc { margin-top: 12rpx; font-size: 26rpx; color: #64748B; }
+.list-wrap {
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
 }
-.loading, .empty { text-align: center; padding: 80rpx 0; color: #94A3B8; }
+
+.svc-card {
+  padding: 24rpx;
+}
+
+.svc-header {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.svc-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.svc-info {
+  flex: 1;
+}
+
+.svc-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--ink);
+  display: block;
+  margin-bottom: 6rpx;
+}
+
+.svc-desc {
+  font-size: 24rpx;
+  color: var(--ink-3);
+  display: block;
+}
+
+.svc-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.svc-duration {
+  font-size: 24rpx;
+  color: var(--ink-2);
+}
+
+.svc-price {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.svc-action {
+  display: flex;
+  justify-content: flex-end;
+}
 </style>

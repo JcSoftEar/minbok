@@ -10,15 +10,22 @@
   "pages": [
     {
       "path": "pages/index/index",
-      "style": { "navigationBarTitleText": "首页" }
+      "style": {
+        "navigationBarTitleText": "首页",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/service/list",
+      "style": { "navigationBarTitleText": "预约" }
     },
     {
       "path": "pages/order/list",
-      "style": { "navigationBarTitleText": "我的预约" }
+      "style": { "navigationBarTitleText": "订单" }
     },
     {
       "path": "pages/profile/index",
-      "style": { "navigationBarTitleText": "个人中心" }
+      "style": { "navigationBarTitleText": "我的" }
     },
     {
       "path": "pages/login/index",
@@ -27,10 +34,6 @@
     {
       "path": "pages/store/detail",
       "style": { "navigationBarTitleText": "门店详情" }
-    },
-    {
-      "path": "pages/service/list",
-      "style": { "navigationBarTitleText": "服务列表" }
     },
     {
       "path": "pages/booking/create",
@@ -48,7 +51,7 @@
       "path": "pages/public/book",
       "style": {
         "navigationBarTitleText": "预约",
-        "navigationBarBackgroundColor": "#6366F1",
+        "navigationBarBackgroundColor": "#0FA47A",
         "navigationBarTextStyle": "white"
       }
     }
@@ -57,32 +60,18 @@
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "MinBok",
     "navigationBarBackgroundColor": "#FFFFFF",
-    "backgroundColor": "#F8FAFC"
+    "backgroundColor": "#F7FAF8"
   },
   "tabBar": {
-    "color": "#94A3B8",
-    "selectedColor": "#6366F1",
+    "custom": true,
+    "color": "#9AAFA8",
+    "selectedColor": "#0FA47A",
     "backgroundColor": "#FFFFFF",
-    "borderStyle": "white",
     "list": [
-      {
-        "pagePath": "pages/index/index",
-        "text": "首页",
-        "iconPath": "static/tabbar/home.png",
-        "selectedIconPath": "static/tabbar/home-active.png"
-      },
-      {
-        "pagePath": "pages/order/list",
-        "text": "预约",
-        "iconPath": "static/tabbar/order.png",
-        "selectedIconPath": "static/tabbar/order-active.png"
-      },
-      {
-        "pagePath": "pages/profile/index",
-        "text": "我的",
-        "iconPath": "static/tabbar/profile.png",
-        "selectedIconPath": "static/tabbar/profile-active.png"
-      }
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/service/list", "text": "预约" },
+      { "pagePath": "pages/order/list", "text": "订单" },
+      { "pagePath": "pages/profile/index", "text": "我的" }
     ]
   }
 }

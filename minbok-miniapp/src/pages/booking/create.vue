@@ -401,7 +401,7 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background: #F8FAFC;
+  background: var(--bg);
   padding-bottom: 32rpx;
 }
 
@@ -409,14 +409,14 @@ onMounted(async () => {
 .loading, .empty {
   text-align: center;
   padding: 80rpx 0;
-  color: #94A3B8;
+  color: var(--ink-3);
   font-size: 28rpx;
 }
 
 // ===== Gradient Header =====
 .header {
   padding: 40rpx 32rpx;
-  background: linear-gradient(135deg, #6366F1 0%, #818CF8 100%);
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
   color: #fff;
 
   .store-name {
@@ -447,20 +447,21 @@ onMounted(async () => {
 // ===== Card Sections =====
 .section {
   margin: 24rpx 32rpx;
-  background: #fff;
-  border-radius: 20rpx;
+  background: var(--card);
+  border-radius: var(--radius);
   padding: 32rpx;
+  box-shadow: var(--shadow);
 
   .section-title {
     font-size: 32rpx;
     font-weight: 600;
-    color: #1E293B;
+    color: var(--ink);
     margin-bottom: 20rpx;
   }
 
   .section-hint {
     font-size: 26rpx;
-    color: #94A3B8;
+    color: var(--ink-3);
     text-align: center;
     padding: 20rpx 0;
   }
@@ -484,39 +485,39 @@ onMounted(async () => {
   align-items: center;
   gap: 12rpx;
   padding: 20rpx 24rpx;
-  border-radius: 16rpx;
-  background: #F8FAFC;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
   min-width: 100rpx;
   transition: all 0.2s;
   border: 2rpx solid transparent;
 
   &.active {
-    background: #EEF2FF;
-    border-color: #6366F1;
+    background: var(--brand-soft);
+    border-color: var(--brand);
   }
 
   .staff-avatar-wrap {
     width: 80rpx;
     height: 80rpx;
-    border-radius: 16rpx;
+    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
 
     &.any {
-      background: #E0E7FF;
+      background: var(--brand-soft);
     }
   }
 
   .staff-name {
     font-size: 24rpx;
-    color: #64748B;
+    color: var(--ink-2);
     text-align: center;
     line-height: 1.2;
 
     &.active {
-      color: #6366F1;
+      color: var(--brand);
       font-weight: 600;
     }
   }
@@ -529,33 +530,33 @@ onMounted(async () => {
   align-items: center;
   gap: 8rpx;
   padding: 16rpx 28rpx;
-  border-radius: 16rpx;
-  background: #F8FAFC;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
   border: 2rpx solid transparent;
   transition: all 0.2s;
 
   &.active {
-    background: #EEF2FF;
-    border-color: #6366F1;
+    background: var(--brand-soft);
+    border-color: var(--brand);
   }
 
   .date-weekday {
     font-size: 26rpx;
-    color: #64748B;
+    color: var(--ink-2);
 
     &.active {
-      color: #6366F1;
+      color: var(--brand);
       font-weight: 600;
     }
   }
 
   .date-num {
     font-size: 30rpx;
-    color: #1E293B;
+    color: var(--ink);
     font-weight: 500;
 
     &.active {
-      color: #6366F1;
+      color: var(--brand);
       font-weight: 700;
     }
   }
@@ -570,17 +571,17 @@ onMounted(async () => {
 
 .time-chip {
   padding: 16rpx 32rpx;
-  border-radius: 12rpx;
-  background: #F8FAFC;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
   font-size: 28rpx;
-  color: #475569;
+  color: var(--ink);
   border: 2rpx solid transparent;
   transition: all 0.2s;
 
   &.active {
-    background: #6366F1;
+    background: var(--brand);
     color: #fff;
-    border-color: #6366F1;
+    border-color: var(--brand);
     font-weight: 600;
   }
 }
@@ -589,18 +590,18 @@ onMounted(async () => {
 .remark-input {
   width: 100%;
   min-height: 120rpx;
-  background: #F8FAFC;
-  border-radius: 12rpx;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
   padding: 20rpx;
   font-size: 28rpx;
-  color: #1E293B;
+  color: var(--ink);
   box-sizing: border-box;
   border: 2rpx solid transparent;
   transition: border-color 0.2s;
 }
 
 .remark-input:focus {
-  border-color: #6366F1;
+  border-color: var(--brand);
 }
 
 // ===== Fixed Bottom Bar =====
@@ -609,7 +610,7 @@ onMounted(async () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: #fff;
+  background: var(--card);
   padding: 20rpx 32rpx;
   padding-bottom: calc(20rpx + constant(safe-area-inset-bottom));
   padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
@@ -624,14 +625,14 @@ onMounted(async () => {
 
     .total-label {
       font-size: 26rpx;
-      color: #94A3B8;
+      color: var(--ink-3);
     }
 
     .total-price {
       margin-left: 8rpx;
       font-size: 36rpx;
       font-weight: 700;
-      color: #EF4444;
+      color: var(--brand);
     }
   }
 

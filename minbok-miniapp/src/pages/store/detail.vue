@@ -1,29 +1,56 @@
 <template>
-  <view class="page">
-    <view v-if="loading" class="loading">加载中...</view>
-    <view v-else-if="!store" class="empty">门店不存在</view>
+  <view class="page page-container">
+    <view v-if="loading" class="loading-state">加载中...</view>
+    <view v-else-if="!store" class="empty-state">门店不存在</view>
     <view v-else class="detail">
-      <view class="hero">
-        <view class="name">{{ store.storeName }}</view>
-        <view class="contact">联系人：{{ store.contactName }}</view>
-      </view>
-      <view class="info-card">
-        <view class="row">
-          <text class="label">地址</text>
-          <text class="value">{{ store.address || '暂无' }}</text>
+      <!-- 门店头部 -->
+      <view class="store-hero">
+        <view class="store-avatar">
+          <u-avatar :src="store.logo || ''" size="160rpx" />
         </view>
-        <view class="row">
-          <text class="label">营业时间</text>
-          <text class="value">{{ store.businessHours || '09:00-21:00' }}</text>
-        </view>
-        <view class="row">
-          <text class="label">联系电话</text>
-          <text class="value">{{ store.contactPhone || '暂无' }}</text>
+        <view class="store-info">
+          <view class="store-name">{{ store.storeName }}</view>
+          <view v-if="store.contactName" class="store-contact">联系人：{{ store.contactName }}</view>
+          <view class="store-rating">
+            <text class="star">★</text>
+            <text>5.0</text>
+            <text class="store-sold">已服务 1000+</text>
+          </view>
         </view>
       </view>
-      <view class="actions">
-        <u-button text="查看服务项目" type="primary" shape="circle" @click="goService" />
-        <u-button text="立即预约" type="success" shape="circle" custom-style="margin-top: 24rpx" @click="goBooking" />
+
+      <!-- 信息卡片 -->
+      <view class="info-card card">
+        <view class="info-row">
+          <text class="info-label">📍 地址</text>
+          <text class="info-value">{{ store.address || '暂无' }}</text>
+        </view>
+        <view class="divider" />
+        <view class="info-row">
+          <text class="info-label">🕐 营业时间</text>
+          <text class="info-value">{{ store.businessHours || '09:00-21:00' }}</text>
+        </view>
+        <view class="divider" />
+        <view class="info-row">
+          <text class="info-label">📞 联系电话</text>
+          <text class="info-value">{{ store.contactPhone || '暂无' }}</text>
+        </view>
+      </view>
+
+      <!-- 门店简介 -->
+      <view v-if="store.description" class="desc-card card">
+        <text class="desc-title">门店简介</text>
+        <text class="desc-text">{{ store.description }}</text>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="action-bar">
+        <view class="btn-primary" @click="goService">
+          <text>查看服务项目</text>
+        </view>
+        <view class="btn-primary" style="background: var(--brand-deep); margin-top: 20rpx;" @click="goBooking">
+          <text>立即预约</text>
+        </view>
       </view>
     </view>
   </view>
@@ -67,17 +94,97 @@ function goBooking() {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #F8FAFC; padding-bottom: 32rpx; }
-.hero { padding: 48rpx 32rpx; background: linear-gradient(135deg, #6366F1 0%, #818CF8 100%); color: #fff;
-  .name { font-size: 44rpx; font-weight: 600; }
-  .contact { margin-top: 12rpx; font-size: 26rpx; opacity: 0.9; }
+.detail {
+  padding: 32rpx;
 }
-.info-card { margin: 24rpx 32rpx; background: #fff; border-radius: 20rpx; padding: 24rpx; }
-.row { display: flex; justify-content: space-between; padding: 16rpx 0; border-bottom: 1rpx solid #F1F5F9;
-  &:last-child { border-bottom: none; }
-  .label { color: #94A3B8; font-size: 26rpx; }
-  .value { color: #475569; font-size: 28rpx; }
+
+.store-hero {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin-bottom: 32rpx;
 }
-.actions { margin: 24rpx 32rpx; }
-.loading, .empty { text-align: center; padding: 80rpx 0; color: #94A3B8; }
+
+.store-info {
+  flex: 1;
+}
+
+.store-name {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8rpx;
+}
+
+.store-contact {
+  font-size: 26rpx;
+  color: var(--ink-3);
+  margin-bottom: 8rpx;
+}
+
+.store-rating {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: 24rpx;
+  color: var(--ink-2);
+}
+
+.store-sold {
+  margin-left: 12rpx;
+}
+
+.info-card {
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 12rpx 0;
+}
+
+.info-label {
+  font-size: 26rpx;
+  color: var(--ink-2);
+  min-width: 120rpx;
+}
+
+.info-value {
+  font-size: 26rpx;
+  color: var(--ink);
+  flex: 1;
+}
+
+.desc-card {
+  padding: 24rpx;
+  margin-bottom: 32rpx;
+}
+
+.desc-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--ink);
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.desc-text {
+  font-size: 26rpx;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.action-bar {
+  padding: 0 0 40rpx;
+}
+
+.action-bar .btn-primary {
+  text-align: center;
+  padding: 24rpx 0;
+  font-size: 30rpx;
+  font-weight: 600;
+}
 </style>

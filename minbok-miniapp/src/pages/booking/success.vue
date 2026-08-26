@@ -55,11 +55,11 @@ function goHome() {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #F8FAFC; display: flex; align-items: center; justify-content: center; }
+.page { min-height: 100vh; background: var(--bg); display: flex; align-items: center; justify-content: center; }
 .result { display: flex; flex-direction: column; align-items: center; padding: 64rpx;
-  .title { margin-top: 32rpx; font-size: 40rpx; font-weight: 600; color: #1E293B; }
-  .desc { margin-top: 12rpx; font-size: 28rpx; color: #64748B; }
-  .order-id { margin-top: 16rpx; font-size: 24rpx; color: #94A3B8; }
+  .title { margin-top: 32rpx; font-size: 40rpx; font-weight: 600; color: var(--ink); }
+  .desc { margin-top: 12rpx; font-size: 28rpx; color: var(--ink-2); }
+  .order-id { margin-top: 16rpx; font-size: 24rpx; color: var(--ink-3); }
   .actions { margin-top: 48rpx; width: 100%; }
 }
 </style>

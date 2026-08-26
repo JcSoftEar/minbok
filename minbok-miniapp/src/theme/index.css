@@ -1,0 +1,140 @@
+/* ========================================
+   MinBok C端 主题系统 — Design Tokens
+   4 套主题：青绿/雾蓝/珊瑚/紫罗兰
+   ======================================== */
+
+/* ---------- 默认主题（青绿 · 自然疗愈） ---------- */
+:root,
+[data-theme="emerald"] {
+  /* 品牌色 */
+  --brand: #0FA47A;
+  --brand-deep: #0A7D5E;
+  --brand-2: #34C98E;
+  --brand-soft: #E6F6F0;
+
+  /* 文字 */
+  --ink: #17322B;
+  --ink-2: #5F756E;
+  --ink-3: #9AAFA8;
+
+  /* 背景 & 卡片 */
+  --bg: #F7FAF8;
+  --card: #FFFFFF;
+  --line: #EDF3F0;
+
+  /* 功能色 */
+  --danger: #FF5A5F;
+  --star: #FFB400;
+
+  /* 造型 */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --chip: 20px;
+  --shadow: 0 4px 20px rgba(15, 164, 122, 0.12);
+
+  /* TabBar */
+  --tabbar-bg: #FFFFFF;
+  --tabbar-border: #EDF3F0;
+  --tabbar-active: #0FA47A;
+  --tabbar-inactive: #9AAFA8;
+
+  /* Banner 渐变 */
+  --banner-start: #0FA47A;
+  --banner-end: #34C98E;
+}
+
+/* ---------- 雾蓝 · 专业信赖 ---------- */
+[data-theme="blue"] {
+  --brand: #3D6BFF;
+  --brand-deep: #2A4FD6;
+  --brand-2: #6E8BFF;
+  --brand-soft: #EAF0FF;
+
+  --ink: #1B2133;
+  --ink-2: #6B7285;
+  --ink-3: #9AA0B4;
+
+  --bg: #F5F6FA;
+  --card: #FFFFFF;
+  --line: #ECEFF5;
+
+  --danger: #FF5A5F;
+  --star: #FFB400;
+
+  --radius: 12px;
+  --radius-sm: 9px;
+  --chip: 8px;
+  --shadow: 0 4px 20px rgba(61, 107, 255, 0.10);
+
+  --tabbar-bg: #FFFFFF;
+  --tabbar-border: #ECEFF5;
+  --tabbar-active: #3D6BFF;
+  --tabbar-inactive: #9AA0B4;
+
+  --banner-start: #3D6BFF;
+  --banner-end: #6E8BFF;
+}
+
+/* ---------- 珊瑚 · 温暖亲和 ---------- */
+[data-theme="coral"] {
+  --brand: #FF6B5E;
+  --brand-deep: #E8554A;
+  --brand-2: #FF9A7A;
+  --brand-soft: #FFEEEB;
+
+  --ink: #33211D;
+  --ink-2: #8A6B65;
+  --ink-3: #B8A29D;
+
+  --bg: #FFF9F5;
+  --card: #FFFFFF;
+  --line: #F7ECE7;
+
+  --danger: #FF5A5F;
+  --star: #FFB400;
+
+  --radius: 22px;
+  --radius-sm: 15px;
+  --chip: 22px;
+  --shadow: 0 4px 20px rgba(255, 107, 94, 0.12);
+
+  --tabbar-bg: #FFFFFF;
+  --tabbar-border: #F7ECE7;
+  --tabbar-active: #FF6B5E;
+  --tabbar-inactive: #B8A29D;
+
+  --banner-start: #FF6B5E;
+  --banner-end: #FF9A7A;
+}
+
+/* ---------- 紫罗兰 · 高端精致 ---------- */
+[data-theme="violet"] {
+  --brand: #7C5CFF;
+  --brand-deep: #5F3DF0;
+  --brand-2: #9D83FF;
+  --brand-soft: #F0ECFF;
+
+  --ink: #211A3A;
+  --ink-2: #6E6590;
+  --ink-3: #9C94B8;
+
+  --bg: #F7F5FC;
+  --card: #FFFFFF;
+  --line: #EFECF7;
+
+  --danger: #FF5A5F;
+  --star: #D8B44A;
+
+  --radius: 16px;
+  --radius-sm: 11px;
+  --chip: 18px;
+  --shadow: 0 4px 20px rgba(124, 92, 255, 0.12);
+
+  --tabbar-bg: #FFFFFF;
+  --tabbar-border: #EFECF7;
+  --tabbar-active: #7C5CFF;
+  --tabbar-inactive: #9C94B8;
+
+  --banner-start: #7C5CFF;
+  --banner-end: #9D83FF;
+}

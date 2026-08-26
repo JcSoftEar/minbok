@@ -582,7 +582,7 @@ onLoad((q) => {
 <style lang="scss" scoped>
 .page {
   min-height: 100vh;
-  background: #F8FAFC;
+  background: var(--bg);
 }
 
 /* 状态提示 */
@@ -596,17 +596,17 @@ onLoad((q) => {
 }
 .status-text {
   font-size: 30rpx;
-  color: #64748B;
+  color: var(--ink-2);
 }
 .status-sub {
   font-size: 26rpx;
-  color: #94A3B8;
+  color: var(--ink-3);
 }
 
 /* 商家信息头部 */
 .merchant-header {
   padding: 56rpx 40rpx 48rpx;
-  background: linear-gradient(135deg, #6366F1, #818CF8);
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
   color: #fff;
   display: flex;
   align-items: center;
@@ -630,7 +630,7 @@ onLoad((q) => {
 .section-label {
   font-size: 28rpx;
   font-weight: 600;
-  color: #1E293B;
+  color: var(--ink);
   margin-bottom: 20rpx;
 }
 
@@ -648,9 +648,9 @@ onLoad((q) => {
   flex-shrink: 0;
   width: 96rpx;
   padding: 16rpx 0;
-  background: #fff;
-  border: 2rpx solid #E2E8F0;
-  border-radius: 16rpx;
+  background: var(--card);
+  border: 2rpx solid var(--line);
+  border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -658,17 +658,17 @@ onLoad((q) => {
   transition: all 0.2s;
 }
 .date-chip.active {
-  background: #6366F1;
-  border-color: #6366F1;
+  background: var(--brand);
+  border-color: var(--brand);
 }
 .date-chip-week {
   font-size: 22rpx;
-  color: #64748B;
+  color: var(--ink-2);
 }
 .date-chip-day {
   font-size: 32rpx;
   font-weight: 600;
-  color: #1E293B;
+  color: var(--ink);
 }
 .date-chip.active .date-chip-week,
 .date-chip.active .date-chip-day {
@@ -677,20 +677,20 @@ onLoad((q) => {
 
 .section-hint {
   font-size: 26rpx;
-  color: #94A3B8;
+  color: var(--ink-3);
   padding: 24rpx;
   text-align: center;
-  background: #fff;
-  border-radius: 16rpx;
-  border: 2rpx solid #E2E8F0;
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  border: 2rpx solid var(--line);
 }
 .section-meta {
   margin-top: 12rpx;
   font-size: 24rpx;
-  color: #94A3B8;
+  color: var(--ink-3);
 }
 .section-meta.closed {
-  color: #EF4444;
+  color: var(--danger);
 }
 
 /* 选择行 */
@@ -698,21 +698,21 @@ onLoad((q) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fff;
-  border-radius: 16rpx;
+  background: var(--card);
+  border-radius: var(--radius-sm);
   padding: 28rpx 32rpx;
-  border: 2rpx solid #E2E8F0;
+  border: 2rpx solid var(--line);
 }
 .picker-value {
   font-size: 30rpx;
-  color: #1E293B;
+  color: var(--ink);
 }
 .picker-value.placeholder {
-  color: #94A3B8;
+  color: var(--ink-3);
 }
 .arrow {
   font-size: 36rpx;
-  color: #94A3B8;
+  color: var(--ink-3);
 }
 
 /* 门店详情 */
@@ -722,10 +722,10 @@ onLoad((q) => {
   flex-direction: column;
   gap: 8rpx;
   font-size: 24rpx;
-  color: #64748B;
+  color: var(--ink-2);
 }
 
-/* 时间段网格（一行约 4 个） */
+/* 时间段网格 */
 .time-grid {
   display: flex;
   flex-wrap: wrap;
@@ -736,33 +736,33 @@ onLoad((q) => {
   box-sizing: border-box;
   padding: 18rpx 0;
   text-align: center;
-  background: #fff;
-  border: 2rpx solid #E2E8F0;
-  border-radius: 12rpx;
+  background: var(--card);
+  border: 2rpx solid var(--line);
+  border-radius: var(--radius-sm);
   font-size: 26rpx;
-  color: #1E293B;
+  color: var(--ink);
   transition: all 0.2s;
 }
 .time-chip.active {
-  background: #6366F1;
-  border-color: #6366F1;
+  background: var(--brand);
+  border-color: var(--brand);
   color: #fff;
 }
 .time-chip.disabled {
-  background: #F1F5F9;
-  color: #CBD5E1;
+  background: var(--bg);
+  color: var(--ink-3);
   text-decoration: line-through;
-  border-color: #E2E8F0;
+  border-color: var(--line);
 }
 
 /* 空服务 */
 .empty-service {
   text-align: center;
   padding: 48rpx;
-  color: #94A3B8;
+  color: var(--ink-3);
   font-size: 28rpx;
-  background: #fff;
-  border-radius: 16rpx;
+  background: var(--card);
+  border-radius: var(--radius-sm);
 }
 
 /* 服务列表 */
@@ -775,31 +775,31 @@ onLoad((q) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #fff;
-  border: 4rpx solid #E2E8F0;
-  border-radius: 24rpx;
+  background: var(--card);
+  border: 4rpx solid var(--line);
+  border-radius: var(--radius);
   padding: 28rpx;
   transition: all 0.2s;
 }
 .service-card.selected {
-  border-color: #6366F1;
-  background: #EEF2FF;
+  border-color: var(--brand);
+  background: var(--brand-soft);
 }
 .service-main { flex: 1; }
 .service-name {
   font-size: 30rpx;
   font-weight: 600;
-  color: #1E293B;
+  color: var(--ink);
   margin-bottom: 4rpx;
 }
 .service-cat {
   font-size: 24rpx;
-  color: #94A3B8;
+  color: var(--ink-3);
   margin-bottom: 8rpx;
 }
 .service-meta {
   font-size: 24rpx;
-  color: #64748B;
+  color: var(--ink-2);
 }
 .service-right {
   display: flex;
@@ -810,11 +810,11 @@ onLoad((q) => {
 .service-price {
   font-size: 36rpx;
   font-weight: 700;
-  color: #EF4444;
+  color: var(--brand);
 }
 .service-original {
   font-size: 24rpx;
-  color: #94A3B8;
+  color: var(--ink-3);
   text-decoration: line-through;
 }
 .service-check {
@@ -824,31 +824,31 @@ onLoad((q) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 4rpx solid #E2E8F0;
+  border: 4rpx solid var(--line);
   transition: all 0.2s;
 }
 .service-check.checked {
-  background: #6366F1;
-  border-color: #6366F1;
+  background: var(--brand);
+  border-color: var(--brand);
 }
 .check-icon {
   font-size: 32rpx;
   color: #fff;
 }
 .check-icon.active {
-  color: #6366F1;
+  color: var(--brand);
   font-size: 36rpx;
 }
 .plus-icon {
   font-size: 36rpx;
-  color: #94A3B8;
+  color: var(--ink-3);
 }
 
 /* 员工选择 */
 .staff-item {
   margin-bottom: 32rpx;
   padding-bottom: 24rpx;
-  border-bottom: 2rpx solid #F1F5F9;
+  border-bottom: 2rpx solid var(--line);
 }
 .staff-item:last-child {
   border-bottom: none;
@@ -856,7 +856,7 @@ onLoad((q) => {
 .staff-item-name {
   font-size: 28rpx;
   font-weight: 500;
-  color: #1E293B;
+  color: var(--ink);
   margin-bottom: 16rpx;
 }
 .staff-chips {
@@ -870,36 +870,36 @@ onLoad((q) => {
   align-items: center;
   gap: 8rpx;
   padding: 16rpx 12rpx;
-  border-radius: 16rpx;
+  border-radius: var(--radius-sm);
   border: 4rpx solid transparent;
   transition: all 0.2s;
 }
 .staff-chip.active {
-  border-color: #6366F1;
-  background: #EEF2FF;
+  border-color: var(--brand);
+  background: var(--brand-soft);
 }
 .staff-chip-avatar {
   width: 64rpx;
   height: 64rpx;
-  border-radius: 12rpx;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #F1F5F9;
+  background: var(--bg);
 }
 .staff-chip-avatar.any {
-  background: #EEF2FF;
+  background: var(--brand-soft);
 }
 .staff-chip-text {
   font-size: 22rpx;
-  color: #6366F1;
+  color: var(--brand);
 }
 .staff-chip-name {
   font-size: 24rpx;
-  color: #64748B;
+  color: var(--ink-2);
 }
 .staff-chip.active .staff-chip-name {
-  color: #6366F1;
+  color: var(--brand);
   font-weight: 500;
 }
 
@@ -926,15 +926,15 @@ onLoad((q) => {
   width: 36rpx;
   height: 36rpx;
   border-radius: 6rpx;
-  border: 2rpx solid #CBD5E1;
+  border: 2rpx solid var(--ink-3);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 .agree-checkbox.checked {
-  background: #6366F1;
-  border-color: #6366F1;
+  background: var(--brand);
+  border-color: var(--brand);
 }
 .agree-check-icon {
   color: #fff;
@@ -942,10 +942,10 @@ onLoad((q) => {
   font-weight: bold;
 }
 .agree-text {
-  color: #64748B;
+  color: var(--ink-2);
 }
 .agree-link {
-  color: #6366F1;
+  color: var(--brand);
   text-decoration: underline;
 }
 
@@ -956,8 +956,8 @@ onLoad((q) => {
 
 /* 价格汇总 */
 .summary-box {
-  background: #fff;
-  border-radius: 16rpx;
+  background: var(--card);
+  border-radius: var(--radius-sm);
   padding: 28rpx 32rpx;
   margin-bottom: 32rpx;
   display: flex;
@@ -966,12 +966,12 @@ onLoad((q) => {
 }
 .summary-text {
   font-size: 28rpx;
-  color: #64748B;
+  color: var(--ink-2);
 }
 .summary-price {
   font-size: 40rpx;
   font-weight: 700;
-  color: #EF4444;
+  color: var(--brand);
 }
 
 /* 底部栏 */
@@ -980,7 +980,7 @@ onLoad((q) => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: #fff;
+  background: var(--card);
   padding: 20rpx 32rpx;
   padding-bottom: calc(20rpx + constant(safe-area-inset-bottom));
   padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
@@ -995,13 +995,13 @@ onLoad((q) => {
 }
 .total-label {
   font-size: 26rpx;
-  color: #94A3B8;
+  color: var(--ink-3);
 }
 .total-price {
   margin-left: 8rpx;
   font-size: 40rpx;
   font-weight: 700;
-  color: #EF4444;
+  color: var(--brand);
 }
 .submit-btn {
   flex: 1;
@@ -1014,7 +1014,7 @@ onLoad((q) => {
 .picker-popup-title {
   font-size: 32rpx;
   font-weight: 600;
-  color: #1E293B;
+  color: var(--ink);
   text-align: center;
   margin-bottom: 24rpx;
 }
@@ -1023,22 +1023,22 @@ onLoad((q) => {
   align-items: center;
   justify-content: space-between;
   padding: 28rpx 24rpx;
-  border-radius: 16rpx;
+  border-radius: var(--radius-sm);
   margin-bottom: 12rpx;
-  background: #F8FAFC;
+  background: var(--bg);
 }
 .picker-popup-item.active {
-  background: #EEF2FF;
+  background: var(--brand-soft);
 }
 .picker-popup-info { flex: 1; }
 .picker-popup-name {
   font-size: 30rpx;
   font-weight: 500;
-  color: #1E293B;
+  color: var(--ink);
   margin-bottom: 4rpx;
 }
 .picker-popup-sub {
   font-size: 24rpx;
-  color: #94A3B8;
+  color: var(--ink-3);
 }
 </style>
