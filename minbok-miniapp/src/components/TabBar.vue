@@ -54,7 +54,7 @@ function onTab(idx: number) {
   emit('change', idx)
   const tab = tabs[idx]
   if (tab.url) {
-    uni.reLaunch({ url: tab.url })
+    uni.switchTab({ url: tab.url })
   }
 }
 </script>
