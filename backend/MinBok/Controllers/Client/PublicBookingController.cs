@@ -117,7 +117,8 @@ public class PublicBookingController : ControllerBase
             {
                 tenant.Id,
                 tenant.TenantName,
-                tenant.ContactPhone
+                tenant.ContactPhone,
+                tenant.Theme
             },
             Stores = stores,
             ServiceItems = serviceItems,

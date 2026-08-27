@@ -22,7 +22,11 @@ onLaunch((options) => {
   if (!tenantStore.loaded) {
     const auth = useAuthStore();
     if (auth.tenantId) {
-      tenantStore.fetchInfo().catch(() => {});
+      tenantStore.fetchInfo().then((info) => {
+        if (info?.theme) {
+          theme.apply(info.theme as 'emerald' | 'blue' | 'coral' | 'violet');
+        }
+      }).catch(() => {});
     }
   }
 

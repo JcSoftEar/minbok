@@ -31,7 +31,8 @@ public class ClientBizService
             Name = tenant.TenantName,
             Logo = null,
             ContactPhone = tenant.ContactPhone,
-            ContactWechat = null
+            ContactWechat = null,
+            Theme = tenant.Theme
         });
     }
 

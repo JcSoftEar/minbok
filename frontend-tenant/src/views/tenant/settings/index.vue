@@ -34,6 +34,22 @@
                   <template v-if="defaultBookingDomain">当前平台默认：<strong>{{ defaultBookingDomain }}</strong></template>
                 </div>
               </el-form-item>
+              <el-form-item label="预约端模板">
+                <div class="theme-picker">
+                  <div
+                    v-for="t in themeOptions"
+                    :key="t.value"
+                    :class="['theme-option', { active: infoForm.theme === t.value }]"
+                    @click="infoForm.theme = t.value"
+                  >
+                    <div class="theme-swatch" :style="{ background: t.color }" />
+                    <div class="theme-name">{{ t.label }}</div>
+                    <div v-if="infoForm.theme === t.value" class="theme-check">
+                      <el-icon><Check /></el-icon>
+                    </div>
+                  </div>
+                </div>
+              </el-form-item>
               <el-form-item>
                 <el-button type="primary" :loading="infoLoading" @click="handleUpdateInfo">保存</el-button>
               </el-form-item>
@@ -150,6 +166,13 @@ const industryLabels = {
   99: '其他'
 }
 
+const themeOptions = [
+  { value: 'emerald', label: '青绿', color: '#0FA47A' },
+  { value: 'blue', label: '雾蓝', color: '#3D6BFF' },
+  { value: 'coral', label: '珊瑚', color: '#FF6B5E' },
+  { value: 'violet', label: '紫罗兰', color: '#7C5CFF' }
+]
+
 // ---- Tenant info ----
 const tenantInfo = reactive({
   id: 0,
@@ -188,7 +211,8 @@ const infoLoading = ref(false)
 const infoForm = reactive({
   contactName: '',
   contactPhone: '',
-  bookingDomain: ''
+  bookingDomain: '',
+  theme: 'emerald'
 })
 const defaultBookingDomain = ref('')
 const reinitLoading = ref(false)
@@ -232,6 +256,7 @@ async function loadTenantSettings() {
     infoForm.contactName = data.contactName || ''
     infoForm.contactPhone = data.contactPhone || ''
     infoForm.bookingDomain = data.bookingDomain || ''
+    infoForm.theme = data.theme || 'emerald'
     defaultBookingDomain.value = data.defaultBookingDomain || ''
   } catch {
     // handled by interceptor
@@ -260,7 +285,8 @@ async function handleUpdateInfo() {
       tenantName: tenantInfo.tenantName,
       contactName: infoForm.contactName,
       contactPhone: infoForm.contactPhone,
-      bookingDomain: infoForm.bookingDomain
+      bookingDomain: infoForm.bookingDomain,
+      theme: infoForm.theme
     })
     ElMessage.success('保存成功')
     await loadTenantSettings()
@@ -465,5 +491,62 @@ async function handleUpgrade() {
   color: #94A3B8;
   line-height: 1.5;
   margin-top: 4px;
+}
+
+.theme-picker {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.theme-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  border: 2px solid #E2E8F0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 90px;
+}
+
+.theme-option:hover {
+  border-color: #C7D2FE;
+}
+
+.theme-option.active {
+  border-color: #6366F1;
+  background: #EEF2FF;
+}
+
+.theme-swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.theme-name {
+  font-size: 13px;
+  color: #1E293B;
+  font-weight: 500;
+}
+
+.theme-check {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #6366F1;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
 }
 </style>

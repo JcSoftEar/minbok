@@ -5,6 +5,7 @@ export interface PublicTenantInfo {
   id: string
   tenantName: string
   contactPhone?: string
+  theme?: string
 }
 
 export interface PublicStore {

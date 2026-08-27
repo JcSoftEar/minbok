@@ -14,6 +14,7 @@ export interface ClientTenant {
   logo?: string
   contactPhone?: string
   contactWechat?: string
+  theme?: string
 }
 
 export interface Store {

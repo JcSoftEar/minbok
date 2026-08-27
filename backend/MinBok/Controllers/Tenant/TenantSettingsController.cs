@@ -54,6 +54,7 @@ public class TenantSettingsController : ControllerBase
             tenant.MonthOrderLimit,
             tenant.SmsBalance,
             tenant.BookingDomain,
+            tenant.Theme,
             DefaultBookingDomain = await _configService.GetConfigValue("default_booking_domain"),
             tenant.CreateTime
         });
@@ -86,6 +87,10 @@ public class TenantSettingsController : ControllerBase
             }
             tenant.BookingDomain = string.IsNullOrEmpty(domain) ? null : domain;
         }
+
+        // 主题模板
+        if (request.Theme != null)
+            tenant.Theme = request.Theme;
 
         tenant.UpdateTime = ChinaTime.Now;
         await _db.SaveChangesAsync();
@@ -225,6 +230,8 @@ public class UpdateTenantSettingsRequest
     public string? ContactPhone { get; set; }
     /// <summary>预约端 H5 域名，传空字符串清除，传 null 不修改</summary>
     public string? BookingDomain { get; set; }
+    /// <summary>C端主题模板（emerald/blue/coral/violet）</summary>
+    public string? Theme { get; set; }
 }
 
 public class UpgradePackageRequest

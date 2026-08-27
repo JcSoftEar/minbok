@@ -860,6 +860,7 @@ public class ClientTenantInfo
     public string? Logo { get; set; }
     public string? ContactPhone { get; set; }
     public string? ContactWechat { get; set; }
+    public string? Theme { get; set; }
 }
 
 public class CreateTenantPermissionRequest

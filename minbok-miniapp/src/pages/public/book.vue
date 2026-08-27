@@ -255,6 +255,7 @@ import type { PublicTenantInfo, PublicStore, PublicStaff, PublicBookingRule, Pub
 import type { ServiceItem } from '@/types/models'
 import { formatPrice } from '@/utils/format'
 import TabBar from '@/components/TabBar.vue'
+import { useThemeStore } from '@/store/theme'
 
 const tenantId = ref('')
 const loading = ref(true)
@@ -576,6 +577,11 @@ onLoad((q) => {
       bookingRules.value = data.bookingRules || []
       if (stores.value.length === 1) {
         form.storeId = stores.value[0].id
+      }
+      // 应用服务端主题
+      if (data.tenant?.theme) {
+        const theme = useThemeStore()
+        theme.apply(data.tenant.theme as 'emerald' | 'blue' | 'coral' | 'violet')
       }
     })
     .catch((err) => {

@@ -55,6 +55,10 @@ public class Tenant : ISnowflakeEntity, IMultiTenantEntity
     [MaxLength(255)]
     public string? BookingDomain { get; set; }
 
+    /// <summary>C端主题模板（emerald/blue/coral/violet）</summary>
+    [MaxLength(50)]
+    public string? Theme { get; set; }
+
     /// <summary>状态（-1=已驳回, 0=待审, 1=已通过, 2=封禁）</summary>
     public sbyte Status { get; set; } = 0;
 
