@@ -26,8 +26,7 @@
       </view>
     </view>
     <view style="height: 120rpx" />
-    <TabBar :current="1" />
-  </view>
+    </view>
 </template>
 
 <script setup lang="ts">
@@ -35,7 +34,6 @@ import { ref, onMounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getItems } from '@/api/service'
 import Icon from '@/components/Icon.vue'
-import TabBar from '@/components/TabBar.vue'
 import type { ServiceItem } from '@/types/models'
 
 const items = ref<ServiceItem[]>([])

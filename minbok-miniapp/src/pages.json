@@ -50,9 +50,7 @@
     {
       "path": "pages/public/book",
       "style": {
-        "navigationBarTitleText": "预约",
-        "navigationBarBackgroundColor": "#0FA47A",
-        "navigationBarTextStyle": "white"
+        "navigationBarTitleText": "预约"
       }
     }
   ],
@@ -69,7 +67,7 @@
     "backgroundColor": "#FFFFFF",
     "list": [
       { "pagePath": "pages/index/index", "text": "首页" },
-      { "pagePath": "pages/service/list", "text": "预约" },
+      { "pagePath": "pages/public/book", "text": "预约" },
       { "pagePath": "pages/order/list", "text": "订单" },
       { "pagePath": "pages/profile/index", "text": "我的" }
     ]

@@ -31,7 +31,7 @@ const emit = defineEmits<{
 
 const tabs = [
   { label: '首页', icon: 'home', url: '/pages/index/index' },
-  { label: '预约', icon: 'book', url: '/pages/service/list' },
+  { label: '预约', icon: 'book', url: '/pages/public/book' },
   { label: '扫一扫', icon: 'plus', isPlus: true, url: '' },
   { label: '订单', icon: 'order', url: '/pages/order/list' },
   { label: '我的', icon: 'user', url: '/pages/profile/index' }

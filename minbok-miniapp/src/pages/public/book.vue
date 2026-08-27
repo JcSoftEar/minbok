@@ -1,48 +1,49 @@
 <template>
   <view class="page">
-    <!-- 加载中 -->
-    <view v-if="loading" class="status-box">
-      <text class="status-text">加载中...</text>
+    <view v-if="loading" class="loading">加载中...</view>
+
+    <view v-else-if="loadError" class="empty">
+      <text>{{ loadError }}</text>
+      <text class="empty-sub">请联系商家确认</text>
     </view>
 
-    <!-- 错误提示 -->
-    <view v-else-if="loadError" class="status-box">
-      <text class="status-text">{{ loadError }}</text>
-      <text class="status-sub">请联系商家确认</text>
-    </view>
-
-    <!-- 预约表单 -->
     <template v-else>
       <!-- 商家信息 -->
-      <view class="merchant-header">
-        <view class="merchant-icon">🏪</view>
-        <view class="merchant-info">
-          <view class="merchant-name">{{ tenantInfo?.tenantName }}</view>
-          <view v-if="tenantInfo?.contactPhone" class="merchant-phone">📞 {{ tenantInfo.contactPhone }}</view>
+      <view class="header">
+        <view class="header-store">{{ tenantInfo?.tenantName }}</view>
+        <view v-if="tenantInfo?.contactPhone" class="header-phone">
+          <u-icon name="phone" size="28rpx" color="#fff" />
+          <text style="margin-left: 8rpx">{{ tenantInfo.contactPhone }}</text>
         </view>
       </view>
 
       <view class="form-wrap">
         <!-- 门店选择 -->
         <view v-if="stores.length > 1" class="section">
-          <view class="section-label">选择门店</view>
+          <view class="section-title">选择门店</view>
           <view class="picker-row" @click="showStorePicker = true">
             <text :class="['picker-value', { placeholder: !form.storeId }]">
               {{ selectedStore ? selectedStore.storeName : '请选择门店' }}
             </text>
-            <text class="arrow">›</text>
+            <u-icon name="arrow-right" size="28rpx" color="var(--ink-3)" />
           </view>
           <view v-if="selectedStore" class="store-detail">
-            <text v-if="selectedStore.address">📍 {{ selectedStore.address }}</text>
-            <text v-if="selectedStore.businessHours">🕒 {{ selectedStore.businessHours }}</text>
+            <text v-if="selectedStore.address">
+              <u-icon name="map" size="24rpx" color="var(--ink-2)" />
+              <text style="margin-left: 6rpx">{{ selectedStore.address }}</text>
+            </text>
+            <text v-if="selectedStore.businessHours" style="margin-top: 4rpx">
+              <u-icon name="clock" size="24rpx" color="var(--ink-2)" />
+              <text style="margin-left: 6rpx">{{ selectedStore.businessHours }}</text>
+            </text>
           </view>
         </view>
 
         <!-- 预约日期 -->
         <view class="section">
-          <view class="section-label">预约日期</view>
-          <scroll-view scroll-x class="date-scroll" :show-scrollbar="false">
-            <view class="date-list">
+          <view class="section-title">预约日期</view>
+          <scroll-view scroll-x class="chip-scroll" :show-scrollbar="false">
+            <view class="chip-list">
               <view
                 v-for="d in dateList"
                 :key="d.date"
@@ -58,7 +59,7 @@
 
         <!-- 时间段 -->
         <view class="section">
-          <view class="section-label">时间段</view>
+          <view class="section-title">时间段</view>
           <view v-if="!form.appointmentDate" class="section-hint">请先选择日期</view>
           <view v-else-if="timeGrid.length === 0" class="section-hint">
             {{ dateAvailabilityHint?.type === 'closed' ? '当天不可预约' : '暂无可用时间段' }}
@@ -77,8 +78,8 @@
 
         <!-- 服务项目 -->
         <view class="section">
-          <view class="section-label">选择服务项目</view>
-          <view v-if="serviceItems.length === 0" class="empty-service">暂无可预约的服务项目</view>
+          <view class="section-title">选择服务项目</view>
+          <view v-if="serviceItems.length === 0" class="section-hint">暂无可预约的服务项目</view>
           <view v-else class="service-list">
             <view
               v-for="item in serviceItems"
@@ -89,51 +90,56 @@
               <view class="service-main">
                 <view class="service-name">{{ item.name }}</view>
                 <view v-if="item.categoryName" class="service-cat">{{ item.categoryName }}</view>
-                <view class="service-meta">⏱ {{ item.duration }}分钟</view>
+                <view class="service-meta">
+                  <u-icon name="clock" size="24rpx" color="var(--ink-2)" />
+                  <text style="margin-left: 6rpx">{{ item.duration }}分钟</text>
+                </view>
               </view>
               <view class="service-right">
                 <view class="service-price">¥{{ formatPrice(item.price) }}</view>
                 <view v-if="item.originalPrice && item.originalPrice > item.price" class="service-original">¥{{ formatPrice(item.originalPrice) }}</view>
                 <view :class="['service-check', { checked: selectedServiceIds.includes(item.id) }]">
-                  <text v-if="selectedServiceIds.includes(item.id)" class="check-icon">✓</text>
-                  <text v-else class="plus-icon">+</text>
+                  <u-icon v-if="selectedServiceIds.includes(item.id)" name="checkmark" size="28rpx" color="#fff" />
+                  <u-icon v-else name="plus" size="28rpx" color="var(--ink-3)" />
                 </view>
               </view>
             </view>
           </view>
         </view>
 
-        <!-- 员工选择（每个项目独立） -->
+        <!-- 员工选择 -->
         <view v-if="form.items.length > 0" class="section">
-          <view class="section-label">选择员工（可不指定）</view>
+          <view class="section-title">选择员工（可不指定）</view>
           <view v-for="(item, idx) in form.items" :key="idx" class="staff-item">
             <view class="staff-item-name">{{ getServiceName(item.serviceItemId) }}</view>
-            <view class="staff-chips">
-              <view
-                :class="['staff-chip', { active: !item.staffId }]"
-                @click="setStaff(idx, '')"
-              >
-                <view class="staff-chip-avatar any">
-                  <text class="staff-chip-text">任意</text>
+            <scroll-view class="chip-scroll" scroll-x :show-scrollbar="false">
+              <view class="chip-list">
+                <view
+                  :class="['staff-chip', { active: !item.staffId }]"
+                  @click="setStaff(idx, '')"
+                >
+                  <view class="staff-avatar any">
+                    <u-icon name="account" size="40rpx" color="var(--brand)" />
+                  </view>
+                  <view class="staff-name">不指定</view>
                 </view>
-                <view class="staff-chip-name">不指定</view>
+                <view
+                  v-for="st in storeStaff"
+                  :key="st.id"
+                  :class="['staff-chip', { active: item.staffId === st.id }]"
+                  @click="setStaff(idx, st.id)"
+                >
+                  <u-avatar :src="st.avatar || ''" size="80rpx" shape="square" />
+                  <view class="staff-name">{{ st.name }}</view>
+                </view>
               </view>
-              <view
-                v-for="st in storeStaff"
-                :key="st.id"
-                :class="['staff-chip', { active: item.staffId === st.id }]"
-                @click="setStaff(idx, st.id)"
-              >
-                <u-avatar :src="st.avatar || ''" size="64rpx" shape="square" />
-                <view class="staff-chip-name">{{ st.name }}</view>
-              </view>
-            </view>
+            </scroll-view>
           </view>
         </view>
 
         <!-- 客户信息 -->
         <view class="section">
-          <view class="section-label">您的信息</view>
+          <view class="section-title">您的信息</view>
           <u-input
             v-model="form.customerName"
             placeholder="请输入姓名"
@@ -173,7 +179,7 @@
           <view class="agree-row">
             <label class="agree-label" @click="form.agreeToTerms = !form.agreeToTerms">
               <text :class="['agree-checkbox', { checked: form.agreeToTerms }]">
-                <text v-if="form.agreeToTerms" class="agree-check-icon">✓</text>
+                <u-icon v-if="form.agreeToTerms" name="checkmark" size="24rpx" color="#fff" />
               </text>
               <text class="agree-text">我已阅读并同意</text>
             </label>
@@ -183,13 +189,12 @@
 
         <!-- 备注 -->
         <view class="section">
-          <view class="section-label">备注（选填）</view>
-          <u-textarea
+          <view class="section-title">备注（选填）</view>
+          <textarea
             v-model="form.remark"
+            class="remark-input"
             placeholder="如有特殊要求请填写"
             maxlength="200"
-            border="surround"
-            :custom-style="{ minHeight: '160rpx' }"
           />
         </view>
 
@@ -202,7 +207,7 @@
         <!-- 底部占位 -->
         <view style="height: 200rpx" />
 
-        <!-- 提交按钮 -->
+        <!-- 底部栏 -->
         <view class="bottom-bar">
           <view class="total">
             <text class="total-label">合计</text>
@@ -229,11 +234,13 @@
                 <view class="picker-popup-name">{{ s.storeName }}</view>
                 <view v-if="s.address" class="picker-popup-sub">{{ s.address }}</view>
               </view>
-              <text v-if="form.storeId === s.id" class="check-icon active">✓</text>
+              <u-icon v-if="form.storeId === s.id" name="checkmark" size="32rpx" color="var(--brand)" />
             </view>
           </scroll-view>
         </view>
       </u-popup>
+
+      <TabBar :current="1" />
     </template>
   </view>
 </template>
@@ -243,10 +250,11 @@ import { ref, reactive, computed } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
 import { getBookingInfo, createPublicReservation, sendBookingCode } from '@/api/public-booking'
 import type { PublicReservationResponse } from '@/api/public-booking'
-import { setToken, setTenantId } from '@/utils/request'
+import { setToken, setTenantId, getTenantId } from '@/utils/request'
 import type { PublicTenantInfo, PublicStore, PublicStaff, PublicBookingRule, PublicReservationItemPayload } from '@/api/public-booking'
 import type { ServiceItem } from '@/types/models'
 import { formatPrice } from '@/utils/format'
+import TabBar from '@/components/TabBar.vue'
 
 const tenantId = ref('')
 const loading = ref(true)
@@ -549,7 +557,7 @@ onUnload(() => {
 })
 
 onLoad((q) => {
-  tenantId.value = String(q?.tenantId || '')
+  tenantId.value = String(q?.tenantId || getTenantId() || '')
   if (!tenantId.value) {
     loadError.value = '缺少商家信息'
     loading.value = false
@@ -585,137 +593,139 @@ onLoad((q) => {
   background: var(--bg);
 }
 
-/* 状态提示 */
-.status-box {
+// ===== Status States =====
+.loading, .empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  gap: 24rpx;
-}
-.status-text {
-  font-size: 30rpx;
-  color: var(--ink-2);
-}
-.status-sub {
-  font-size: 26rpx;
-  color: var(--ink-3);
-}
-
-/* 商家信息头部 */
-.merchant-header {
-  padding: 56rpx 40rpx 48rpx;
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 28rpx;
-}
-.merchant-icon { font-size: 72rpx; }
-.merchant-name {
-  font-size: 40rpx;
-  font-weight: 700;
-  margin-bottom: 8rpx;
-}
-.merchant-phone {
-  font-size: 26rpx;
-  opacity: 0.9;
-}
-
-/* 表单区域 */
-.form-wrap { padding: 32rpx; }
-
-.section { margin-bottom: 40rpx; }
-.section-label {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: var(--ink);
-  margin-bottom: 20rpx;
-}
-
-/* 横向日期列表 */
-.date-scroll {
-  width: 100%;
-  white-space: nowrap;
-}
-.date-list {
-  display: flex;
   gap: 16rpx;
-  padding: 4rpx 0;
-}
-.date-chip {
-  flex-shrink: 0;
-  width: 96rpx;
-  padding: 16rpx 0;
-  background: var(--card);
-  border: 2rpx solid var(--line);
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4rpx;
-  transition: all 0.2s;
-}
-.date-chip.active {
-  background: var(--brand);
-  border-color: var(--brand);
-}
-.date-chip-week {
-  font-size: 22rpx;
-  color: var(--ink-2);
-}
-.date-chip-day {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: var(--ink);
-}
-.date-chip.active .date-chip-week,
-.date-chip.active .date-chip-day {
-  color: #fff;
-}
-
-.section-hint {
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: var(--ink-3);
-  padding: 24rpx;
-  text-align: center;
-  background: var(--card);
-  border-radius: var(--radius-sm);
-  border: 2rpx solid var(--line);
 }
-.section-meta {
-  margin-top: 12rpx;
+.empty-sub {
   font-size: 24rpx;
   color: var(--ink-3);
 }
-.section-meta.closed {
-  color: var(--danger);
+
+// ===== Gradient Header =====
+.header {
+  padding: 40rpx 32rpx;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  color: #fff;
+
+  .header-store {
+    font-size: 40rpx;
+    font-weight: 600;
+  }
+
+  .header-phone {
+    display: flex;
+    align-items: center;
+    margin-top: 12rpx;
+    font-size: 26rpx;
+    opacity: 0.9;
+  }
 }
 
-/* 选择行 */
+// ===== Card Sections =====
+.section {
+  margin: 24rpx 32rpx;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 32rpx;
+  box-shadow: var(--shadow);
+
+  .section-title {
+    font-size: 32rpx;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 20rpx;
+  }
+
+  .section-hint {
+    font-size: 26rpx;
+    color: var(--ink-3);
+    text-align: center;
+    padding: 24rpx;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+  }
+}
+
+// ===== Chip Scroll =====
+.chip-scroll {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.chip-list {
+  display: inline-flex;
+  gap: 16rpx;
+}
+
+// ===== Date Chips =====
+.date-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 28rpx;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 2rpx solid transparent;
+  transition: all 0.2s;
+
+  &.active {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+
+  .date-chip-week {
+    font-size: 22rpx;
+    color: var(--ink-2);
+
+    &.active {
+      color: var(--brand);
+      font-weight: 600;
+    }
+  }
+
+  .date-chip-day {
+    font-size: 32rpx;
+    font-weight: 600;
+    color: var(--ink);
+
+    &.active {
+      color: var(--brand);
+      font-weight: 700;
+    }
+  }
+}
+
+// ===== Picker Row =====
 .picker-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--card);
+  background: var(--bg);
   border-radius: var(--radius-sm);
   padding: 28rpx 32rpx;
-  border: 2rpx solid var(--line);
-}
-.picker-value {
-  font-size: 30rpx;
-  color: var(--ink);
-}
-.picker-value.placeholder {
-  color: var(--ink-3);
-}
-.arrow {
-  font-size: 36rpx;
-  color: var(--ink-3);
+  border: 2rpx solid transparent;
+  transition: border-color 0.2s;
+
+  .picker-value {
+    font-size: 30rpx;
+    color: var(--ink);
+
+    &.placeholder {
+      color: var(--ink-3);
+    }
+  }
 }
 
-/* 门店详情 */
+// ===== Store Detail =====
 .store-detail {
   margin-top: 16rpx;
   display: flex;
@@ -725,145 +735,134 @@ onLoad((q) => {
   color: var(--ink-2);
 }
 
-/* 时间段网格 */
+// ===== Time Slot Grid =====
 .time-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 12rpx;
 }
+
 .time-chip {
   width: calc((100% - 24rpx) / 3);
   box-sizing: border-box;
   padding: 18rpx 0;
   text-align: center;
-  background: var(--card);
-  border: 2rpx solid var(--line);
+  background: var(--bg);
+  border: 2rpx solid transparent;
   border-radius: var(--radius-sm);
   font-size: 26rpx;
   color: var(--ink);
   transition: all 0.2s;
-}
-.time-chip.active {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: #fff;
-}
-.time-chip.disabled {
-  background: var(--bg);
-  color: var(--ink-3);
-  text-decoration: line-through;
-  border-color: var(--line);
+
+  &.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  &.disabled {
+    background: var(--bg);
+    color: var(--ink-3);
+    text-decoration: line-through;
+    border-color: var(--line);
+  }
 }
 
-/* 空服务 */
-.empty-service {
-  text-align: center;
-  padding: 48rpx;
-  color: var(--ink-3);
-  font-size: 28rpx;
-  background: var(--card);
-  border-radius: var(--radius-sm);
-}
-
-/* 服务列表 */
+// ===== Service List =====
 .service-list {
   display: flex;
   flex-direction: column;
   gap: 20rpx;
 }
+
 .service-card {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: var(--card);
-  border: 4rpx solid var(--line);
+  background: var(--bg);
+  border: 2rpx solid transparent;
   border-radius: var(--radius);
   padding: 28rpx;
   transition: all 0.2s;
-}
-.service-card.selected {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-}
-.service-main { flex: 1; }
-.service-name {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: var(--ink);
-  margin-bottom: 4rpx;
-}
-.service-cat {
-  font-size: 24rpx;
-  color: var(--ink-3);
-  margin-bottom: 8rpx;
-}
-.service-meta {
-  font-size: 24rpx;
-  color: var(--ink-2);
-}
-.service-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8rpx;
-}
-.service-price {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: var(--brand);
-}
-.service-original {
-  font-size: 24rpx;
-  color: var(--ink-3);
-  text-decoration: line-through;
-}
-.service-check {
-  width: 56rpx;
-  height: 56rpx;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 4rpx solid var(--line);
-  transition: all 0.2s;
-}
-.service-check.checked {
-  background: var(--brand);
-  border-color: var(--brand);
-}
-.check-icon {
-  font-size: 32rpx;
-  color: #fff;
-}
-.check-icon.active {
-  color: var(--brand);
-  font-size: 36rpx;
-}
-.plus-icon {
-  font-size: 36rpx;
-  color: var(--ink-3);
+
+  &.selected {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  .service-main { flex: 1; }
+
+  .service-name {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4rpx;
+  }
+
+  .service-cat {
+    font-size: 24rpx;
+    color: var(--ink-3);
+    margin-bottom: 8rpx;
+  }
+
+  .service-meta {
+    font-size: 24rpx;
+    color: var(--ink-2);
+  }
+
+  .service-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8rpx;
+  }
+
+  .service-price {
+    font-size: 36rpx;
+    font-weight: 700;
+    color: var(--brand);
+  }
+
+  .service-original {
+    font-size: 24rpx;
+    color: var(--ink-3);
+    text-decoration: line-through;
+  }
+
+  .service-check {
+    width: 56rpx;
+    height: 56rpx;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2rpx solid var(--ink-3);
+    transition: all 0.2s;
+
+    &.checked {
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+  }
 }
 
-/* 员工选择 */
+// ===== Staff Selection =====
 .staff-item {
   margin-bottom: 32rpx;
-  padding-bottom: 24rpx;
-  border-bottom: 2rpx solid var(--line);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .staff-item-name {
+    font-size: 28rpx;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 16rpx;
+  }
 }
-.staff-item:last-child {
-  border-bottom: none;
-}
-.staff-item-name {
-  font-size: 28rpx;
-  font-weight: 500;
-  color: var(--ink);
-  margin-bottom: 16rpx;
-}
-.staff-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20rpx;
-}
+
 .staff-chip {
   display: flex;
   flex-direction: column;
@@ -871,57 +870,57 @@ onLoad((q) => {
   gap: 8rpx;
   padding: 16rpx 12rpx;
   border-radius: var(--radius-sm);
-  border: 4rpx solid transparent;
+  border: 2rpx solid transparent;
   transition: all 0.2s;
-}
-.staff-chip.active {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-}
-.staff-chip-avatar {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg);
-}
-.staff-chip-avatar.any {
-  background: var(--brand-soft);
-}
-.staff-chip-text {
-  font-size: 22rpx;
-  color: var(--brand);
-}
-.staff-chip-name {
-  font-size: 24rpx;
-  color: var(--ink-2);
-}
-.staff-chip.active .staff-chip-name {
-  color: var(--brand);
-  font-weight: 500;
+
+  &.active {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  .staff-avatar {
+    width: 80rpx;
+    height: 80rpx;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+
+    &.any {
+      background: var(--brand-soft);
+    }
+  }
+
+  .staff-name {
+    font-size: 22rpx;
+    color: var(--ink-2);
+    text-align: center;
+    line-height: 1.2;
+  }
 }
 
-/* 验证码行 */
+// ===== Verification Code Row =====
 .code-row {
   display: flex;
   align-items: center;
   gap: 0;
 }
 
-/* 注册协议 */
+// ===== Agreement Checkbox =====
 .agree-row {
   display: flex;
   align-items: center;
   padding: 16rpx 0 0;
   font-size: 26rpx;
 }
+
 .agree-label {
   display: flex;
   align-items: center;
   gap: 12rpx;
 }
+
 .agree-checkbox {
   width: 36rpx;
   height: 36rpx;
@@ -931,55 +930,73 @@ onLoad((q) => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+
+  &.checked {
+    background: var(--brand);
+    border-color: var(--brand);
+  }
 }
-.agree-checkbox.checked {
-  background: var(--brand);
-  border-color: var(--brand);
-}
-.agree-check-icon {
-  color: #fff;
-  font-size: 24rpx;
-  font-weight: bold;
-}
+
 .agree-text {
   color: var(--ink-2);
 }
+
 .agree-link {
   color: var(--brand);
   text-decoration: underline;
 }
 
-/* 表单输入 */
+// ===== Form Inputs =====
 :deep(.u-input) {
   margin-bottom: 20rpx;
 }
 
-/* 价格汇总 */
+// ===== Remark Textarea =====
+.remark-input {
+  width: 100%;
+  min-height: 120rpx;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 20rpx;
+  font-size: 28rpx;
+  color: var(--ink);
+  box-sizing: border-box;
+  border: 2rpx solid transparent;
+  transition: border-color 0.2s;
+}
+
+.remark-input:focus {
+  border-color: var(--brand);
+}
+
+// ===== Price Summary =====
 .summary-box {
   background: var(--card);
   border-radius: var(--radius-sm);
   padding: 28rpx 32rpx;
-  margin-bottom: 32rpx;
+  margin: 24rpx 32rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-.summary-text {
-  font-size: 28rpx;
-  color: var(--ink-2);
-}
-.summary-price {
-  font-size: 40rpx;
-  font-weight: 700;
-  color: var(--brand);
+
+  .summary-text {
+    font-size: 28rpx;
+    color: var(--ink-2);
+  }
+
+  .summary-price {
+    font-size: 40rpx;
+    font-weight: 700;
+    color: var(--brand);
+  }
 }
 
-/* 底部栏 */
+// ===== Fixed Bottom Bar =====
 .bottom-bar {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: 100rpx;
   background: var(--card);
   padding: 20rpx 32rpx;
   padding-bottom: calc(20rpx + constant(safe-area-inset-bottom));
@@ -989,56 +1006,66 @@ onLoad((q) => {
   gap: 24rpx;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
   z-index: 100;
-}
-.total {
-  flex-shrink: 0;
-}
-.total-label {
-  font-size: 26rpx;
-  color: var(--ink-3);
-}
-.total-price {
-  margin-left: 8rpx;
-  font-size: 40rpx;
-  font-weight: 700;
-  color: var(--brand);
-}
-.submit-btn {
-  flex: 1;
+
+  .total {
+    flex-shrink: 0;
+
+    .total-label {
+      font-size: 26rpx;
+      color: var(--ink-3);
+    }
+
+    .total-price {
+      margin-left: 8rpx;
+      font-size: 40rpx;
+      font-weight: 700;
+      color: var(--brand);
+    }
+  }
+
+  .submit-btn {
+    flex: 1;
+  }
 }
 
-/* 门店选择弹窗 */
+// ===== Store Picker Popup =====
 .picker-popup {
   padding: 32rpx;
-}
-.picker-popup-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: var(--ink);
-  text-align: center;
-  margin-bottom: 24rpx;
-}
-.picker-popup-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 28rpx 24rpx;
-  border-radius: var(--radius-sm);
-  margin-bottom: 12rpx;
-  background: var(--bg);
-}
-.picker-popup-item.active {
-  background: var(--brand-soft);
-}
-.picker-popup-info { flex: 1; }
-.picker-popup-name {
-  font-size: 30rpx;
-  font-weight: 500;
-  color: var(--ink);
-  margin-bottom: 4rpx;
-}
-.picker-popup-sub {
-  font-size: 24rpx;
-  color: var(--ink-3);
+
+  .picker-popup-title {
+    font-size: 32rpx;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: center;
+    margin-bottom: 24rpx;
+  }
+
+  .picker-popup-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28rpx 24rpx;
+    border-radius: var(--radius-sm);
+    margin-bottom: 12rpx;
+    background: var(--bg);
+
+    &.active {
+      background: var(--brand-soft);
+    }
+
+    .picker-popup-info { flex: 1; }
+
+    .picker-popup-name {
+      font-size: 30rpx;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 4rpx;
+    }
+
+    .picker-popup-sub {
+      font-size: 24rpx;
+      color: var(--ink-3);
+    }
+  }
 }
 </style>
