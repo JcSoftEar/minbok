@@ -1,83 +1,146 @@
 <template>
-  <view class="profile page-container">
-    <!-- 用户头部 -->
-    <view class="user-header" :style="{ background: `linear-gradient(135deg, var(--brand), var(--brand-2))` }">
-      <view v-if="!auth.isLoggedIn" class="not-login" @click="goLogin">
-        <u-avatar :src="''" size="120rpx" />
-        <view class="hint">点击登录 / 注册</view>
-      </view>
-      <view v-else class="user-info">
-        <u-avatar :src="auth.customer?.avatar || ''" size="120rpx" />
-        <view class="info">
-          <view class="name">{{ auth.customer?.name || '用户' }}</view>
-          <view class="phone">{{ auth.customer?.phone }}</view>
+  <view class="mine">
+    <scroll-view scroll-y class="screen">
+      <!-- 渐变头部 -->
+      <view class="mine-head">
+        <view class="user-row">
+          <view v-if="auth.isLoggedIn" class="user-block" @click="editProfile">
+            <view class="ava">{{ (auth.customer?.name || 'U').charAt(0) }}</view>
+            <view class="user-info">
+              <text class="nick">{{ auth.customer?.name || '用户' }}</text>
+              <view class="level">
+                <Icon name="crown" :size="12" color="#fff" />
+                <text class="level-text">会员</text>
+              </view>
+            </view>
+          </view>
+          <view v-else class="user-block" @click="goLogin">
+            <view class="ava">?</view>
+            <view class="user-info">
+              <text class="nick">点击登录</text>
+              <view class="level">
+                <text class="level-text">享受更多权益</text>
+              </view>
+            </view>
+          </view>
+          <view class="edit-icon" @click="editProfile">
+            <Icon name="edit" :size="20" color="rgba(255,255,255,0.85)" />
+          </view>
         </view>
-        <view class="edit-btn" @click="editProfile">编辑资料</view>
-      </view>
-    </view>
 
-    <!-- 快捷入口 -->
-    <view class="quick-grid card">
-      <view class="quick-item" @click="goOrders">
-        <view class="quick-icon" :style="{ background: 'var(--brand-soft)' }">
-          <Icon name="order" :size="24" color="var(--brand)" />
+        <!-- 会员卡 -->
+        <view class="member-card">
+          <view class="mc-label">MINBOK 会员卡</view>
+          <view class="mc-no">NO. {{ auth.customer?.id || '00000000' }}</view>
+          <view class="mc-foot">
+            <text class="mc-item">积分 0</text>
+            <text class="mc-item">成长值 0</text>
+          </view>
         </view>
-        <text class="quick-label">我的预约</text>
       </view>
-      <view class="quick-item" @click="goCardPkg">
-        <view class="quick-icon" :style="{ background: 'var(--brand-soft)' }">
-          <Icon name="card" :size="24" color="var(--brand)" />
-        </view>
-        <text class="quick-label">我的卡包</text>
-      </view>
-      <view class="quick-item" @click="goCoupons">
-        <view class="quick-icon" :style="{ background: 'var(--brand-soft)' }">
-          <Icon name="ticket" :size="24" color="var(--brand)" />
-        </view>
-        <text class="quick-label">优惠券</text>
-      </view>
-      <view class="quick-item" @click="goFavorites">
-        <view class="quick-icon" :style="{ background: 'var(--brand-soft)' }">
-          <Icon name="star" :size="24" color="var(--brand)" />
-        </view>
-        <text class="quick-label">我的收藏</text>
-      </view>
-    </view>
 
-    <!-- 菜单列表 -->
-    <view class="menu-list card">
-      <view class="menu-item" @click="goOrders">
-        <text class="menu-text">我的预约</text>
-        <Icon name="chevron-right" :size="18" color="var(--ink-3)" />
+      <!-- 资产区（浮于头部之上） -->
+      <view class="assets">
+        <view class="asset" @click="goCardPkg">
+          <Icon name="card" :size="22" color="var(--brand)" />
+          <text class="asset-num">0</text>
+          <text class="asset-label">卡包</text>
+        </view>
+        <view class="asset" @click="goCoupons">
+          <Icon name="ticket" :size="22" color="var(--brand)" />
+          <text class="asset-num">0</text>
+          <text class="asset-label">优惠券</text>
+        </view>
+        <view class="asset">
+          <Icon name="coin" :size="22" color="var(--brand)" />
+          <text class="asset-num">0</text>
+          <text class="asset-label">积分</text>
+        </view>
+        <view class="asset">
+          <Icon name="wallet" :size="22" color="var(--brand)" />
+          <text class="asset-num">¥0</text>
+          <text class="asset-label">余额</text>
+        </view>
       </view>
-      <view class="divider" />
-      <view class="menu-item" @click="editProfile">
-        <text class="menu-text">编辑资料</text>
-        <Icon name="chevron-right" :size="18" color="var(--ink-3)" />
-      </view>
-      <view class="divider" />
-      <view class="menu-item" @click="goSettings">
-        <text class="menu-text">设置</text>
-        <Icon name="chevron-right" :size="18" color="var(--ink-3)" />
-      </view>
-    </view>
 
-    <!-- 退出登录 -->
-    <view v-if="auth.isLoggedIn" class="logout-wrap">
-      <view class="btn-outline" @click="onLogout">退出登录</view>
-    </view>
+      <!-- 我的订单快捷入口 -->
+      <view class="mine-section">
+        <view class="sec-title">我的订单</view>
+        <view class="order-shortcut">
+          <view class="os-item" @click="goOrdersTab(0)">
+            <Icon name="clock" :size="23" color="var(--ink-2)" />
+            <text class="os-label">待服务</text>
+            <view v-if="pendingCount > 0" class="os-badge">{{ pendingCount }}</view>
+          </view>
+          <view class="os-item" @click="goOrdersTab(3)">
+            <Icon name="star" :size="23" color="var(--ink-2)" />
+            <text class="os-label">待评价</text>
+          </view>
+          <view class="os-item" @click="goOrders">
+            <Icon name="order" :size="23" color="var(--ink-2)" />
+            <text class="os-label">全部订单</text>
+          </view>
+          <view class="os-item">
+            <Icon name="ticket" :size="23" color="var(--ink-2)" />
+            <text class="os-label">退款/售后</text>
+          </view>
+        </view>
+      </view>
 
-    <view style="height: 120rpx" />
+      <!-- 服务功能区 -->
+      <view class="mine-section">
+        <view class="mine-row" @click="goAddress">
+          <view class="row-ico"><Icon name="loc" :size="19" color="var(--brand)" /></view>
+          <text class="row-txt">收货地址</text>
+          <view class="row-chev"><Icon name="chevron-right" :size="17" color="var(--ink-3)" /></view>
+        </view>
+        <view class="mine-row" @click="goMyStaff">
+          <view class="row-ico"><Icon name="users" :size="19" color="var(--brand)" /></view>
+          <text class="row-txt">我的技师</text>
+          <view class="row-chev"><Icon name="chevron-right" :size="17" color="var(--ink-3)" /></view>
+        </view>
+        <view class="mine-row" @click="goInvite">
+          <view class="row-ico"><Icon name="gift" :size="19" color="var(--brand)" /></view>
+          <text class="row-txt">邀请有礼</text>
+          <text class="row-val">得 200 积分</text>
+          <view class="row-chev"><Icon name="chevron-right" :size="17" color="var(--ink-3)" /></view>
+        </view>
+      </view>
+
+      <!-- 其他设置 -->
+      <view class="mine-section">
+        <view class="mine-row" @click="goService">
+          <view class="row-ico"><Icon name="headset" :size="19" color="var(--brand)" /></view>
+          <text class="row-txt">联系客服</text>
+          <text class="row-val">9:00 - 22:00</text>
+          <view class="row-chev"><Icon name="chevron-right" :size="17" color="var(--ink-3)" /></view>
+        </view>
+        <view class="mine-row" @click="goSettings">
+          <view class="row-ico"><Icon name="gear" :size="19" color="var(--brand)" /></view>
+          <text class="row-txt">设置</text>
+          <view class="row-chev"><Icon name="chevron-right" :size="17" color="var(--ink-3)" /></view>
+        </view>
+      </view>
+
+      <view v-if="auth.isLoggedIn" class="logout-wrap" @click="onLogout">
+        <text class="logout-text">退出登录</text>
+      </view>
+
+      <view style="height: 140rpx" />
+    </scroll-view>
+
     <TabBar :current="4" />
   </view>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useAuthStore } from '@/store/auth'
 import Icon from '@/components/Icon.vue'
 import TabBar from '@/components/TabBar.vue'
 
 const auth = useAuthStore()
+const pendingCount = ref(0)
 
 function goLogin() {
   uni.navigateTo({ url: '/pages/login/index' })
@@ -87,11 +150,18 @@ function goOrders() {
   uni.switchTab({ url: '/pages/order/list' })
 }
 
+function goOrdersTab(status: number) {
+  uni.switchTab({ url: '/pages/order/list' })
+}
+
 function goCardPkg() {}
 function goCoupons() {}
-function goFavorites() {}
-function editProfile() {}
+function goAddress() {}
+function goMyStaff() {}
+function goInvite() {}
+function goService() {}
 function goSettings() {}
+function editProfile() {}
 
 function onLogout() {
   uni.showModal({
@@ -108,102 +178,262 @@ function onLogout() {
 </script>
 
 <style lang="scss" scoped>
-.user-header {
-  padding: 60rpx 32rpx;
-  color: #fff;
-}
-
-.not-login, .user-info {
+.mine {
   display: flex;
-  align-items: center;
-  gap: 24rpx;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg);
 }
 
-.hint {
-  font-size: 28rpx;
-  opacity: 0.9;
-}
-
-.info {
+.screen {
   flex: 1;
 }
 
-.name {
-  font-size: 36rpx;
-  font-weight: 700;
+/* 渐变头部 */
+.mine-head {
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  padding: 52rpx 36rpx 120rpx;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -80rpx;
+    top: -60rpx;
+    width: 300rpx;
+    height: 300rpx;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+  }
 }
 
-.phone {
-  font-size: 26rpx;
-  opacity: 0.85;
-  margin-top: 6rpx;
-}
-
-.edit-btn {
-  font-size: 24rpx;
-  opacity: 0.8;
-  padding: 8rpx 16rpx;
-  border: 1rpx solid rgba(255,255,255,0.5);
-  border-radius: var(--radius-sm);
-}
-
-/* 快捷入口 */
-.quick-grid {
+.user-row {
   display: flex;
-  justify-content: space-around;
-  padding: 24rpx;
-  margin: -32rpx 32rpx 24rpx;
+  align-items: center;
+  gap: 24rpx;
   position: relative;
   z-index: 1;
 }
 
-.quick-item {
+.user-block {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8rpx;
+  gap: 24rpx;
+  flex: 1;
 }
 
-.quick-icon {
-  width: 80rpx;
-  height: 80rpx;
+.ava {
+  width: 108rpx;
+  height: 108rpx;
   border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 44rpx;
+  font-weight: 700;
+  border: 4rpx solid rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
 }
 
-.quick-label {
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.nick {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
   font-size: 22rpx;
+  background: rgba(255, 255, 255, 0.22);
+  padding: 6rpx 20rpx;
+  border-radius: 40rpx;
+  font-weight: 600;
+}
+
+.level-text {
+  font-size: 22rpx;
+}
+
+.edit-icon {
+  flex-shrink: 0;
+}
+
+/* 会员卡 */
+.member-card {
+  margin-top: 36rpx;
+  background: rgba(255, 255, 255, 0.16);
+  border: 2rpx solid rgba(255, 255, 255, 0.28);
+  border-radius: 32rpx;
+  padding: 26rpx 30rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.mc-label {
+  font-size: 21rpx;
+  opacity: 0.85;
+  letter-spacing: 2rpx;
+}
+
+.mc-no {
+  font-size: 30rpx;
+  font-weight: 700;
+  margin-top: 8rpx;
+  letter-spacing: 2rpx;
+}
+
+.mc-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20rpx;
+}
+
+.mc-item {
+  font-size: 23rpx;
+  opacity: 0.9;
+}
+
+/* 资产区 */
+.assets {
+  margin: -72rpx 32rpx 0;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 32rpx 16rpx;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  position: relative;
+  z-index: 2;
+}
+
+.asset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.asset-num {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.asset-label {
+  font-size: 22rpx;
+  color: var(--ink-3);
+}
+
+/* 通用 section */
+.mine-section {
+  margin: 28rpx 32rpx 0;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 8rpx 0;
+}
+
+.sec-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 24rpx 32rpx 12rpx;
+}
+
+/* 订单快捷入口 */
+.order-shortcut {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 28rpx 8rpx;
+}
+
+.os-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+  position: relative;
+}
+
+.os-label {
+  font-size: 23rpx;
   color: var(--ink-2);
 }
 
-/* 菜单列表 */
-.menu-list {
-  margin: 24rpx 32rpx;
-  padding: 0 24rpx;
-}
-
-.menu-item {
+.os-badge {
+  position: absolute;
+  top: -8rpx;
+  right: 32rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  border-radius: 16rpx;
+  background: var(--danger);
+  color: #fff;
+  font-size: 20rpx;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 28rpx 0;
+  justify-content: center;
+  padding: 0 8rpx;
 }
 
-.menu-text {
+/* 菜单行 */
+.mine-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 28rpx 32rpx;
+}
+
+.row-ico {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  background: var(--brand-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.row-txt {
+  flex: 1;
   font-size: 28rpx;
   color: var(--ink);
+  font-weight: 500;
+}
+
+.row-val {
+  font-size: 24rpx;
+  color: var(--ink-3);
+}
+
+.row-chev {
+  flex-shrink: 0;
 }
 
 /* 退出 */
 .logout-wrap {
-  margin: 40rpx 32rpx;
+  margin: 40rpx 32rpx 0;
+  text-align: center;
+  padding: 28rpx 0;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
-.logout-wrap .btn-outline {
-  text-align: center;
-  padding: 24rpx 0;
+.logout-text {
   font-size: 28rpx;
+  color: var(--danger);
+  font-weight: 500;
 }
 </style>
