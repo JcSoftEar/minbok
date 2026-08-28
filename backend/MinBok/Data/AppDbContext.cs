@@ -71,6 +71,7 @@ public class AppDbContext : DbContext
     public DbSet<AiAssistantLog> AiAssistantLogs => Set<AiAssistantLog>();
     public DbSet<AiUsage> AiUsages => Set<AiUsage>();
     public DbSet<BookingRule> BookingRules => Set<BookingRule>();
+    public DbSet<Banner> Banners => Set<Banner>();
 
     // Snowflake ID auto-assign for new ISnowflakeEntity entities
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -198,6 +199,9 @@ public class AppDbContext : DbContext
 
         // BookingRule：每个门店每天唯一
         modelBuilder.Entity<BookingRule>().HasIndex(b => new { b.TenantId, b.StoreId, b.Weekday }).IsUnique();
+
+        // Banner
+        modelBuilder.Entity<Banner>().HasIndex(b => new { b.TenantId, b.Sort });
 
         // Seed data
         SeedData(modelBuilder);

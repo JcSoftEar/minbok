@@ -22,7 +22,7 @@
 
     <scroll-view scroll-y class="scroll-wrap" refresher-enabled @refresherrefresh="onRefresh" :refresher-triggered="refreshing">
       <!-- Banner 轮播 -->
-      <view class="banner-wrap">
+      <view v-if="banners.length > 0" class="banner-wrap">
         <swiper
           class="banner-swiper"
           :indicator-dots="true"
@@ -34,9 +34,12 @@
           circular
         >
           <swiper-item v-for="(b, i) in banners" :key="i" @click="goBanner(b)">
-            <view class="banner-slide" :style="{ background: 'linear-gradient(135deg, var(--brand), var(--brand-2))' }">
+            <view v-if="b.type === 1 && b.imageUrl" class="banner-slide">
+              <image class="banner-img" :src="b.imageUrl" mode="aspectFill" />
+            </view>
+            <view v-else class="banner-slide" :style="{ background: 'linear-gradient(135deg, var(--brand), var(--brand-2))' }">
               <text class="banner-title">{{ b.title }}</text>
-              <text class="banner-sub">{{ b.subtitle }}</text>
+              <text v-if="b.subtitle" class="banner-sub">{{ b.subtitle }}</text>
             </view>
           </swiper-item>
         </swiper>
@@ -62,13 +65,7 @@
           </view>
           <text class="knight-label">优惠券</text>
         </view>
-        <view class="knight-item" @click="goGroupClass">
-          <view class="knight-icon" :style="{ background: 'var(--brand-soft)' }">
-            <Icon name="users" :size="26" color="var(--brand)" />
-          </view>
-          <text class="knight-label">团课</text>
-        </view>
-        <view class="knight-item" @click="goMember">
+                <view class="knight-item" @click="goMember">
           <view class="knight-icon" :style="{ background: 'var(--brand-soft)' }">
             <Icon name="crown" :size="26" color="var(--brand)" />
           </view>
@@ -76,65 +73,8 @@
         </view>
       </view>
 
-      <!-- 服务分类 chips -->
-      <view class="section">
-        <view class="section-header">
-          <text class="section-title">服务分类</text>
-        </view>
-        <scroll-view class="chip-scroll" scroll-x show-scrollbar="false">
-          <view class="chip-list">
-            <view
-              v-for="cat in categories"
-              :key="cat.id"
-              :class="['chip', { active: activeCategory === cat.id }]"
-              @click="activeCategory = cat.id"
-            >
-              {{ cat.name }}
-            </view>
-          </view>
-        </scroll-view>
-      </view>
-
-      <!-- 热门服务 -->
-      <view class="section">
-        <view class="section-header">
-          <text class="section-title">热门服务</text>
-          <view class="section-more" @click="goAllServices">
-            <text>查看全部</text>
-            <Icon name="chevron-right" :size="16" color="var(--ink-3)" />
-          </view>
-        </view>
-        <scroll-view class="svc-scroll" scroll-x show-scrollbar="false">
-          <view
-            v-for="svc in hotServices"
-            :key="svc.id"
-            class="svc-card"
-            @click="goServiceDetail(svc)"
-          >
-            <view class="svc-img" :style="{ background: 'var(--brand-soft)' }">
-              <Icon name="cut" :size="36" color="var(--brand)" />
-            </view>
-            <view class="svc-body">
-              <text class="svc-name">{{ svc.name }}</text>
-              <text class="svc-desc">{{ svc.description || svc.duration + '分钟' }}</text>
-              <view class="svc-footer">
-                <view class="svc-rating">
-                  <Icon name="star" :size="14" color="var(--star)" />
-                  <text>{{ svc.rating || '5.0' }}</text>
-                  <text class="svc-sold">已约 {{ svc.soldCount || 0 }}</text>
-                </view>
-                <view class="svc-price">
-                  <text class="price-symbol">¥</text>
-                  <text class="price-num">{{ svc.price }}</text>
-                </view>
-              </view>
-            </view>
-          </view>
-        </scroll-view>
-      </view>
-
       <!-- 推荐技师横滑 -->
-      <view class="section">
+      <view v-if="staffList.length > 0" class="section">
         <view class="section-header">
           <text class="section-title">推荐技师</text>
           <view class="section-more" @click="goAllStaff">
@@ -166,44 +106,51 @@
         </scroll-view>
       </view>
 
-      <!-- 本周团课 -->
+      <!-- 服务分类 chips -->
       <view class="section">
         <view class="section-header">
-          <text class="section-title">本周团课</text>
-          <view class="section-more" @click="goAllClasses">
+          <text class="section-title">服务项目</text>
+        </view>
+        <scroll-view class="chip-scroll" scroll-x show-scrollbar="false">
+          <view class="chip-list">
+            <view
+              v-for="cat in categories"
+              :key="cat.id"
+              :class="['chip', { active: activeCategory === cat.id }]"
+              @click="onCategoryClick(cat.id)"
+            >
+              {{ cat.name }}
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 服务列表 -->
+      <view class="section">
+        <view class="section-header">
+          <text class="section-title">{{ activeCategoryName }}</text>
+          <view class="section-more" @click="goAllServices">
             <text>查看全部</text>
             <Icon name="chevron-right" :size="16" color="var(--ink-3)" />
           </view>
         </view>
-        <view v-if="groupClasses.length === 0" class="empty-state">暂无团课安排</view>
-        <view v-else class="class-list">
+        <view v-if="filteredServices.length === 0" class="empty-state">暂无服务项目</view>
+        <view v-else class="svc-list">
           <view
-            v-for="cls in groupClasses"
-            :key="cls.id"
-            class="class-card"
-            @click="goClassDetail(cls)"
+            v-for="svc in filteredServices"
+            :key="svc.id"
+            class="svc-row"
+            @click="goServiceDetail(svc)"
           >
-            <view class="class-date">
-              <text class="class-date-day">{{ cls.day }}</text>
-              <text class="class-date-week">{{ cls.weekday }}</text>
+            <view class="svc-row-img" :style="{ background: 'var(--brand-soft)' }">
+              <Icon name="cut" :size="32" color="var(--brand)" />
             </view>
-            <view class="class-body">
-              <text class="class-name">{{ cls.name }}</text>
-              <view class="class-meta">
-                <view class="meta-item">
-                  <Icon name="clock" :size="14" color="var(--ink-3)" />
-                  <text>{{ cls.startTime }}-{{ cls.endTime }}</text>
-                </view>
-                <view class="meta-item">
-                  <Icon name="users" :size="14" color="var(--ink-3)" />
-                  <text>{{ cls.currentCount }}/{{ cls.maxCount }}</text>
-                </view>
-              </view>
-              <view class="class-footer">
-                <text class="class-price">¥{{ cls.price }}</text>
-                <text :class="['class-status', cls.remaining <= 0 ? 'full' : '']">
-                  {{ cls.remaining <= 0 ? '已满' : '余' + cls.remaining + '席' }}
-                </text>
+            <view class="svc-row-body">
+              <text class="svc-row-name">{{ svc.name }}</text>
+              <text class="svc-row-desc">{{ svc.description || svc.duration + '分钟' }}</text>
+              <view class="svc-row-footer">
+                <text class="svc-row-price">¥{{ svc.price }}</text>
+                <text class="svc-row-book">立即预约</text>
               </view>
             </view>
           </view>
@@ -223,11 +170,13 @@ import { ref, computed, onMounted } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useTenantStore } from '@/store/tenant'
 import { getStores } from '@/api/store'
-import { getItems } from '@/api/service'
+import { getCategories, getItems } from '@/api/service'
 import { getStaff } from '@/api/staff'
+import { getBanners } from '@/api/banner'
+import type { BannerItem } from '@/api/banner'
 import Icon from '@/components/Icon.vue'
 import TabBar from '@/components/TabBar.vue'
-import type { Store, ServiceItem, Staff } from '@/types/models'
+import type { Store, ServiceCategory, ServiceItem, Staff } from '@/types/models'
 
 const tenantStore = useTenantStore()
 const tenantName = computed(() => tenantStore.info?.name || '')
@@ -240,34 +189,31 @@ const stores = ref<Store[]>([])
 const selectedStore = ref<Store | null>(null)
 
 // Banner
-const banners = ref([
-  { title: '新客专享', subtitle: '首次到店享 8 折优惠', link: '' },
-  { title: '夏日特惠', subtitle: '全场护理项目 7 折起', link: '' },
-  { title: '会员充值', subtitle: '充 1000 送 200，限时活动', link: '' }
-])
+const banners = ref<BannerItem[]>([])
 
 // 分类
-const categories = ref([
-  { id: 'all', name: '全部' },
-  { id: '1', name: '剪发' },
-  { id: '2', name: '烫染' },
-  { id: '3', name: '护理' },
-  { id: '4', name: 'SPA' },
-  { id: '5', name: '美甲' },
-  { id: '6', name: '私教' }
-])
-const activeCategory = ref('all')
+const categories = ref<ServiceCategory[]>([])
+const activeCategory = ref('')
 
 // 服务
-const hotServices = ref<any[]>([])
+const allServices = ref<ServiceItem[]>([])
 const staffList = ref<any[]>([])
-const groupClasses = ref<any[]>([])
 
 // 未读消息数
 const unreadCount = ref(0)
 
 // 刷新
 const refreshing = ref(false)
+
+const activeCategoryName = computed(() => {
+  const cat = categories.value.find(c => c.id === activeCategory.value)
+  return cat ? cat.name : '全部服务'
+})
+
+const filteredServices = computed(() => {
+  if (!activeCategory.value || activeCategory.value === 'all') return allServices.value
+  return allServices.value.filter(s => s.categoryId === activeCategory.value)
+})
 
 async function loadData() {
   try {
@@ -277,12 +223,13 @@ async function loadData() {
     }
   } catch {}
   try {
+    const cats = await getCategories()
+    categories.value = [{ id: 'all', name: '全部', sort: 0 }, ...cats]
+    if (!activeCategory.value) activeCategory.value = 'all'
+  } catch {}
+  try {
     const items = await getItems()
-    hotServices.value = (items || []).slice(0, 8).map((i: any) => ({
-      ...i,
-      rating: '5.0',
-      soldCount: Math.floor(Math.random() * 200) + 50
-    }))
+    allServices.value = items || []
   } catch {}
   try {
     const staff = await getStaff()
@@ -292,12 +239,13 @@ async function loadData() {
       tags: ['经验丰富', '好评如潮']
     }))
   } catch {}
-  // 模拟团课数据
-  groupClasses.value = [
-    { id: '1', name: '哈他瑜伽', day: '15', weekday: '周一', startTime: '09:00', endTime: '10:00', currentCount: 8, maxCount: 15, price: 68, remaining: 7 },
-    { id: '2', name: '流瑜伽', day: '16', weekday: '周二', startTime: '10:30', endTime: '11:30', currentCount: 12, maxCount: 15, price: 68, remaining: 3 },
-    { id: '3', name: '冥想放松', day: '17', weekday: '周三', startTime: '14:00', endTime: '15:00', currentCount: 15, maxCount: 15, price: 48, remaining: 0 }
-  ]
+  try {
+    banners.value = await getBanners(selectedStore.value?.id?.toString())
+  } catch {}
+}
+
+function onCategoryClick(id: string) {
+  activeCategory.value = id
 }
 
 async function onRefresh() {
@@ -310,20 +258,16 @@ async function onRefresh() {
 function goStorePicker() {}
 function goSearch() { uni.navigateTo({ url: '/pages/service/list' }) }
 function goMessages() {}
-function goBanner(b: any) {}
+function goBanner(b: any) { if (b.link) { uni.navigateTo({ url: b.link }) } }
 function goBooking() { uni.navigateTo({ url: '/pages/booking/create' }) }
 function goCardPkg() {}
 function goCoupons() {}
-function goGroupClass() {}
 function goMember() {}
 function goAllServices() { uni.navigateTo({ url: '/pages/service/list' }) }
 function goServiceDetail(svc: any) { uni.navigateTo({ url: `/pages/booking/create?serviceItemId=${svc.id}` }) }
 function goAllStaff() {}
 function goStaffDetail(st: any) {}
 function goBookStaff(st: any) {}
-function goAllClasses() {}
-function goClassDetail(cls: any) {}
-
 onMounted(() => {
   // #ifdef H5
   const sys = uni.getSystemInfoSync()
@@ -333,7 +277,7 @@ onMounted(() => {
 })
 
 onShow(() => {
-  if (hotServices.value.length === 0) loadData()
+  if (allServices.value.length === 0) loadData()
 })
 </script>
 
@@ -447,6 +391,11 @@ onShow(() => {
   opacity: 0.9;
 }
 
+.banner-img {
+  width: 100%;
+  height: 100%;
+}
+
 /* 金刚区 */
 .knight-grid {
   display: flex;
@@ -533,83 +482,6 @@ onShow(() => {
   border-color: var(--brand);
 }
 
-/* 热门服务横向滚动 */
-.svc-scroll {
-  white-space: nowrap;
-}
-
-.svc-card {
-  display: inline-block;
-  width: 320rpx;
-  background: var(--card);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  margin-right: 24rpx;
-  overflow: hidden;
-  vertical-align: top;
-}
-
-.svc-img {
-  height: 180rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.svc-body {
-  padding: 20rpx;
-}
-
-.svc-name {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: var(--ink);
-  display: block;
-  margin-bottom: 8rpx;
-}
-
-.svc-desc {
-  font-size: 24rpx;
-  color: var(--ink-3);
-  display: block;
-  margin-bottom: 16rpx;
-}
-
-.svc-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.svc-rating {
-  font-size: 22rpx;
-  color: var(--ink-2);
-  display: flex;
-  align-items: center;
-  gap: 4rpx;
-}
-
-.svc-sold {
-  margin-left: 8rpx;
-}
-
-.svc-price {
-  display: flex;
-  align-items: baseline;
-  gap: 2rpx;
-}
-
-.price-symbol {
-  font-size: 22rpx;
-  color: var(--brand);
-  font-weight: 600;
-}
-
-.price-num {
-  font-size: 32rpx;
-  color: var(--brand);
-  font-weight: 700;
-}
 
 /* 推荐技师 */
 .staff-scroll {
@@ -710,59 +582,77 @@ onShow(() => {
   color: var(--brand);
 }
 
-.class-date-week {
-  font-size: 22rpx;
-  color: var(--ink-3);
+/* 服务列表 */
+.svc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
 }
 
-.class-body {
+.svc-row {
+  display: flex;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24rpx;
+  gap: 20rpx;
+}
+
+.svc-row-img {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.svc-row-body {
   flex: 1;
+  min-width: 0;
 }
 
-.class-name {
+.svc-row-name {
   font-size: 28rpx;
   font-weight: 600;
   color: var(--ink);
   display: block;
-  margin-bottom: 8rpx;
+  margin-bottom: 6rpx;
 }
 
-.class-meta {
-  display: flex;
-  gap: 20rpx;
+.svc-row-desc {
+  font-size: 24rpx;
+  color: var(--ink-3);
+  display: block;
   margin-bottom: 12rpx;
 }
 
-.meta-item {
-  display: flex;
-  align-items: center;
-  gap: 4rpx;
-  font-size: 24rpx;
-  color: var(--ink-3);
-}
-
-.class-footer {
+.svc-row-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.class-price {
+.svc-row-price {
   font-size: 32rpx;
   font-weight: 700;
   color: var(--brand);
 }
 
-.class-status {
+.svc-row-book {
   font-size: 24rpx;
-  padding: 4rpx 16rpx;
-  background: var(--brand-soft);
-  color: var(--brand);
+  padding: 8rpx 24rpx;
+  background: var(--brand);
+  color: #fff;
   border-radius: var(--chip);
 }
 
-.class-status.full {
-  background: #FEE2E2;
-  color: var(--danger);
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 60rpx 0;
+  font-size: 28rpx;
+  color: var(--ink-3);
 }
 </style>

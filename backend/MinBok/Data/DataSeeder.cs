@@ -95,6 +95,7 @@ public class DataSeeder
         try { await EnsureTenantPermissionCatalogAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureTenantPermissionCatalogAsync 失败: {ex.Message}"); }
         try { await EnsureSeedTenantsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureSeedTenantsAsync 失败: {ex.Message}"); }
         try { await EnsureBookingRulePermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureBookingRulePermissionsAsync 失败: {ex.Message}"); }
+        try { await EnsureBannerPermissionsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureBannerPermissionsAsync 失败: {ex.Message}"); }
         try { await EnsureDefaultTenantRolesAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureDefaultTenantRolesAsync 失败: {ex.Message}"); }
         try { await EnsureDefaultMemberLevelsAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureDefaultMemberLevelsAsync 失败: {ex.Message}"); }
         try { await EnsureFeatureTogglesAsync(); } catch (Exception ex) { Console.WriteLine($"[DataSeeder] EnsureFeatureTogglesAsync 失败: {ex.Message}"); }
@@ -195,6 +196,9 @@ public class DataSeeder
 
             if (toAdd.Count > 0)
             {
+                // 清除硬编码 ID，让 Snowflake 自动生成，避免与已有数据冲突
+                foreach (var item in toAdd)
+                    item.Id = 0;
                 _db.TenantPermissions.AddRange(toAdd);
                 var saved = await _db.SaveChangesAsync();
                 Console.WriteLine($"[DataSeeder] EnsureTenantPermissionsAsync: SaveChangesAsync 写入={saved} 行");
@@ -533,6 +537,73 @@ public class DataSeeder
         }
     }
 
+    private async Task EnsureBannerPermissionsAsync()
+    {
+        try
+        {
+            var codesExist = await _db.TenantPermissions.AnyAsync(p => p.Code == "banner:view");
+            if (!codesExist) return;
+
+            // 1. 为拥有 reservation:view 的租户管理员补齐 banner 权限
+            var adminTenantIds = await _db.TenantPerms
+                .Where(tp => tp.PermissionCode == "reservation:view")
+                .Select(tp => tp.TenantId)
+                .Distinct()
+                .ToListAsync();
+
+            foreach (var tenantId in adminTenantIds)
+            {
+                var existingCodes = await _db.TenantPerms
+                    .Where(tp => tp.TenantId == tenantId)
+                    .Select(tp => tp.PermissionCode)
+                    .ToListAsync();
+
+                foreach (var code in new[] { "banner:view", "banner:create", "banner:edit", "banner:delete" })
+                {
+                    if (existingCodes.Contains(code)) continue;
+                    _db.TenantPerms.Add(new TenantPerm
+                    {
+                        TenantId = tenantId,
+                        PermissionCode = code,
+                        CreateTime = ChinaTime.Now
+                    });
+                }
+            }
+
+            // 2. 为「店长」角色补齐 banner 权限
+            var managerRoles = await _db.TenantRoles
+                .Where(r => r.IsSystem && r.Name == "店长")
+                .ToListAsync();
+
+            foreach (var role in managerRoles)
+            {
+                var existingCodes = await _db.TenantRolePermissions
+                    .Where(rp => rp.RoleId == role.Id)
+                    .Select(rp => rp.PermissionCode)
+                    .ToListAsync();
+
+                foreach (var code in new[] { "banner:view", "banner:create", "banner:edit", "banner:delete" })
+                {
+                    if (existingCodes.Contains(code)) continue;
+                    _db.TenantRolePermissions.Add(new TenantRolePermission
+                    {
+                        RoleId = role.Id,
+                        TenantId = role.TenantId,
+                        PermissionCode = code
+                    });
+                }
+            }
+
+            await _db.SaveChangesAsync();
+            Console.WriteLine($"[DataSeeder] EnsureBannerPermissionsAsync: 管理员租户={adminTenantIds.Count}, 店长角色={managerRoles.Count}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[DataSeeder] EnsureBannerPermissionsAsync 异常: {ex.GetType().Name}: {ex.Message}");
+            Console.WriteLine($"[DataSeeder] 堆栈: {ex.StackTrace}");
+        }
+    }
+
     /// <summary>
     /// 为每个租户补种 4 档默认会员等级（仅当该租户无 level 记录时）。
     /// </summary>
@@ -638,6 +709,7 @@ public class DataSeeder
         AddModule("member", "会员管理", "/tenant/members", "Avatar", 9, new[] { "view", "create", "edit", "delete" }, "feature:member");
         AddModule("card", "会员卡", "/tenant/cards", "CreditCard", 10, new[] { "view", "create", "edit", "delete" }, "feature:card");
         AddModule("marketing", "营销活动", "/tenant/marketing", "Promotion", 11, new[] { "view", "create", "edit", "delete" }, "feature:marketing");
+        AddModule("banner", "轮播图管理", "/tenant/banners", "PictureFilled", 12, new[] { "view", "create", "edit", "delete" }, null);
 
         // report module (view only)
         var reportParentId = id;
@@ -645,7 +717,7 @@ public class DataSeeder
         {
             Id = id++, ParentId = 0, Code = "report", Name = "报表",
             Type = 0, Module = "report", FeatureCode = "feature:report_basic", Action = null,
-            Path = "/tenant/reports", Icon = "DataAnalysis", Sort = 12, Visible = 1, Status = 1,
+            Path = "/tenant/reports", Icon = "DataAnalysis", Sort = 13, Visible = 1, Status = 1,
             CreateTime = Now
         });
         list.Add(new TenantPermission
@@ -658,9 +730,9 @@ public class DataSeeder
         });
 
         // System permissions for tenant (user/role/settings) — 不限制功能模块
-        AddModule("user", "用户管理", "/tenant/users", "User", 13, new[] { "view", "create", "edit", "delete" }, "feature:user_role");
-        AddModule("role", "角色管理", "/tenant/roles", "Avatar", 14, new[] { "view", "create", "edit", "delete" }, "feature:user_role");
-        AddModule("settings", "设置", "/tenant/settings", "Tools", 15, new[] { "view", "edit" }, null);
+        AddModule("user", "用户管理", "/tenant/users", "User", 14, new[] { "view", "create", "edit", "delete" }, "feature:user_role");
+        AddModule("role", "角色管理", "/tenant/roles", "Avatar", 15, new[] { "view", "create", "edit", "delete" }, "feature:user_role");
+        AddModule("settings", "设置", "/tenant/settings", "Tools", 16, new[] { "view", "edit" }, null);
 
         return list;
     }
@@ -687,7 +759,8 @@ public class DataSeeder
             "service:view", "service:create", "service:edit",
             "store:view",
             "reservation:view", "reservation:create",
-            "booking_rule:view", "booking_rule:edit"
+            "booking_rule:view", "booking_rule:edit",
+            "banner:view"
         });
 
         // Basic (PackageId=2): Free + category:delete, service:delete, staff:view/create/edit, store:edit
@@ -697,7 +770,8 @@ public class DataSeeder
             "staff:view", "staff:create", "staff:edit",
             "store:view", "store:edit",
             "reservation:view", "reservation:create",
-            "booking_rule:view", "booking_rule:edit"
+            "booking_rule:view", "booking_rule:edit",
+            "banner:view", "banner:create", "banner:edit", "banner:delete"
         });
 
         // Standard (PackageId=3): Basic + staff:delete, customer:view/create/edit, report:view, store:create
@@ -709,7 +783,8 @@ public class DataSeeder
             "reservation:view", "reservation:create",
             "booking_rule:view", "booking_rule:edit",
             "customer:view", "customer:create", "customer:edit",
-            "report:view"
+            "report:view",
+            "banner:view", "banner:create", "banner:edit", "banner:delete"
         });
 
         // Business (PackageId=4): Standard + customer:delete, member:view/create/edit/delete, store:delete
@@ -722,7 +797,8 @@ public class DataSeeder
             "booking_rule:view", "booking_rule:edit",
             "customer:view", "customer:create", "customer:edit", "customer:delete",
             "report:view",
-            "member:view", "member:create", "member:edit", "member:delete"
+            "member:view", "member:create", "member:edit", "member:delete",
+            "banner:view", "banner:create", "banner:edit", "banner:delete"
         });
 
         // Flagship (PackageId=5): Business + card:view/create/edit/delete, marketing:view/create/edit/delete
@@ -737,7 +813,8 @@ public class DataSeeder
             "report:view",
             "member:view", "member:create", "member:edit", "member:delete",
             "card:view", "card:create", "card:edit", "card:delete",
-            "marketing:view", "marketing:create", "marketing:edit", "marketing:delete"
+            "marketing:view", "marketing:create", "marketing:edit", "marketing:delete",
+            "banner:view", "banner:create", "banner:edit", "banner:delete"
         });
 
         return bindings;

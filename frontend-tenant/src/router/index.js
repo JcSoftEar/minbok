@@ -133,6 +133,12 @@ const routes = [
         meta: { title: '设置', icon: 'Tools' }
       },
       {
+        path: 'tenant/banners',
+        name: 'TenantBanners',
+        component: () => import('../views/tenant/banner/index.vue'),
+        meta: { title: '轮播图管理', icon: 'PictureFilled' }
+      },
+      {
         path: 'profile',
         name: 'Profile',
         component: () => import('../views/profile/index.vue'),
