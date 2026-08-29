@@ -28,5 +28,17 @@ export function updateProfile(payload: { name?: string; avatar?: string; gender?
   return http.put<Customer>('/api/v1/client/auth/me', payload)
 }
 
+export function passwordLogin(phone: string, password: string) {
+  return http.post<LoginResponse>('/api/v1/client/auth/password-login', { phone, password }, { skipAuth: true })
+}
+
+export function setPassword(password: string) {
+  return http.post<LoginResponse>('/api/v1/client/auth/set-password', { password })
+}
+
+export function resetPassword(phone: string, code: string, password: string) {
+  return http.post<LoginResponse>('/api/v1/client/auth/reset-password', { phone, code, password }, { skipAuth: true })
+}
+
 // Re-export for typing convenience
 export type { ApiResponse }

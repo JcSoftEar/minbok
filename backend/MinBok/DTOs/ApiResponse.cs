@@ -863,6 +863,39 @@ public class ClientTenantInfo
     public string? Theme { get; set; }
 }
 
+public class PasswordLoginRequest
+{
+    [Required(ErrorMessage = "手机号不能为空")]
+    [StringLength(20, MinimumLength = 11)]
+    public string Phone { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "密码不能为空")]
+    [StringLength(100, MinimumLength = 6)]
+    public string Password { get; set; } = string.Empty;
+}
+
+public class SetPasswordRequest
+{
+    [Required(ErrorMessage = "密码不能为空")]
+    [StringLength(100, MinimumLength = 6)]
+    public string Password { get; set; } = string.Empty;
+}
+
+public class ResetPasswordRequest
+{
+    [Required(ErrorMessage = "手机号不能为空")]
+    [StringLength(20, MinimumLength = 11)]
+    public string Phone { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "验证码不能为空")]
+    [StringLength(10, MinimumLength = 1)]
+    public string Code { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "密码不能为空")]
+    [StringLength(100, MinimumLength = 6)]
+    public string Password { get; set; } = string.Empty;
+}
+
 public class CreateTenantPermissionRequest
 {
     public long ParentId { get; set; } = 0;

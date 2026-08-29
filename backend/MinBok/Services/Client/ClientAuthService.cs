@@ -8,6 +8,7 @@ using MinBok.Data;
 using MinBok.DTOs;
 using MinBok.Models;
 using MinBok.Services.System;
+using BCrypt.Net;
 
 namespace MinBok.Services.Client;
 
@@ -232,6 +233,93 @@ public class ClientAuthService
 
         await _db.SaveChangesAsync();
         return ApiResponse.Success(ToInfo(customer), "修改成功");
+    }
+
+    public async Task<ApiResponse> PasswordLogin(PasswordLoginRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Phone) || request.Phone.Length != 11)
+            return ApiResponse.Error("手机号格式不正确", 400);
+
+        if (!_tenantContext.HasTenant)
+            return ApiResponse.Error("请由商家小程序码进入", 400);
+
+        var tenantId = _tenantContext.TenantId!.Value;
+
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        if (tenant == null || tenant.Status == 0)
+            return ApiResponse.Error("租户不存在或已停用", 400);
+
+        if (tenant.PackageExpireTime.HasValue && tenant.PackageExpireTime.Value.AddDays(1) < ChinaTime.Now)
+            return ApiResponse.Error($"商家套餐已于 {tenant.PackageExpireTime.Value:yyyy-MM-dd} 到期", 410);
+
+        var customer = await _db.Customers
+            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Phone == request.Phone);
+
+        if (customer == null)
+            return ApiResponse.Error("账号不存在，请先注册", 400);
+
+        if (string.IsNullOrEmpty(customer.PasswordHash))
+            return ApiResponse.Error("未设置密码，请使用验证码登录或微信登录", 400);
+
+        if (!BCrypt.Net.BCrypt.Verify(request.Password, customer.PasswordHash))
+            return ApiResponse.Error("密码错误", 400);
+
+        customer.LastLoginTime = ChinaTime.Now;
+        customer.UpdateTime = ChinaTime.Now;
+        await _db.SaveChangesAsync();
+
+        var token = GenerateToken(customer, tenant);
+        return ApiResponse.Success(new ClientLoginResponse
+        {
+            Token = token,
+            Customer = ToInfo(customer)
+        }, "登录成功");
+    }
+
+    public async Task<ApiResponse> SetPassword(long clientId, SetPasswordRequest request)
+    {
+        var customer = await _db.Customers
+            .FirstOrDefaultAsync(c => c.Id == clientId && c.TenantId == _tenantContext.TenantId);
+        if (customer == null)
+            return ApiResponse.Error("用户不存在", 404);
+
+        customer.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+        customer.UpdateTime = ChinaTime.Now;
+        await _db.SaveChangesAsync();
+
+        return ApiResponse.Success(null, "密码设置成功");
+    }
+
+    public async Task<ApiResponse> ResetPassword(ResetPasswordRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Phone) || request.Phone.Length != 11)
+            return ApiResponse.Error("手机号格式不正确", 400);
+
+        var verifyResult = await VerifySmsCode(request.Phone, request.Code);
+        if (verifyResult.Code != 200)
+            return verifyResult;
+
+        if (!_tenantContext.HasTenant)
+            return ApiResponse.Error("请由商家小程序码进入", 400);
+
+        var tenantId = _tenantContext.TenantId!.Value;
+        var customer = await _db.Customers
+            .FirstOrDefaultAsync(c => c.TenantId == tenantId && c.Phone == request.Phone);
+
+        if (customer == null)
+            return ApiResponse.Error("账号不存在", 400);
+
+        customer.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+        customer.UpdateTime = ChinaTime.Now;
+        await _db.SaveChangesAsync();
+
+        var tenant = await _db.Tenants.FindAsync(tenantId);
+        var token = GenerateToken(customer, tenant!);
+        return ApiResponse.Success(new ClientLoginResponse
+        {
+            Token = token,
+            Customer = ToInfo(customer)
+        }, "密码重置成功");
     }
 
     /// <summary>生成客户 JWT 并返回客户信息（供 PublicBookingController 预约后自动登录使用）</summary>

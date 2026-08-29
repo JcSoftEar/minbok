@@ -29,6 +29,9 @@ public class Customer : ISnowflakeEntity, IMultiTenantEntity
     public string? OpenId { get; set; }
 
     [MaxLength(200)]
+    public string? PasswordHash { get; set; }
+
+    [MaxLength(200)]
     public string? Remark { get; set; }
 
     public DateTime CreateTime { get; set; } = DateTime.UtcNow;

@@ -53,6 +53,28 @@ public class ClientAuthController : ControllerBase
         return await _authService.UpdateProfile(clientId, request);
     }
 
+    [HttpPost("password-login")]
+    [AllowAnonymous]
+    public async Task<ApiResponse> PasswordLogin([FromBody] PasswordLoginRequest request)
+    {
+        return await _authService.PasswordLogin(request);
+    }
+
+    [HttpPost("set-password")]
+    [Authorize]
+    public async Task<ApiResponse> SetPassword([FromBody] SetPasswordRequest request)
+    {
+        var clientId = GetClientId();
+        return await _authService.SetPassword(clientId, request);
+    }
+
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    public async Task<ApiResponse> ResetPassword([FromBody] ResetPasswordRequest request)
+    {
+        return await _authService.ResetPassword(request);
+    }
+
     private long GetClientId()
     {
         var claim = User.FindFirst("client_id");

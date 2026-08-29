@@ -43,6 +43,34 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function passwordLogin(phone: string, password: string) {
+    const res = await authApi.passwordLogin(phone, password)
+    token.value = res.token
+    customer.value = res.customer
+    setToken(res.token)
+    if (res.customer.tenantId) {
+      tenantId.value = String(res.customer.tenantId)
+      setTenantId(tenantId.value)
+    }
+    return res
+  }
+
+  async function setPassword(password: string) {
+    return authApi.setPassword(password)
+  }
+
+  async function resetPassword(phone: string, code: string, password: string) {
+    const res = await authApi.resetPassword(phone, code, password)
+    token.value = res.token
+    customer.value = res.customer
+    setToken(res.token)
+    if (res.customer.tenantId) {
+      tenantId.value = String(res.customer.tenantId)
+      setTenantId(tenantId.value)
+    }
+    return res
+  }
+
   async function fetchProfile() {
     const data = await authApi.getProfile()
     customer.value = data
@@ -74,6 +102,9 @@ export const useAuthStore = defineStore('auth', () => {
     sendSmsCode,
     login,
     wechatLogin,
+    passwordLogin,
+    setPassword,
+    resetPassword,
     fetchProfile,
     updateProfile,
     logout,
