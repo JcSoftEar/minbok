@@ -15,3 +15,11 @@ export function updateBanner(id, data) {
 export function deleteBanner(id) {
   return request.delete(`/api/v1/tenant/banners/${id}`)
 }
+
+export function uploadFile(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.post('/api/v1/tenant/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
+}

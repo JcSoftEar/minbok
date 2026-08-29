@@ -80,8 +80,31 @@
         <el-form-item label="副标题">
           <el-input v-model="form.subtitle" placeholder="副标题（可选）" maxlength="500" />
         </el-form-item>
-        <el-form-item v-if="form.type === 1" label="图片 URL" prop="imageUrl">
-          <el-input v-model="form.imageUrl" placeholder="图片链接地址" maxlength="500" />
+        <el-form-item v-if="form.type === 1" label="图片" prop="imageUrl">
+          <div class="upload-wrap">
+            <el-upload
+              ref="uploadRef"
+              :http-request="handleUpload"
+              :show-file-list="false"
+              :before-upload="beforeUpload"
+              accept="image/jpg,image/jpeg,image/png,image/gif,image/webp,image/svg+xml,image/bmp"
+            >
+              <el-button type="primary" :loading="uploading">选择图片</el-button>
+              <template #tip>
+                <span style="color: #999; font-size: 12px; margin-left: 8px;">支持 jpg/png/gif/webp/svg，不超过 10MB</span>
+              </template>
+            </el-upload>
+            <div v-if="form.imageUrl" class="preview-wrap">
+              <el-image
+                :src="form.imageUrl"
+                fit="contain"
+                style="width: 120px; height: 80px; border: 1px solid #eee; border-radius: 4px; margin-top: 8px;"
+                :preview-src-list="[form.imageUrl]"
+                preview-teleported
+              />
+              <el-button type="danger" link size="small" @click="form.imageUrl = ''" style="margin-top: 4px;">移除</el-button>
+            </div>
+          </div>
         </el-form-item>
         <el-form-item label="跳转链接">
           <el-input v-model="form.link" placeholder="点击跳转链接（可选）" maxlength="500" />
@@ -106,7 +129,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getBannerList, createBanner, updateBanner, deleteBanner } from '../../../api/banners'
+import { getBannerList, createBanner, updateBanner, deleteBanner, uploadFile } from '../../../api/banners'
 import { getStoreList } from '../../../api/stores'
 
 const loading = ref(false)
@@ -179,7 +202,37 @@ const form = reactive({
 const formRules = {
   title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
   type: [{ required: true, message: '请选择类型', trigger: 'change' }],
-  imageUrl: [{ required: true, message: '请输入图片链接', trigger: 'blur' }]
+  imageUrl: [{ required: true, message: '请上传图片', trigger: 'change' }]
+}
+
+// Upload
+const uploading = ref(false)
+const uploadRef = ref(null)
+
+function beforeUpload(file) {
+  const allowedTypes = ['image/jpg', 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml', 'image/bmp']
+  if (!allowedTypes.includes(file.type)) {
+    ElMessage.error('不支持的文件格式，仅支持图片文件')
+    return false
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    ElMessage.error('文件大小不能超过 10MB')
+    return false
+  }
+  return true
+}
+
+async function handleUpload(options) {
+  uploading.value = true
+  try {
+    const res = await uploadFile(options.file)
+    form.imageUrl = res.data.url
+    formRef.value?.clearValidate('imageUrl')
+  } catch {
+    ElMessage.error('上传失败，请稍后重试')
+  } finally {
+    uploading.value = false
+  }
 }
 
 function resetForm() {
@@ -266,3 +319,16 @@ onMounted(async () => {
   await fetchData()
 })
 </script>
+
+<style scoped>
+.upload-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+</style>
