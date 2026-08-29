@@ -169,6 +169,7 @@ builder.Services.AddScoped<SiteNotificationService>();
 builder.Services.AddScoped<INotificationSender, SmsSender>();
 builder.Services.AddScoped<INotificationSender, EmailSender>();
 builder.Services.AddScoped<DingTalkWebhookSender>();
+builder.Services.AddScoped<OssService>();
 builder.Services.Configure<MinBok.Services.Notification.NotificationSettings>(builder.Configuration.GetSection("Notification"));
 
 // Infrastructure

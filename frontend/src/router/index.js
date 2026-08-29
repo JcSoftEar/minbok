@@ -72,6 +72,12 @@ const routes = [
         meta: { title: '通知配置', icon: 'Bell', permission: 'system:notification:query' }
       },
       {
+        path: 'system/oss-config',
+        name: 'OssConfig',
+        component: () => import('../views/system/config/oss.vue'),
+        meta: { title: '对象存储', icon: 'Upload', permission: 'system:oss:query' }
+      },
+      {
         path: 'system/tenant-approval',
         name: 'TenantApproval',
         component: () => import('../views/system/tenant-approval/index.vue'),

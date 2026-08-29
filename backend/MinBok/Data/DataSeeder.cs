@@ -76,7 +76,11 @@ public class DataSeeder
         new() { Id = 58, ParentId = 57, Name = "查询功能模块", Code = "system:feature:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
         new() { Id = 59, ParentId = 57, Name = "编辑功能模块", Code = "system:feature:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = Now },
         new() { Id = 60, ParentId = 57, Name = "新增功能模块", Code = "system:feature:add", Type = 1, Sort = 2, Visible = 0, CreateTime = Now },
-        new() { Id = 61, ParentId = 57, Name = "删除功能模块", Code = "system:feature:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = Now }
+        new() { Id = 61, ParentId = 57, Name = "删除功能模块", Code = "system:feature:delete", Type = 1, Sort = 3, Visible = 0, CreateTime = Now },
+        // === OSS 配置 ===
+        new() { Id = 62, ParentId = 1, Name = "对象存储", Code = "system:oss", Type = 0, Path = "/system/oss-config", Component = "system/config/oss", Icon = "Upload", Sort = 11, Visible = 1, CreateTime = Now },
+        new() { Id = 63, ParentId = 62, Name = "查询OSS配置", Code = "system:oss:query", Type = 1, Sort = 0, Visible = 0, CreateTime = Now },
+        new() { Id = 64, ParentId = 62, Name = "编辑OSS配置", Code = "system:oss:edit", Type = 1, Sort = 1, Visible = 0, CreateTime = Now }
     };
 
     private static readonly DateTime Now = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -196,12 +200,46 @@ public class DataSeeder
 
             if (toAdd.Count > 0)
             {
-                // 清除硬编码 ID，让 Snowflake 自动生成，避免与已有数据冲突
+                // 先清空所有 ID，让 Snowflake 自动生成，避免与已有数据冲突
+                var oldToNew = new Dictionary<long, long>();
                 foreach (var item in toAdd)
+                {
+                    var oldId = item.Id;
                     item.Id = 0;
+                    oldToNew[oldId] = 0; // 暂存新 ID 映射
+                }
+
+                // 保存所有权限（此时 ParentId 还是老的硬编码值）
                 _db.TenantPermissions.AddRange(toAdd);
-                var saved = await _db.SaveChangesAsync();
-                Console.WriteLine($"[DataSeeder] EnsureTenantPermissionsAsync: SaveChangesAsync 写入={saved} 行");
+                await _db.SaveChangesAsync();
+
+                // SaveChangesAsync 后 Snowflake 写入了新 ID，更新映射
+                foreach (var item in toAdd)
+                {
+                    // 找到 item 对应的新 ID（通过 code 匹配，因为 Id 已被改写）
+                    foreach (var key in oldToNew.Keys.ToList())
+                    {
+                        var oldItem = seedCatalog.FirstOrDefault(s => s.Id == key);
+                        if (oldItem != null && oldItem.Code == item.Code)
+                            oldToNew[key] = item.Id;
+                    }
+                }
+
+                // 修正子权限的 ParentId：从旧 ID 映射到新 Snowflake ID
+                var hasFix = false;
+                foreach (var item in toAdd)
+                {
+                    if (item.ParentId != 0 && oldToNew.TryGetValue(item.ParentId, out var newParentId) && newParentId != 0)
+                    {
+                        item.ParentId = newParentId;
+                        hasFix = true;
+                    }
+                }
+
+                if (hasFix)
+                    await _db.SaveChangesAsync();
+
+                Console.WriteLine($"[DataSeeder] EnsureTenantPermissionsAsync: SaveChangesAsync 写入={toAdd.Count} 行");
             }
         }
         catch (Exception ex)
@@ -229,6 +267,9 @@ public class DataSeeder
 
             if (toAdd.Count > 0)
             {
+                // 清除硬编码 ID，让 Snowflake 自动生成
+                foreach (var item in toAdd)
+                    item.Id = 0;
                 _db.PackagePermissions.AddRange(toAdd);
                 var saved = await _db.SaveChangesAsync();
                 Console.WriteLine($"[DataSeeder] EnsurePackagePermissionsAsync: SaveChangesAsync 写入={saved} 行");

@@ -187,8 +187,10 @@ public class TenantRoleService
             .Select(rp => rp.PermissionCode)
             .ToListAsync();
 
+        // 包含套餐允许的权限 + 这些权限的父级（保持树形结构）
+        var allowedSet = allowedCodes.ToHashSet();
         var tree = await _db.TenantPermissions
-            .Where(p => allowedCodes.Contains(p.Code))
+            .Where(p => allowedSet.Contains(p.Code) || _db.TenantPermissions.Any(c => c.ParentId == p.Id && allowedSet.Contains(c.Code)))
             .OrderBy(p => p.Sort)
             .ToListAsync();
 

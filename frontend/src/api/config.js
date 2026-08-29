@@ -7,3 +7,15 @@ export function getConfig() {
 export function updateConfig(data) {
   return request.put('/api/v1/config', data)
 }
+
+export function getOssConfig() {
+  return request.get('/api/v1/admin/config/oss')
+}
+
+export function saveOssConfig(data) {
+  return request.put('/api/v1/admin/config/oss', data)
+}
+
+export function testOssConnection() {
+  return request.post('/api/v1/admin/config/oss/test')
+}
