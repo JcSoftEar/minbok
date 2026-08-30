@@ -139,7 +139,7 @@
 
         <!-- 客户信息 -->
         <view class="section">
-          <view class="section-title">您的信息</view>
+          <view class="section-title">{{ isLoggedIn ? '预约人' : '您的信息' }}</view>
           <u-input
             v-model="form.customerName"
             placeholder="请输入姓名"
@@ -147,16 +147,45 @@
             clearable
             :custom-style="{ marginBottom: '20rpx' }"
           />
-          <u-input
-            v-model="form.customerPhone"
-            placeholder="请输入手机号"
-            type="number"
-            maxlength="11"
-            border="surround"
-            clearable
-            :custom-style="{ marginBottom: '20rpx' }"
-          />
-          <view class="code-row">
+          <view v-if="isLoggedIn && !editingPhone" class="phone-masked-row">
+            <view class="phone-masked-label">
+              <u-icon name="phone" size="24rpx" color="var(--ink-2)" />
+              <text class="phone-masked-text">{{ maskPhone(auth.customer?.phone || '') }}</text>
+            </view>
+            <text class="change-phone-link" @click="onStartChangePhone">更换手机号</text>
+          </view>
+          <view v-else class="phone-input-wrap">
+            <u-input
+              v-model="form.customerPhone"
+              placeholder="请输入手机号"
+              type="number"
+              maxlength="11"
+              border="surround"
+              clearable
+              :custom-style="{ marginBottom: '20rpx' }"
+            />
+          </view>
+          <view v-if="isLoggedIn && editingPhone" class="code-row">
+            <u-input
+              v-model="form.code"
+              placeholder="请输入验证码"
+              type="number"
+              maxlength="6"
+              border="surround"
+              clearable
+              :custom-style="{ flex: 1 }"
+            />
+            <u-button
+              :text="codeCountdown > 0 ? codeCountdown + 's' : '获取验证码'"
+              :disabled="codeCountdown > 0 || codeSending || form.customerPhone.length !== 11"
+              :loading="codeSending"
+              size="medium"
+              type="primary"
+              :custom-style="{ width: '220rpx', flexShrink: 0, marginLeft: '16rpx' }"
+              @click="sendChangePhoneCode"
+            />
+          </view>
+          <view v-if="!isLoggedIn" class="code-row">
             <u-input
               v-model="form.code"
               placeholder="请输入验证码"
@@ -176,7 +205,7 @@
               @click="sendCode"
             />
           </view>
-          <view class="agree-row">
+          <view v-if="!isLoggedIn" class="agree-row">
             <label class="agree-label" @click="form.agreeToTerms = !form.agreeToTerms">
               <text :class="['agree-checkbox', { checked: form.agreeToTerms }]">
                 <u-icon v-if="form.agreeToTerms" name="checkmark" size="24rpx" color="#fff" />
@@ -248,7 +277,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue'
 import { onLoad, onUnload } from '@dcloudio/uni-app'
-import { getBookingInfo, createPublicReservation, sendBookingCode } from '@/api/public-booking'
+import { getBookingInfo, createPublicReservation, createAuthReservation, sendBookingCode } from '@/api/public-booking'
 import type { PublicReservationResponse } from '@/api/public-booking'
 import { setToken, setTenantId, getTenantId } from '@/utils/request'
 import type { PublicTenantInfo, PublicStore, PublicStaff, PublicBookingRule, PublicReservationItemPayload } from '@/api/public-booking'
@@ -256,6 +285,7 @@ import type { ServiceItem } from '@/types/models'
 import { formatPrice } from '@/utils/format'
 import TabBar from '@/components/TabBar.vue'
 import { useThemeStore } from '@/store/theme'
+import { useAuthStore } from '@/store/auth'
 
 const tenantId = ref('')
 const loading = ref(true)
@@ -265,6 +295,20 @@ const showStorePicker = ref(false)
 const codeSending = ref(false)
 const codeCountdown = ref(0)
 let countdownTimer: ReturnType<typeof setInterval> | null = null
+
+const auth = useAuthStore()
+const isLoggedIn = computed(() => auth.isLoggedIn)
+const editingPhone = ref(false)
+
+function maskPhone(phone: string): string {
+  if (!phone || phone.length < 7) return phone || ''
+  return phone.slice(0, 3) + '****' + phone.slice(-4)
+}
+
+function onStartChangePhone() {
+  editingPhone.value = true
+  form.customerPhone = auth.customer?.phone || ''
+}
 
 const tenantInfo = ref<PublicTenantInfo | null>(null)
 const stores = ref<PublicStore[]>([])
@@ -470,35 +514,56 @@ function handleSubmit() {
     uni.showToast({ title: '请填写正确的手机号', icon: 'none' })
     return
   }
-  if (!form.code.trim()) {
-    uni.showToast({ title: '请填写验证码', icon: 'none' })
-    return
-  }
-  if (!form.agreeToTerms) {
-    uni.showToast({ title: '请先阅读并同意注册协议', icon: 'none' })
-    return
+  if (!isLoggedIn) {
+    if (!form.code.trim()) {
+      uni.showToast({ title: '请填写验证码', icon: 'none' })
+      return
+    }
+    if (!form.agreeToTerms) {
+      uni.showToast({ title: '请先阅读并同意注册协议', icon: 'none' })
+      return
+    }
   }
 
   submitting.value = true
-  createPublicReservation(tenantId.value, {
-    storeId: form.storeId || stores.value[0]?.id || '',
-    customerName: form.customerName.trim(),
-    customerPhone: form.customerPhone.trim(),
-    appointmentDate: form.appointmentDate,
-    remark: form.remark || undefined,
-    code: form.code.trim(),
-    agreeToTerms: form.agreeToTerms,
-    // 所有项目使用统一的开始时间
-    items: form.items.map(i => ({
-      serviceItemId: i.serviceItemId,
-      staffId: i.staffId,
-      startTime: form.startTime
-    }))
-  })
+
+  const items = form.items.map(i => ({
+    serviceItemId: i.serviceItemId,
+    staffId: i.staffId,
+    startTime: form.startTime
+  }))
+
+  const promise = isLoggedIn
+    ? createAuthReservation(tenantId.value, {
+        storeId: form.storeId || stores.value[0]?.id || '',
+        customerName: form.customerName.trim() || undefined,
+        customerPhone: editingPhone.value ? form.customerPhone.trim() : undefined,
+        code: form.code.trim() || undefined,
+        appointmentDate: form.appointmentDate,
+        remark: form.remark || undefined,
+        items
+      })
+    : createPublicReservation(tenantId.value, {
+        storeId: form.storeId || stores.value[0]?.id || '',
+        customerName: form.customerName.trim(),
+        customerPhone: form.customerPhone.trim(),
+        appointmentDate: form.appointmentDate,
+        remark: form.remark || undefined,
+        code: form.code.trim(),
+        agreeToTerms: form.agreeToTerms,
+        items
+      })
+
+  promise
     .then((data: PublicReservationResponse) => {
       // 自动登录：保存 token 和租户信息
       setToken(data.token)
       setTenantId(tenantId.value)
+
+      // 更新 store 中的 customer 信息
+      if (data.customer) {
+        auth.setTenant(String(data.customer.tenantId))
+      }
 
       uni.showModal({
         title: '预约提交成功',
@@ -521,6 +586,30 @@ function handleSubmit() {
 }
 
 function sendCode() {
+  if (!/^1\d{10}$/.test(form.customerPhone.trim())) {
+    uni.showToast({ title: '请先填写正确的手机号', icon: 'none' })
+    return
+  }
+  codeSending.value = true
+  sendBookingCode(tenantId.value, form.customerPhone.trim())
+    .then(() => {
+      uni.showToast({ title: '验证码已发送', icon: 'success' })
+      codeCountdown.value = 60
+      countdownTimer = setInterval(() => {
+        codeCountdown.value--
+        if (codeCountdown.value <= 0) {
+          if (countdownTimer) clearInterval(countdownTimer)
+          countdownTimer = null
+        }
+      }, 1000)
+    })
+    .catch(() => {})
+    .finally(() => {
+      codeSending.value = false
+    })
+}
+
+function sendChangePhoneCode() {
   if (!/^1\d{10}$/.test(form.customerPhone.trim())) {
     uni.showToast({ title: '请先填写正确的手机号', icon: 'none' })
     return
@@ -567,6 +656,21 @@ onLoad((q) => {
 
   // 进入预约页立即保存 tenantId，确保后续 API 调用能正确携带租户标识
   setTenantId(tenantId.value)
+
+  // 已登录用户确保 customer 已加载并自动填充信息
+  if (auth.isLoggedIn) {
+    if (!auth.customer) {
+      auth.fetchProfile().then(() => {
+        if (auth.customer) {
+          form.customerName = auth.customer.name || ''
+          form.customerPhone = auth.customer.phone || ''
+        }
+      }).catch(() => {})
+    } else {
+      form.customerName = auth.customer.name || ''
+      form.customerPhone = auth.customer.phone || ''
+    }
+  }
 
   getBookingInfo(tenantId.value)
     .then((data) => {
@@ -904,6 +1008,41 @@ onLoad((q) => {
     text-align: center;
     line-height: 1.2;
   }
+}
+
+// ===== Phone Masked Row =====
+.phone-masked-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 28rpx 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.phone-input-wrap {
+  // wrapper for v-else phone input, inherits spacing from parent
+}
+
+.phone-masked-label {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.phone-masked-text {
+  font-size: 28rpx;
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: 2rpx;
+}
+
+.change-phone-link {
+  font-size: 24rpx;
+  color: var(--brand);
+  font-weight: 500;
+  flex-shrink: 0;
 }
 
 // ===== Verification Code Row =====

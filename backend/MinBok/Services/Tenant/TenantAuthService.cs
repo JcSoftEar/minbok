@@ -244,7 +244,7 @@ public class TenantAuthService
             issuer: jwtSettings["Issuer"],
             audience: jwtSettings["Audience"],
             claims: claims,
-            expires: ChinaTime.Now.AddHours(12),
+            expires: ChinaTime.Now.AddDays(30),
             signingCredentials: creds
         );
 

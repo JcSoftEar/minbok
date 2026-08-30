@@ -239,7 +239,7 @@ public class AuthService
             issuer: jwtSettings["Issuer"],
             audience: jwtSettings["Audience"],
             claims: claims,
-            expires: ChinaTime.Now.AddHours(2),
+            expires: ChinaTime.Now.AddDays(30),
             signingCredentials: creds
         );
 

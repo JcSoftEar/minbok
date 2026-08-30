@@ -241,6 +241,14 @@ public class DataSeeder
 
                 Console.WriteLine($"[DataSeeder] EnsureTenantPermissionsAsync: SaveChangesAsync 写入={toAdd.Count} 行");
             }
+
+            // 清除 customer 模块的 FeatureCode 限制，使其对所有套餐可见
+            var updated = await _db.TenantPermissions
+                .Where(p => p.Code == "customer" || p.Code.StartsWith("customer:"))
+                .Where(p => p.FeatureCode != null)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(p => p.FeatureCode, (string?)null));
+            if (updated > 0)
+                Console.WriteLine($"[DataSeeder] 清除 customer 权限 FeatureCode: {updated} 行");
         }
         catch (Exception ex)
         {
@@ -746,7 +754,7 @@ public class DataSeeder
         AddModule("store", "门店管理", "/tenant/stores", "Shop", 5, new[] { "view", "create", "edit", "delete" }, "feature:booking");
         AddModule("reservation", "预约管理", "/tenant/reservations", "Calendar", 6, new[] { "view", "create", "edit", "delete" }, "feature:booking");
         AddModule("booking_rule", "预约设置", "/tenant/booking/rule", "Timer", 7, new[] { "view", "edit" }, "feature:booking");
-        AddModule("customer", "客户管理", "/tenant/customers", "User", 8, new[] { "view", "create", "edit", "delete" }, "feature:customer");
+        AddModule("customer", "客户管理", "/tenant/customers", "User", 8, new[] { "view", "create", "edit", "delete" });
         AddModule("member", "会员管理", "/tenant/members", "Avatar", 9, new[] { "view", "create", "edit", "delete" }, "feature:member");
         AddModule("card", "会员卡", "/tenant/cards", "CreditCard", 10, new[] { "view", "create", "edit", "delete" }, "feature:card");
         AddModule("marketing", "营销活动", "/tenant/marketing", "Promotion", 11, new[] { "view", "create", "edit", "delete" }, "feature:marketing");

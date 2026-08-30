@@ -18,52 +18,54 @@
     </view>
 
     <scroll-view scroll-y class="screen">
-      <view v-if="loading" class="loading-state">加载中...</view>
-      <view v-else-if="filtered.length === 0" class="empty-state">暂无预约</view>
-      <view v-else class="list">
-        <view v-for="r in filtered" :key="r.id" class="order-card" @click="goDetail(r.id)">
-          <!-- 顶部：门店 + 状态 -->
-          <view class="order-top">
-            <view class="shop">
-              <Icon name="pin" :size="14" color="var(--brand)" />
-              <text class="shop-name">{{ r.storeName || '门店' }}</text>
+      <view class="screen-inner">
+        <view v-if="loading" class="loading-state">加载中...</view>
+        <view v-else-if="filtered.length === 0" class="empty-state">暂无预约</view>
+        <view v-else class="list">
+          <view v-for="r in filtered" :key="r.id" class="order-card" @click="goDetail(r.id)">
+            <!-- 顶部：门店 + 状态 -->
+            <view class="order-top">
+              <view class="shop">
+                <Icon name="pin" :size="14" color="var(--brand)" />
+                <text class="shop-name">{{ r.storeName || '门店' }}</text>
+              </view>
+              <text :class="['status-pill', statusPillClass(r.status)]">{{ statusText(r.status) }}</text>
             </view>
-            <text :class="['status-pill', statusPillClass(r.status)]">{{ statusText(r.status) }}</text>
-          </view>
 
-          <!-- 主体：服务图标 + 信息 -->
-          <view class="order-body">
-            <view class="svc-thumb">
-              <Icon :name="svcIcon(r.items?.[0]?.serviceItemName)" :size="26" color="var(--brand)" />
+            <!-- 主体：服务图标 + 信息 -->
+            <view class="order-body">
+              <view class="svc-thumb">
+                <Icon :name="svcIcon(r.items?.[0]?.serviceItemName)" :size="26" color="var(--brand)" />
+              </view>
+              <view class="info">
+                <text class="svc-name">{{ r.items?.[0]?.serviceItemName || '服务' }}{{ r.items?.length > 1 ? ` 等${r.items.length}项` : '' }}</text>
+                <view class="info-line">
+                  <Icon name="user" :size="12" color="var(--ink-3)" />
+                  <text class="info-text">{{ r.items?.[0]?.staffName || '未指定' }}</text>
+                  <Icon name="calendar" :size="12" color="var(--ink-3)" />
+                  <text class="info-text">{{ formatDate(r.appointmentDate, 'MM月DD日') }} {{ r.items?.[0]?.startTime || '' }}</text>
+                </view>
+              </view>
             </view>
-            <view class="info">
-              <text class="svc-name">{{ r.items?.[0]?.serviceItemName || '服务' }}{{ r.items?.length > 1 ? ` 等${r.items.length}项` : '' }}</text>
-              <view class="info-line">
-                <Icon name="user" :size="12" color="var(--ink-3)" />
-                <text class="info-text">{{ r.items?.[0]?.staffName || '未指定' }}</text>
-                <Icon name="calendar" :size="12" color="var(--ink-3)" />
-                <text class="info-text">{{ formatDate(r.appointmentDate, 'M月D日 HH:mm') }}</text>
+
+            <!-- 底部：价格 + 操作 -->
+            <view class="order-foot">
+              <text class="amt">实付 <text class="amt-val">¥{{ formatPrice(r.totalPrice) }}</text></text>
+              <view class="acts">
+                <text v-if="r.status <= 2" class="o-btn" @click.stop="onCancel(r.id)">取消预约</text>
+                <text v-if="r.status <= 2" class="o-btn ghost" @click.stop="onContact(r)">联系门店</text>
+                <text v-if="r.status === 3" class="o-btn primary" @click.stop="onRebook(r)">再次预约</text>
+                <text v-if="r.status === 3" class="o-btn">评价</text>
+                <text v-if="r.status === 4" class="o-btn primary" @click.stop="onRebook(r)">重新预约</text>
               </view>
             </view>
           </view>
-
-          <!-- 底部：价格 + 操作 -->
-          <view class="order-foot">
-            <text class="amt">实付 <text class="amt-val">¥{{ formatPrice(r.totalPrice) }}</text></text>
-            <view class="acts">
-              <text v-if="r.status <= 2" class="o-btn" @click.stop="onCancel(r.id)">取消预约</text>
-              <text v-if="r.status <= 2" class="o-btn ghost" @click.stop="onContact(r)">联系门店</text>
-              <text v-if="r.status === 3" class="o-btn primary" @click.stop="onRebook(r)">再次预约</text>
-              <text v-if="r.status === 3" class="o-btn">评价</text>
-              <text v-if="r.status === 4" class="o-btn primary" @click.stop="onRebook(r)">重新预约</text>
-            </view>
-          </view>
         </view>
+        <view style="height: 140rpx" />
       </view>
-      <view style="height: 140rpx" />
     </scroll-view>
 
-    <TabBar :current="3" />
+    <TabBar :current="2" />
   </view>
 </template>
 
@@ -205,7 +207,11 @@ onShow(load)
 /* 滚动区 */
 .screen {
   flex: 1;
+}
+
+.screen-inner {
   padding: 0 32rpx;
+  overflow-x: hidden;
 }
 
 .list {
@@ -227,6 +233,7 @@ onShow(load)
   box-shadow: var(--shadow);
   padding: 26rpx;
   margin-bottom: 24rpx;
+  box-sizing: border-box;
 }
 
 .order-top {

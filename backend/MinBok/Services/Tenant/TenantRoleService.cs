@@ -11,14 +11,12 @@ public class TenantRoleService
 {
     private readonly AppDbContext _db;
     private readonly TenantContext _tenantContext;
-    private readonly PackagePermissionService _packagePermissionService;
     private readonly TenantPermService _tenantPermService;
 
-    public TenantRoleService(AppDbContext db, TenantContext tenantContext, PackagePermissionService packagePermissionService, TenantPermService tenantPermService)
+    public TenantRoleService(AppDbContext db, TenantContext tenantContext, TenantPermService tenantPermService)
     {
         _db = db;
         _tenantContext = tenantContext;
-        _packagePermissionService = packagePermissionService;
         _tenantPermService = tenantPermService;
     }
 
@@ -136,14 +134,7 @@ public class TenantRoleService
         if (role.IsSystem)
             return ApiResponse.Error("系统角色权限由套餐自动管理，不允许手动修改", 400);
 
-        // Filter codes to those allowed by the tenant's package
-        var tenant = await _db.Tenants.FindAsync(tenantId);
-        if (tenant == null)
-            return ApiResponse.Error("租户不存在", 400);
-
-        var allowedCodes = await _packagePermissionService.GetAllowedCodes(tenant.PackageId);
         var validCodes = request.PermissionCodes
-            .Where(c => allowedCodes.Contains(c))
             .Distinct()
             .ToList();
 
@@ -168,7 +159,7 @@ public class TenantRoleService
     }
 
     /// <summary>
-    /// 返回该租户可分配的权限树（受套餐约束）+ 当前角色已勾选的项
+    /// 返回该租户可分配的权限树 + 当前角色已勾选的项
     /// </summary>
     public async Task<ApiResponse> GetAssignablePermissions(long roleId)
     {
@@ -177,20 +168,12 @@ public class TenantRoleService
         if (role == null)
             return ApiResponse.Error("角色不存在", 404);
 
-        var tenant = await _db.Tenants.FindAsync(tenantId);
-        if (tenant == null)
-            return ApiResponse.Error("租户不存在", 400);
-
-        var allowedCodes = await _packagePermissionService.GetAllowedCodes(tenant.PackageId);
         var checkedCodes = await _db.TenantRolePermissions
             .Where(rp => rp.RoleId == roleId)
             .Select(rp => rp.PermissionCode)
             .ToListAsync();
 
-        // 包含套餐允许的权限 + 这些权限的父级（保持树形结构）
-        var allowedSet = allowedCodes.ToHashSet();
         var tree = await _db.TenantPermissions
-            .Where(p => allowedSet.Contains(p.Code) || _db.TenantPermissions.Any(c => c.ParentId == p.Id && allowedSet.Contains(c.Code)))
             .OrderBy(p => p.Sort)
             .ToListAsync();
 

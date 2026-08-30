@@ -5,7 +5,8 @@
       <view class="mine-head">
         <view class="user-row">
           <view v-if="auth.isLoggedIn" class="user-block" @click="editProfile">
-            <view class="ava">{{ (auth.customer?.name || 'U').charAt(0) }}</view>
+            <image v-if="auth.customer?.avatar" :src="auth.customer.avatar" class="ava-img" />
+            <view v-else class="ava">{{ (auth.customer?.name || 'U').charAt(0) }}</view>
             <view class="user-info">
               <text class="nick">{{ auth.customer?.name || '用户' }}</text>
               <view class="level">
@@ -129,7 +130,7 @@
       <view style="height: 140rpx" />
     </scroll-view>
 
-    <TabBar :current="4" />
+    <TabBar :current="3" />
   </view>
 </template>
 
@@ -161,7 +162,9 @@ function goMyStaff() {}
 function goInvite() {}
 function goService() {}
 function goSettings() {}
-function editProfile() {}
+function editProfile() {
+  uni.navigateTo({ url: '/pages/profile/edit' })
+}
 
 function onLogout() {
   uni.showModal({
@@ -224,10 +227,15 @@ function onLogout() {
   flex: 1;
 }
 
-.ava {
+.ava,
+.ava-img {
   width: 108rpx;
   height: 108rpx;
   border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ava {
   background: rgba(255, 255, 255, 0.28);
   display: flex;
   align-items: center;
@@ -235,7 +243,11 @@ function onLogout() {
   font-size: 44rpx;
   font-weight: 700;
   border: 4rpx solid rgba(255, 255, 255, 0.5);
-  flex-shrink: 0;
+}
+
+.ava-img {
+  object-fit: cover;
+  border: 4rpx solid rgba(255, 255, 255, 0.5);
 }
 
 .user-info {

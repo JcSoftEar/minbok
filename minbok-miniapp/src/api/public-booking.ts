@@ -81,3 +81,20 @@ export interface PublicReservationResponse {
 export function sendBookingCode(tenantId: string, phone: string) {
   return http.post(`/api/v1/public/booking/${tenantId}/send-code`, { phone }, { skipAuth: true })
 }
+
+/**
+ * 已登录客户提交预约（无需验证码）
+ */
+export function createAuthReservation(tenantId: string, payload: ClientCreateReservationPayload) {
+  return http.post<PublicReservationResponse>(`/api/v1/client/booking/reservation`, payload)
+}
+
+export interface ClientCreateReservationPayload {
+  storeId: string
+  customerName?: string
+  customerPhone?: string
+  code?: string
+  appointmentDate: string
+  remark?: string
+  items: { serviceItemId: string; staffId?: string; startTime: string }[]
+}

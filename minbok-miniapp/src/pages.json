@@ -32,6 +32,10 @@
       "style": { "navigationBarTitleText": "登录" }
     },
     {
+      "path": "pages/profile/edit",
+      "style": { "navigationBarTitleText": "编辑资料" }
+    },
+    {
       "path": "pages/store/detail",
       "style": { "navigationBarTitleText": "门店详情" }
     },

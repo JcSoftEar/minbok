@@ -1387,3 +1387,27 @@ public class LinkServiceItemsRequest
     [MinLength(1, ErrorMessage = "至少选择一个服务项目")]
     public List<long> ServiceItemIds { get; set; } = new();
 }
+
+// ===== Auth Booking (logged-in customer) =====
+
+public class ClientCreateReservationRequest
+{
+    public long StoreId { get; set; }
+    [MaxLength(50)]
+    public string? CustomerName { get; set; }
+    [MaxLength(20)]
+    public string? CustomerPhone { get; set; }
+    [MaxLength(10)]
+    public string? Code { get; set; }
+    public DateTime AppointmentDate { get; set; }
+    [MaxLength(500)]
+    public string? Remark { get; set; }
+    public List<ClientCreateReservationItemRequest> Items { get; set; } = new();
+}
+
+public class ClientCreateReservationItemRequest
+{
+    public long ServiceItemId { get; set; }
+    public long? StaffId { get; set; }
+    public string StartTime { get; set; } = string.Empty;
+}

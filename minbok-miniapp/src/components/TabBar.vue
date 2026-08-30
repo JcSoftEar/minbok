@@ -3,15 +3,10 @@
     <view
       v-for="(tab, idx) in tabs"
       :key="idx"
-      :class="['tab', { on: current === idx }, { 'has-plus': tab.isPlus }]"
+      :class="['tab', { on: current === idx }]"
       @click="onTab(idx)"
     >
-      <!-- 凸起扫一扫按钮 -->
-      <view v-if="tab.isPlus" class="plus-btn">
-        <Icon name="plus" :size="22" color="#fff" />
-      </view>
-      <!-- 普通图标 -->
-      <Icon v-else :name="tab.icon" :size="22" :color="current === idx ? 'var(--brand)' : 'var(--ink-3)'" />
+      <Icon :name="tab.icon" :size="22" :color="current === idx ? 'var(--brand)' : 'var(--ink-3)'" />
       <text :class="['tab-label', { on: current === idx }]">{{ tab.label }}</text>
     </view>
   </view>
@@ -32,24 +27,11 @@ const emit = defineEmits<{
 const tabs = [
   { label: '首页', icon: 'home', url: '/pages/index/index' },
   { label: '预约', icon: 'book', url: '/pages/public/book' },
-  { label: '扫一扫', icon: 'plus', isPlus: true, url: '' },
   { label: '订单', icon: 'order', url: '/pages/order/list' },
   { label: '我的', icon: 'user', url: '/pages/profile/index' }
 ]
 
 function onTab(idx: number) {
-  if (idx === 2) {
-    // 扫一扫
-    uni.scanCode?.({
-      success: (res: any) => {
-        console.log('scan result:', res.result)
-      },
-      fail: () => {
-        uni.showToast({ title: '扫码功能不可用', icon: 'none' })
-      }
-    })
-    return
-  }
   if (idx === props.current) return
   emit('change', idx)
   const tab = tabs[idx]
@@ -93,20 +75,4 @@ function onTab(idx: number) {
   font-weight: 600;
 }
 
-/* 凸起扫一扫按钮 */
-.plus-btn {
-  width: 84rpx;
-  height: 84rpx;
-  border-radius: 50%;
-  background: var(--brand);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: -28rpx;
-  box-shadow: 0 6rpx 14rpx var(--brand-soft);
-}
-
-.has-plus .tab-label {
-  margin-top: -8rpx;
-}
 </style>
