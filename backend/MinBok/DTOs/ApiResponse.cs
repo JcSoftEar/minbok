@@ -801,6 +801,15 @@ public class SendSmsCodeRequest
     public string Phone { get; set; } = string.Empty;
 }
 
+public class ClientRescheduleRequest
+{
+    /// <summary>新的预约日期</summary>
+    public DateTime AppointmentDate { get; set; }
+
+    /// <summary>新的开始时间 HH:mm，为空则只改日期不改时间</summary>
+    public string? StartTime { get; set; }
+}
+
 public class SendCodeRequest
 {
     [Required(ErrorMessage = "手机号不能为空")]

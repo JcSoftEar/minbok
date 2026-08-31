@@ -40,4 +40,10 @@ public class ClientReservationController : ControllerBase
     {
         return await _service.Cancel(User, id, request);
     }
+
+    [HttpPut("{id:long}/reschedule")]
+    public async Task<ApiResponse> Reschedule(long id, [FromBody] ClientRescheduleRequest request)
+    {
+        return await _service.Reschedule(User, id, request);
+    }
 }

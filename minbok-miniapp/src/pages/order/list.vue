@@ -53,6 +53,7 @@
               <text class="amt">实付 <text class="amt-val">¥{{ formatPrice(r.totalPrice) }}</text></text>
               <view class="acts">
                 <text v-if="r.status <= 2" class="o-btn" @click.stop="onCancel(r.id)">取消预约</text>
+                <text v-if="r.status <= 2" class="o-btn" @click.stop="onReschedule(r)">修改时间</text>
                 <text v-if="r.status <= 2" class="o-btn ghost" @click.stop="onContact(r)">联系门店</text>
                 <text v-if="r.status === 3" class="o-btn primary" @click.stop="onRebook(r)">再次预约</text>
                 <text v-if="r.status === 3" class="o-btn">评价</text>
@@ -65,6 +66,29 @@
       </view>
     </scroll-view>
 
+    <!-- 修改时间弹窗 -->
+    <view v-if="showReschedule" class="overlay" @click="showReschedule = false">
+      <view class="popup" @click.stop>
+        <text class="popup-title">修改预约时间</text>
+        <view class="popup-row">
+          <text class="popup-label">日期</text>
+          <picker mode="date" :value="newDate" @change="onDateChange">
+            <text class="popup-val">{{ newDate || '请选择' }}</text>
+          </picker>
+        </view>
+        <view class="popup-row">
+          <text class="popup-label">时间</text>
+          <picker mode="time" :value="newTime" @change="onTimeChange">
+            <text class="popup-val">{{ newTime || '请选择' }}</text>
+          </picker>
+        </view>
+        <view class="popup-acts">
+          <text class="popup-btn" @click="showReschedule = false">取消</text>
+          <text class="popup-btn primary" @click="onRescheduleConfirm">确定</text>
+        </view>
+      </view>
+    </view>
+
     <TabBar :current="2" />
   </view>
 </template>
@@ -72,7 +96,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
-import { getMine } from '@/api/reservation'
+import { getMine, cancel as cancelApi, reschedule as rescheduleApi } from '@/api/reservation'
 import { useAuthStore } from '@/store/auth'
 import { formatDate, formatPrice, statusText, ReservationStatus } from '@/utils/format'
 import Icon from '@/components/Icon.vue'
@@ -91,6 +115,12 @@ const tabs = [
 const currentTab = ref(-1)
 const list = ref<Reservation[]>([])
 const loading = ref(true)
+
+// 修改时间弹窗
+const showReschedule = ref(false)
+const rescheduleId = ref('')
+const newDate = ref('')
+const newTime = ref('')
 
 const filtered = computed(() => {
   if (currentTab.value === -1) return list.value
@@ -135,16 +165,47 @@ function goDetail(id: string) {
   uni.navigateTo({ url: `/pages/order/detail?id=${id}` })
 }
 
-function onCancel(id: string) {
-  uni.showModal({
-    title: '取消预约',
-    content: '确定要取消此预约吗？',
-    success: (res) => {
-      if (res.confirm) {
-        uni.showToast({ title: '已申请取消', icon: 'none' })
-      }
-    }
-  })
+async function onCancel(id: string) {
+  try {
+    await cancelApi(id, '用户取消')
+    uni.showToast({ title: '已取消', icon: 'success' })
+    load()
+  } catch {
+    uni.showToast({ title: '取消失败', icon: 'none' })
+  }
+}
+
+function onReschedule(r: Reservation) {
+  rescheduleId.value = r.id
+  newDate.value = formatDate(r.appointmentDate, 'YYYY-MM-DD')
+  newTime.value = r.items?.[0]?.startTime || ''
+  showReschedule.value = true
+}
+
+function onDateChange(e: any) {
+  newDate.value = e.detail.value
+}
+
+function onTimeChange(e: any) {
+  newTime.value = e.detail.value
+}
+
+async function onRescheduleConfirm() {
+  if (!newDate.value) {
+    uni.showToast({ title: '请选择日期', icon: 'none' })
+    return
+  }
+  try {
+    await rescheduleApi(rescheduleId.value, {
+      appointmentDate: newDate.value,
+      startTime: newTime.value || undefined
+    })
+    uni.showToast({ title: '修改成功', icon: 'success' })
+    showReschedule.value = false
+    load()
+  } catch {
+    uni.showToast({ title: '修改失败', icon: 'none' })
+  }
 }
 
 function onContact(r: Reservation) {
@@ -331,7 +392,9 @@ onShow(load)
 
 .acts {
   display: flex;
+  flex-wrap: wrap;
   gap: 16rpx;
+  justify-content: flex-end;
 }
 
 .o-btn {
@@ -352,6 +415,75 @@ onShow(load)
 
 .o-btn.ghost {
   color: var(--brand);
+  border-color: var(--brand);
+}
+
+/* 弹窗 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.popup {
+  width: 580rpx;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 40rpx;
+}
+
+.popup-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--ink);
+  display: block;
+  margin-bottom: 32rpx;
+  text-align: center;
+}
+
+.popup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid var(--line);
+}
+
+.popup-label {
+  font-size: 28rpx;
+  color: var(--ink);
+}
+
+.popup-val {
+  font-size: 28rpx;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.popup-acts {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 40rpx;
+}
+
+.popup-btn {
+  flex: 1;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  padding: 22rpx 0;
+  border-radius: 36rpx;
+  border: 2rpx solid var(--line);
+  color: var(--ink-2);
+}
+
+.popup-btn.primary {
+  background: var(--brand);
+  color: #fff;
   border-color: var(--brand);
 }
 </style>

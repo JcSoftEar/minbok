@@ -33,3 +33,7 @@ export function create(payload: CreateReservationPayload) {
 export function cancel(id: string, reason: string) {
   return http.put<unknown>(`/api/v1/client/reservations/${id}/cancel`, { reason, cancelBy: 'customer' })
 }
+
+export function reschedule(id: string, data: { appointmentDate: string; startTime?: string }) {
+  return http.put<unknown>(`/api/v1/client/reservations/${id}/reschedule`, data)
+}

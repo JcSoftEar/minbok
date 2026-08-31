@@ -285,4 +285,34 @@ public class ClientReservationService
 
         return ApiResponse.Success(null, "已取消");
     }
+
+    public async Task<ApiResponse> Reschedule(ClaimsPrincipal user, long id, ClientRescheduleRequest request)
+    {
+        var clientId = GetClientId(user);
+        var tenantId = TenantId;
+
+        var reservation = await _db.Reservations
+            .Include(r => r.ReservationItems)
+            .FirstOrDefaultAsync(r => r.Id == id && r.TenantId == tenantId && r.CustomerId == clientId);
+        if (reservation == null)
+            return ApiResponse.Error("预约不存在", 404);
+
+        if (reservation.Status >= 3)
+            return ApiResponse.Error("当前状态不允许修改时间", 400);
+
+        reservation.AppointmentDate = request.AppointmentDate;
+
+        if (!string.IsNullOrWhiteSpace(request.StartTime))
+        {
+            foreach (var item in reservation.ReservationItems ?? new List<ReservationItem>())
+            {
+                var start = TimeOnly.Parse(request.StartTime);
+                item.StartTime = request.StartTime;
+                item.EndTime = start.AddMinutes(item.Duration).ToString("HH:mm");
+            }
+        }
+
+        await _db.SaveChangesAsync();
+        return ApiResponse.Success(null, "修改成功");
+    }
 }
